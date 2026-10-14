@@ -1,0 +1,6 @@
+{
+  "name": "The Reset — Guided 30-Day Year Review",
+  "description": "A guided 30-day experience starting 15 November 2026 to reflect on your year, gain clarity, realign priorities, and prepare for the year ahead.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,608 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Users,
+  Eye,
+  TrendingUp,
+  Banknote,
+  Download,
+  Search,
+  CheckCircle2,
+  AlertCircle,
+  Mail,
+  Send,
+  LogOut,
+  ArrowLeft,
+  Loader2,
+  ShieldAlert,
+  RefreshCw,
+} from 'lucide-react';
+import { User } from 'firebase/auth';
+import { googleSignIn, logout } from '../services/firebaseAuth';
+
+interface AdminDashboardProps {
+  currentUser: User | null;
+  onNavigateHome: () => void;
+  onAuthSuccess: (user: User, token: string) => void;
+  onAuthLogout: () => void;
+}
+
+interface Metrics {
+  totalViews: number;
+  totalRegistrations: number;
+  conversionRate: number;
+  estimatedRevenue: number;
+  emailConnected: boolean;
+  organizerEmail: string;
+  savedAt: string | null;
+  lastRegistration: string | null;
+}
+
+interface Registration {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  createdAt: string;
+  emailDispatched: boolean;
+}
+
+const AUTHORIZED_ADMIN_EMAIL = 'thereset.startwiser@gmail.com';
+
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({
+  currentUser,
+  onNavigateHome,
+  onAuthSuccess,
+  onAuthLogout,
+}) => {
+  const [metrics, setMetrics] = useState<Metrics | null>(null);
+  const [registrations, setRegistrations] = useState<Registration[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [isSigningIn, setIsSigningIn] = useState<boolean>(false);
+  const [loginError, setLoginError] = useState<string | null>(null);
+
+  // Test email state
+  const [testEmail, setTestEmail] = useState(AUTHORIZED_ADMIN_EMAIL);
+  const [isSendingTest, setIsSendingTest] = useState(false);
+  const [testResult, setTestResult] = useState<{ success: boolean; msg: string } | null>(null);
+
+  const isAdmin = currentUser?.email?.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase();
+
+  const fetchData = async () => {
+    setIsLoading(true);
+    try {
+      const [metricsRes, regRes] = await Promise.all([
+        fetch('/api/admin/metrics'),
+        fetch('/api/admin/registrations'),
+      ]);
+
+      if (metricsRes.ok) {
+        const metricsData = await metricsRes.json();
+        setMetrics(metricsData);
+      }
+
+      if (regRes.ok) {
+        const regData = await regRes.json();
+        setRegistrations(regData.registrations || []);
+      }
+    } catch (err) {
+      console.error('Error fetching admin data:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isAdmin) {
+      fetchData();
+    }
+  }, [isAdmin]);
+
+  // Handle unauthorized auto-redirect
+  useEffect(() => {
+    if (currentUser && !isAdmin) {
+      const timeout = setTimeout(() => {
+        onNavigateHome();
+      }, 3000);
+      return () => clearTimeout(timeout);
+    }
+  }, [currentUser, isAdmin, onNavigateHome]);
+
+  const handleSignIn = async () => {
+    setLoginError(null);
+    setIsSigningIn(true);
+    try {
+      const res = await googleSignIn();
+      if (res) {
+        onAuthSuccess(res.user, res.accessToken);
+
+        // Sync persistent token to server
+        try {
+          await fetch('/api/admin/store-token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              accessToken: res.accessToken,
+              email: res.user.email,
+            }),
+          });
+        } catch {}
+
+        if (res.user.email?.toLowerCase() !== AUTHORIZED_ADMIN_EMAIL.toLowerCase()) {
+          setLoginError(`Access denied. ${res.user.email} is not authorized for this portal.`);
+        }
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Sign-in failed. Please try again.';
+      setLoginError(msg);
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      onAuthLogout();
+      onNavigateHome();
+    } catch (err) {
+      console.error('Logout error:', err);
+    }
+  };
+
+  const handleSendTest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!testEmail) return;
+
+    setIsSendingTest(true);
+    setTestResult(null);
+    try {
+      const res = await fetch('/api/admin/test-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ toEmail: testEmail.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setTestResult({
+          success: true,
+          msg: `Test welcome email sent successfully to ${testEmail}!`,
+        });
+      } else {
+        setTestResult({
+          success: false,
+          msg: data.error || 'Failed to dispatch email from server.',
+        });
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Network error sending test email';
+      setTestResult({ success: false, msg });
+    } finally {
+      setIsSendingTest(false);
+    }
+  };
+
+  const filteredRegistrations = registrations.filter((reg) => {
+    const q = searchTerm.toLowerCase();
+    return (
+      reg.name.toLowerCase().includes(q) ||
+      reg.email.toLowerCase().includes(q) ||
+      reg.phone.toLowerCase().includes(q)
+    );
+  });
+
+  // 1. Unauthenticated or Non-Admin Gate
+  if (!currentUser || !isAdmin) {
+    return (
+      <div className="min-h-screen bg-[#FAF8F5] flex flex-col items-center justify-center p-4">
+        <div className="w-full max-w-md bg-white rounded-2xl border border-stone-200 p-8 shadow-sm text-center">
+          <div className="w-12 h-12 rounded-full bg-[#1B3629]/10 text-[#1B3629] mx-auto flex items-center justify-center mb-4">
+            <Users className="w-6 h-6" />
+          </div>
+
+          <span className="text-xs font-semibold uppercase tracking-widest text-[#1B3629] mb-1 block">
+            Protected Area
+          </span>
+          <h1 className="font-serif text-2xl font-bold text-stone-900 mb-2">
+            The Reset • Organizer Portal
+          </h1>
+          <p className="text-stone-600 text-xs mb-6">
+            Access is restricted to <strong className="font-semibold text-stone-900">{AUTHORIZED_ADMIN_EMAIL}</strong>.
+          </p>
+
+          {loginError && (
+            <div className="mb-6 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2 text-left">
+              <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <span>{loginError}</span>
+            </div>
+          )}
+
+          {currentUser && !isAdmin && (
+            <div className="mb-6 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+              Signed in as <strong>{currentUser.email}</strong> (Unauthorized). Redirecting to home...
+            </div>
+          )}
+
+          <div className="space-y-3">
+            <button
+              onClick={handleSignIn}
+              disabled={isSigningIn}
+              className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-stone-300 rounded-lg hover:bg-stone-50 font-medium text-stone-700 text-sm transition-colors active:scale-[0.99] disabled:opacity-60"
+            >
+              {isSigningIn ? (
+                <Loader2 className="w-4 h-4 animate-spin text-stone-600" />
+              ) : (
+                <svg className="w-4 h-4" viewBox="0 0 48 48">
+                  <path
+                    fill="#EA4335"
+                    d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+                  />
+                  <path
+                    fill="#4285F4"
+                    d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+                  />
+                </svg>
+              )}
+              <span>Sign in with Google</span>
+            </button>
+
+            <button
+              onClick={onNavigateHome}
+              className="w-full py-2.5 text-xs text-stone-500 hover:text-stone-800 transition-colors flex items-center justify-center gap-1.5"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Public Landing Page</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 2. Authenticated Admin Dashboard
+  return (
+    <div className="min-h-screen bg-[#FAF8F5] text-stone-900 pb-16">
+      {/* Admin Header */}
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <span className="font-serif text-xl font-bold tracking-tight text-[#151817]">
+              The Reset
+            </span>
+            <span className="text-xs uppercase tracking-wider bg-[#1B3629]/10 text-[#1B3629] font-bold px-2 py-0.5 rounded">
+              Admin Portal
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span className="hidden md:inline-block text-xs text-stone-500 font-mono">
+              {currentUser.email}
+            </span>
+            <button
+              onClick={onNavigateHome}
+              className="px-3 py-1.5 text-xs font-semibold rounded border border-stone-300 hover:bg-stone-50 transition-colors flex items-center gap-1.5"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">View Live Site</span>
+            </button>
+            <button
+              onClick={handleLogout}
+              className="px-3 py-1.5 text-xs font-semibold rounded bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors flex items-center gap-1.5"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
+        {/* Header title & refresh button */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900">
+              Analytics &amp; Registrations
+            </h1>
+            <p className="text-xs sm:text-sm text-stone-500 mt-1">
+              Live funnel performance and participant roster for The Reset.
+            </p>
+          </div>
+          <button
+            onClick={fetchData}
+            disabled={isLoading}
+            className="self-start sm:self-auto px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-50 flex items-center gap-1.5 text-stone-700 shadow-2xs"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+            <span>Refresh Data</span>
+          </button>
+        </div>
+
+        {/* Analytics KPI Metric Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {/* Page Views */}
+          <div className="p-4 sm:p-5 rounded-xl bg-white border border-stone-200 shadow-2xs">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs uppercase font-bold text-stone-500 tracking-wider">
+                Page Views
+              </span>
+              <div className="p-2 rounded-lg bg-stone-100 text-stone-600">
+                <Eye className="w-4 h-4" />
+              </div>
+            </div>
+            <p className="text-2xl sm:text-3xl font-serif font-bold text-stone-900">
+              {metrics ? metrics.totalViews.toLocaleString() : '...'}
+            </p>
+            <p className="text-[11px] text-stone-500 mt-1">Landing page visits</p>
+          </div>
+
+          {/* Total Registrations */}
+          <div className="p-4 sm:p-5 rounded-xl bg-white border border-stone-200 shadow-2xs">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs uppercase font-bold text-stone-500 tracking-wider">
+                Registrations
+              </span>
+              <div className="p-2 rounded-lg bg-[#1B3629]/10 text-[#1B3629]">
+                <Users className="w-4 h-4" />
+              </div>
+            </div>
+            <p className="text-2xl sm:text-3xl font-serif font-bold text-[#1B3629]">
+              {metrics ? metrics.totalRegistrations.toLocaleString() : '...'}
+            </p>
+            <p className="text-[11px] text-stone-500 mt-1">Reserved participant spots</p>
+          </div>
+
+          {/* Conversion Rate */}
+          <div className="p-4 sm:p-5 rounded-xl bg-white border border-stone-200 shadow-2xs">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs uppercase font-bold text-stone-500 tracking-wider">
+                Conversion Rate
+              </span>
+              <div className="p-2 rounded-lg bg-emerald-50 text-emerald-700">
+                <TrendingUp className="w-4 h-4" />
+              </div>
+            </div>
+            <p className="text-2xl sm:text-3xl font-serif font-bold text-stone-900">
+              {metrics ? `${metrics.conversionRate}%` : '...'}
+            </p>
+            <p className="text-[11px] text-stone-500 mt-1">Visitors who registered</p>
+          </div>
+
+          {/* Potential Revenue */}
+          <div className="p-4 sm:p-5 rounded-xl bg-white border border-stone-200 shadow-2xs">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs uppercase font-bold text-stone-500 tracking-wider">
+                Pipeline Value
+              </span>
+              <div className="p-2 rounded-lg bg-amber-50 text-amber-800">
+                <Banknote className="w-4 h-4" />
+              </div>
+            </div>
+            <p className="text-2xl sm:text-3xl font-serif font-bold text-stone-900">
+              {metrics ? `KSh ${metrics.estimatedRevenue.toLocaleString()}` : '...'}
+            </p>
+            <p className="text-[11px] text-stone-500 mt-1">KSh 1,000 / participant</p>
+          </div>
+        </div>
+
+        {/* Attendee Management Section */}
+        <div className="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden">
+          <div className="p-5 sm:p-6 border-b border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="font-serif text-lg sm:text-xl font-bold text-stone-900">
+                Registered Participants ({registrations.length})
+              </h2>
+              <p className="text-xs text-stone-500 mt-0.5">
+                Full list of attendees who completed registration.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3">
+              {/* Search */}
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+                <input
+                  type="text"
+                  placeholder="Search name, email, phone..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-stone-300 focus:outline-none focus:border-[#1B3629] w-48 sm:w-60"
+                />
+              </div>
+
+              {/* Export CSV */}
+              <a
+                href="/api/admin/export-csv"
+                download="the_reset_registrations.csv"
+                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1B3629] hover:bg-[#13241C] text-white flex items-center gap-1.5 transition-colors shadow-2xs"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export CSV</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Table */}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs text-stone-700">
+              <thead className="bg-[#FAF8F5] text-stone-500 font-semibold uppercase tracking-wider border-b border-stone-200">
+                <tr>
+                  <th className="py-3 px-4 sm:px-6">Participant</th>
+                  <th className="py-3 px-4">Contact</th>
+                  <th className="py-3 px-4">WhatsApp / Phone</th>
+                  <th className="py-3 px-4">Date Registered</th>
+                  <th className="py-3 px-4 sm:px-6 text-right">Welcome Email</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {filteredRegistrations.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-stone-400">
+                      {searchTerm ? 'No participants found matching your search.' : 'No registrations recorded yet.'}
+                    </td>
+                  </tr>
+                ) : (
+                  filteredRegistrations.map((item) => (
+                    <tr key={item.id} className="hover:bg-stone-50/80 transition-colors">
+                      <td className="py-3.5 px-4 sm:px-6 font-semibold text-stone-900">
+                        {item.name}
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-[11px] text-stone-600">
+                        <a href={`mailto:${item.email}`} className="hover:underline">
+                          {item.email}
+                        </a>
+                      </td>
+                      <td className="py-3.5 px-4 font-mono text-[11px] text-stone-600">
+                        <a
+                          href={`https://wa.me/${item.phone.replace(/[^0-9]/g, '')}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:underline text-emerald-800 font-medium"
+                        >
+                          {item.phone}
+                        </a>
+                      </td>
+                      <td className="py-3.5 px-4 text-stone-500 text-[11px]">
+                        {new Date(item.createdAt).toLocaleDateString('en-GB', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </td>
+                      <td className="py-3.5 px-4 sm:px-6 text-right">
+                        {item.emailDispatched ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                            Dispatched
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center text-[11px] text-stone-500 bg-stone-100 px-2 py-0.5 rounded-full">
+                            Pending
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Email Dispatcher Health & Testing */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Status box */}
+          <div className="p-5 sm:p-6 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-serif text-lg font-bold text-stone-900 flex items-center gap-2">
+                <Mail className="w-4 h-4 text-[#1B3629]" />
+                <span>24/7 Automated Dispatcher</span>
+              </h3>
+              {metrics?.emailConnected ? (
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  Active
+                </span>
+              ) : (
+                <span className="text-xs font-semibold text-amber-800 bg-amber-50 px-2 py-1 rounded-full border border-amber-200">
+                  Setup Required
+                </span>
+              )}
+            </div>
+
+            <p className="text-xs text-stone-600 leading-relaxed">
+              Welcome emails and M-Pesa payment instructions are sent automatically from{' '}
+              <strong className="text-stone-900">{AUTHORIZED_ADMIN_EMAIL}</strong> to each participant upon registration.
+            </p>
+
+            <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs text-stone-700 space-y-1 font-mono text-[11px]">
+              <p>Sender Account: {AUTHORIZED_ADMIN_EMAIL}</p>
+              <p>Status: {metrics?.emailConnected ? 'Authorized & Persisted on Server' : 'Awaiting Token'}</p>
+              {metrics?.savedAt && (
+                <p>Last Token Sync: {new Date(metrics.savedAt).toLocaleString()}</p>
+              )}
+            </div>
+
+            <button
+              onClick={handleSignIn}
+              disabled={isSigningIn}
+              className="w-full py-2.5 px-4 text-xs font-semibold rounded-lg border border-stone-300 hover:bg-stone-50 text-stone-700 flex items-center justify-center gap-2 transition-colors active:scale-[0.99]"
+            >
+              {isSigningIn ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <RefreshCw className="w-3.5 h-3.5" />
+              )}
+              <span>Re-sync Gmail Authorization Token</span>
+            </button>
+          </div>
+
+          {/* Test Sender */}
+          <div className="p-5 sm:p-6 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-4">
+            <h3 className="font-serif text-lg font-bold text-stone-900 flex items-center gap-2">
+              <Send className="w-4 h-4 text-[#1B3629]" />
+              <span>Verify Live Email Sending</span>
+            </h3>
+            <p className="text-xs text-stone-600">
+              Send a sample welcome email directly from the server to any address to verify formatting and deliverability.
+            </p>
+
+            <form onSubmit={handleSendTest} className="space-y-3">
+              <div>
+                <label className="block text-[11px] uppercase font-bold text-stone-600 mb-1">
+                  Recipient Email
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={testEmail}
+                  onChange={(e) => setTestEmail(e.target.value)}
+                  className="w-full px-3 py-2 text-xs rounded-lg border border-stone-300 focus:outline-none focus:border-[#1B3629]"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSendingTest}
+                className="w-full py-2.5 px-4 bg-[#1B3629] hover:bg-[#13241C] text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+              >
+                {isSendingTest ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Dispatching message...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Send Test Email</span>
+                  </>
+                )}
+              </button>
+
+              {testResult && (
+                <div
+                  className={`p-3 rounded-lg text-xs leading-relaxed ${
+                    testResult.success
+                      ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
+                      : 'bg-rose-50 text-rose-900 border border-rose-200'
+                  }`}
+                >
+                  {testResult.msg}
+                </div>
+              )}
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
