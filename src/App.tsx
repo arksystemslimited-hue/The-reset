@@ -11,6 +11,7 @@ import { DetailsSection } from './components/DetailsSection';
 import { RegistrationForm } from './components/RegistrationForm';
 import { Footer } from './components/Footer';
 import { AdminDashboard } from './components/AdminDashboard';
+import { AdminLoginGate } from './components/AdminLoginGate';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -102,6 +103,19 @@ export default function App() {
 
   // Render private /admin route if active
   if (isAdminRoute) {
+    const isAuthorized = currentUser?.email?.toLowerCase() === 'thereset.startwiser@gmail.com';
+
+    if (!isAuthorized) {
+      return (
+        <AdminLoginGate
+          onSuccess={(user) => {
+            handleAuthSuccess(user);
+          }}
+          onCancel={navigateToHome}
+        />
+      );
+    }
+
     return (
       <AdminDashboard
         currentUser={currentUser}

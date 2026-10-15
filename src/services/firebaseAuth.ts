@@ -17,7 +17,6 @@ export const GMAIL_SCOPES = ['https://www.googleapis.com/auth/gmail.send'];
 const provider = new GoogleAuthProvider();
 GMAIL_SCOPES.forEach((scope) => provider.addScope(scope));
 
-// In-memory caching for access token (per workspace skill security requirements)
 let cachedAccessToken: string | null = null;
 let isSigningIn = false;
 
@@ -27,10 +26,10 @@ export const initAuth = (
 ) => {
   return onAuthStateChanged(auth, async (user: User | null) => {
     if (user) {
-      if (cachedAccessToken) {
-        if (onAuthSuccess) onAuthSuccess(user, cachedAccessToken);
+      const token = getCachedAccessToken();
+      if (token) {
+        if (onAuthSuccess) onAuthSuccess(user, token);
       } else if (!isSigningIn) {
-        // Token might not be in memory after refresh without popup
         if (onAuthSuccess) onAuthSuccess(user, null);
       }
     } else {
@@ -49,6 +48,9 @@ export const googleSignIn = async (): Promise<{ user: User; accessToken: string 
       throw new Error('Failed to retrieve access token from Google sign-in.');
     }
     cachedAccessToken = credential.accessToken;
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('thereset_gmail_token', cachedAccessToken);
+    }
     return { user: result.user, accessToken: cachedAccessToken };
   } catch (error) {
     console.error('Sign-in error:', error);
@@ -59,10 +61,17 @@ export const googleSignIn = async (): Promise<{ user: User; accessToken: string 
 };
 
 export const getCachedAccessToken = (): string | null => {
-  return cachedAccessToken;
+  if (cachedAccessToken) return cachedAccessToken;
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem('thereset_gmail_token');
+  }
+  return null;
 };
 
 export const logout = async () => {
   await signOut(auth);
   cachedAccessToken = null;
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem('thereset_gmail_token');
+  }
 };

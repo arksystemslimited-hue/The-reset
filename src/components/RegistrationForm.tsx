@@ -9,6 +9,8 @@ import {
   ShieldCheck,
   RefreshCw,
 } from 'lucide-react';
+import { sendWelcomeEmail } from '../services/gmail';
+import { getCachedAccessToken } from '../services/firebaseAuth';
 
 interface SubmittedData {
   name: string;
@@ -65,14 +67,10 @@ export const RegistrationForm: React.FC = () => {
       timestamp: new Date().toISOString(),
     };
 
-    // Save locally as immediate fallback
-    try {
-      const existing = JSON.parse(localStorage.getItem('the_reset_registrations') || '[]');
-      existing.push(submission);
-      localStorage.setItem('the_reset_registrations', JSON.stringify(existing));
-    } catch {}
+    let sent = false;
+    const clientToken = getCachedAccessToken();
 
-    // Dispatch to server endpoint
+    // 1. Dispatch to serverless endpoint /api/register
     try {
       const response = await fetch('/api/register', {
         method: 'POST',
@@ -81,20 +79,56 @@ export const RegistrationForm: React.FC = () => {
           name: trimmedName,
           email: trimmedEmail,
           phone: trimmedPhone,
+          token: clientToken,
         }),
       });
 
       if (response.ok) {
         const data = await response.json();
         if (data.emailSent) {
+          sent = true;
           setEmailSent(true);
         }
       }
     } catch (err) {
-      console.warn('Backend registration sync notice:', err);
+      console.warn('Server registration notice:', err);
     }
 
-    setSubmittedData(submission);
+    // 2. Client-side fallback if server didn't dispatch and token is available
+    if (!sent && clientToken) {
+      try {
+        const directResult = await sendWelcomeEmail({
+          toEmail: trimmedEmail,
+          toName: trimmedName,
+          startDate: '15 November 2026',
+          duration: '30 days',
+          amount: 'KSh 1,000',
+          paybill: '542542',
+          accountNo: '02407742106150',
+          whatsAppNumber: '+254 722 161 957',
+        });
+        if (directResult.success) {
+          sent = true;
+          setEmailSent(true);
+        }
+      } catch (directErr) {
+        console.warn('Direct client email send notice:', directErr);
+      }
+    }
+
+    const submissionWithStatus = {
+      ...submission,
+      emailDispatched: sent,
+    };
+
+    // Save locally
+    try {
+      const existing = JSON.parse(localStorage.getItem('the_reset_registrations') || '[]');
+      existing.push(submissionWithStatus);
+      localStorage.setItem('the_reset_registrations', JSON.stringify(existing));
+    } catch {}
+
+    setSubmittedData(submissionWithStatus);
     setIsSubmitting(false);
   };
 

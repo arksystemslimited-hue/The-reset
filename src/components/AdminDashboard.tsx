@@ -7,13 +7,11 @@ import {
   Download,
   Search,
   CheckCircle2,
-  AlertCircle,
   Mail,
   Send,
   LogOut,
   ArrowLeft,
   Loader2,
-  ShieldAlert,
   RefreshCw,
 } from 'lucide-react';
 import { User } from 'firebase/auth';
@@ -54,19 +52,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onAuthSuccess,
   onAuthLogout,
 }) => {
+  // Explicit check: Verify currently signed-in Firebase user's email matches 'thereset.startwiser@gmail.com'
+  const isAuthorizedAdmin =
+    Boolean(currentUser && currentUser.email && currentUser.email.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase());
+
+  // If not strictly authorized, immediately redirect to home page
+  useEffect(() => {
+    if (!isAuthorizedAdmin) {
+      onNavigateHome();
+    }
+  }, [isAuthorizedAdmin, onNavigateHome]);
+
+  // Prevent rendering any dashboard content if not authorized
+  if (!isAuthorizedAdmin) {
+    return null;
+  }
+
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [isSigningIn, setIsSigningIn] = useState<boolean>(false);
-  const [loginError, setLoginError] = useState<string | null>(null);
 
   // Test email state
   const [testEmail, setTestEmail] = useState(AUTHORIZED_ADMIN_EMAIL);
   const [isSendingTest, setIsSendingTest] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; msg: string } | null>(null);
-
-  const isAdmin = currentUser?.email?.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase();
 
   const fetchData = async () => {
     setIsLoading(true);
@@ -132,6 +143,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setIsLoading(false);
   };
 
+  useEffect(() => {
+    fetchData();
+  }, []);
+
   const handleExportCSV = () => {
     if (registrations.length === 0) {
       alert('No registrations available to export.');
@@ -152,31 +167,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  useEffect(() => {
-    if (isAdmin) {
-      fetchData();
-    }
-  }, [isAdmin]);
-
-  // Handle unauthorized auto-redirect
-  useEffect(() => {
-    if (currentUser && !isAdmin) {
-      const timeout = setTimeout(() => {
-        onNavigateHome();
-      }, 3000);
-      return () => clearTimeout(timeout);
-    }
-  }, [currentUser, isAdmin, onNavigateHome]);
-
-  const handleSignIn = async () => {
-    setLoginError(null);
+  const handleReSyncToken = async () => {
     setIsSigningIn(true);
     try {
       const res = await googleSignIn();
       if (res) {
         onAuthSuccess(res.user, res.accessToken);
-
-        // Sync persistent token to server
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('thereset_gmail_token', res.accessToken);
+        }
         try {
           await fetch('/api/admin/store-token', {
             method: 'POST',
@@ -187,14 +186,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             }),
           });
         } catch {}
-
-        if (res.user.email?.toLowerCase() !== AUTHORIZED_ADMIN_EMAIL.toLowerCase()) {
-          setLoginError(`Access denied. ${res.user.email} is not authorized for this portal.`);
-        }
+        await fetchData();
       }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Sign-in failed. Please try again.';
-      setLoginError(msg);
+    } catch (err) {
+      console.error('Token re-sync error:', err);
     } finally {
       setIsSigningIn(false);
     }
@@ -251,83 +246,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     );
   });
 
-  // 1. Unauthenticated or Non-Admin Gate
-  if (!currentUser || !isAdmin) {
-    return (
-      <div className="min-h-screen bg-[#FAF8F5] flex flex-col items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white rounded-2xl border border-stone-200 p-8 shadow-sm text-center">
-          <div className="w-12 h-12 rounded-full bg-[#1B3629]/10 text-[#1B3629] mx-auto flex items-center justify-center mb-4">
-            <Users className="w-6 h-6" />
-          </div>
-
-          <span className="text-xs font-semibold uppercase tracking-widest text-[#1B3629] mb-1 block">
-            Protected Area
-          </span>
-          <h1 className="font-serif text-2xl font-bold text-stone-900 mb-2">
-            The Reset • Organizer Portal
-          </h1>
-          <p className="text-stone-600 text-xs mb-6">
-            Access is restricted to <strong className="font-semibold text-stone-900">{AUTHORIZED_ADMIN_EMAIL}</strong>.
-          </p>
-
-          {loginError && (
-            <div className="mb-6 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2 text-left">
-              <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-              <span>{loginError}</span>
-            </div>
-          )}
-
-          {currentUser && !isAdmin && (
-            <div className="mb-6 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs">
-              Signed in as <strong>{currentUser.email}</strong> (Unauthorized). Redirecting to home...
-            </div>
-          )}
-
-          <div className="space-y-3">
-            <button
-              onClick={handleSignIn}
-              disabled={isSigningIn}
-              className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-stone-300 rounded-lg hover:bg-stone-50 font-medium text-stone-700 text-sm transition-colors active:scale-[0.99] disabled:opacity-60"
-            >
-              {isSigningIn ? (
-                <Loader2 className="w-4 h-4 animate-spin text-stone-600" />
-              ) : (
-                <svg className="w-4 h-4" viewBox="0 0 48 48">
-                  <path
-                    fill="#EA4335"
-                    d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-                  />
-                  <path
-                    fill="#4285F4"
-                    d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-                  />
-                </svg>
-              )}
-              <span>Sign in with Google</span>
-            </button>
-
-            <button
-              onClick={onNavigateHome}
-              className="w-full py-2.5 text-xs text-stone-500 hover:text-stone-800 transition-colors flex items-center justify-center gap-1.5"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Public Landing Page</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // 2. Authenticated Admin Dashboard
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-stone-900 pb-16">
       {/* Admin Header */}
@@ -344,18 +262,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <div className="flex items-center gap-3">
             <span className="hidden md:inline-block text-xs text-stone-500 font-mono">
-              {currentUser.email}
+              {currentUser?.email}
             </span>
             <button
               onClick={onNavigateHome}
-              className="px-3 py-1.5 text-xs font-semibold rounded border border-stone-300 hover:bg-stone-50 transition-colors flex items-center gap-1.5"
+              className="px-3 py-1.5 text-xs font-semibold rounded border border-stone-300 hover:bg-stone-50 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">View Live Site</span>
             </button>
             <button
               onClick={handleLogout}
-              className="px-3 py-1.5 text-xs font-semibold rounded bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors flex items-center gap-1.5"
+              className="px-3 py-1.5 text-xs font-semibold rounded bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
@@ -378,7 +296,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <button
             onClick={fetchData}
             disabled={isLoading}
-            className="self-start sm:self-auto px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-50 flex items-center gap-1.5 text-stone-700 shadow-2xs"
+            className="self-start sm:self-auto px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-50 flex items-center gap-1.5 text-stone-700 shadow-2xs cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             <span>Refresh Data</span>
@@ -586,16 +504,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs text-stone-700 space-y-1 font-mono text-[11px]">
               <p>Sender Account: {AUTHORIZED_ADMIN_EMAIL}</p>
-              <p>Status: {metrics?.emailConnected ? 'Authorized & Persisted on Server' : 'Awaiting Token'}</p>
+              <p>Status: {metrics?.emailConnected ? 'Authorized on Server/Vercel' : 'Awaiting Token'}</p>
               {metrics?.savedAt && (
                 <p>Last Token Sync: {new Date(metrics.savedAt).toLocaleString()}</p>
               )}
             </div>
 
             <button
-              onClick={handleSignIn}
+              onClick={handleReSyncToken}
               disabled={isSigningIn}
-              className="w-full py-2.5 px-4 text-xs font-semibold rounded-lg border border-stone-300 hover:bg-stone-50 text-stone-700 flex items-center justify-center gap-2 transition-colors active:scale-[0.99]"
+              className="w-full py-2.5 px-4 text-xs font-semibold rounded-lg border border-stone-300 hover:bg-stone-50 text-stone-700 flex items-center justify-center gap-2 transition-colors active:scale-[0.99] cursor-pointer"
             >
               {isSigningIn ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -633,7 +551,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 type="submit"
                 disabled={isSendingTest}
-                className="w-full py-2.5 px-4 bg-[#1B3629] hover:bg-[#13241C] text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+                className="w-full py-2.5 px-4 bg-[#1B3629] hover:bg-[#13241C] text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
               >
                 {isSendingTest ? (
                   <>

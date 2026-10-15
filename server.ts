@@ -3,6 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import nodemailer from 'nodemailer';
 
 dotenv.config();
 
@@ -106,16 +107,6 @@ async function sendWelcomeEmailServer(params: {
   toEmail: string;
   toName: string;
 }): Promise<{ success: boolean; error?: string }> {
-  const auth = getSavedServerAuth();
-  const token = auth.accessToken;
-
-  if (!token) {
-    return {
-      success: false,
-      error: 'No active server authorization token found for thereset.startwiser@gmail.com',
-    };
-  }
-
   const { toEmail, toName } = params;
   const subject = 'Welcome to The Reset — Your 30-Day Guided Journey';
   const bodyText = [
@@ -146,6 +137,42 @@ async function sendWelcomeEmailServer(params: {
     `The Reset Team`,
     `thereset.startwiser@gmail.com`,
   ].join('\r\n');
+
+  // Strategy 1: Check if GMAIL_APP_PASSWORD is set in environment
+  const appPassword = process.env.GMAIL_APP_PASSWORD;
+  if (appPassword) {
+    try {
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user: TARGET_ORGANIZER_EMAIL,
+          pass: appPassword.replace(/\s+/g, ''),
+        },
+      });
+
+      await transporter.sendMail({
+        from: `"The Reset" <${TARGET_ORGANIZER_EMAIL}>`,
+        to: toEmail,
+        subject,
+        text: bodyText,
+      });
+
+      return { success: true };
+    } catch (smtpErr: any) {
+      console.warn('Server SMTP error, falling back to OAuth:', smtpErr?.message);
+    }
+  }
+
+  // Strategy 2: OAuth Bearer token
+  const auth = getSavedServerAuth();
+  const token = auth.accessToken || (params as any).token;
+
+  if (!token) {
+    return {
+      success: false,
+      error: 'No active server authorization token found for thereset.startwiser@gmail.com',
+    };
+  }
 
   const rfc2822 = [
     `To: <${toEmail}>`,
