@@ -43,6 +43,8 @@ export default function App() {
       const sessionKey = 'thereset_view_recorded';
       if (!sessionStorage.getItem(sessionKey)) {
         sessionStorage.setItem(sessionKey, 'true');
+        const currentViews = parseInt(localStorage.getItem('the_reset_views') || '0', 10);
+        localStorage.setItem('the_reset_views', String(currentViews + 1));
         fetch('/api/analytics/view', { method: 'POST' }).catch(() => {});
       }
     }

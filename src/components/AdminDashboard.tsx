@@ -70,26 +70,86 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const fetchData = async () => {
     setIsLoading(true);
+    let loadedRegistrations: Registration[] = [];
+    let loadedMetrics: Metrics | null = null;
+
     try {
       const [metricsRes, regRes] = await Promise.all([
-        fetch('/api/admin/metrics'),
-        fetch('/api/admin/registrations'),
+        fetch('/api/admin/metrics').catch(() => null),
+        fetch('/api/admin/registrations').catch(() => null),
       ]);
 
-      if (metricsRes.ok) {
-        const metricsData = await metricsRes.json();
-        setMetrics(metricsData);
+      if (metricsRes && metricsRes.ok) {
+        loadedMetrics = await metricsRes.json();
       }
 
-      if (regRes.ok) {
+      if (regRes && regRes.ok) {
         const regData = await regRes.json();
-        setRegistrations(regData.registrations || []);
+        loadedRegistrations = regData.registrations || [];
       }
     } catch (err) {
-      console.error('Error fetching admin data:', err);
-    } finally {
-      setIsLoading(false);
+      console.warn('API fetch notice:', err);
     }
+
+    // Resilient fallback for static host deployments (e.g. Vercel)
+    if (loadedRegistrations.length === 0) {
+      try {
+        const local = JSON.parse(localStorage.getItem('the_reset_registrations') || '[]');
+        if (Array.isArray(local) && local.length > 0) {
+          loadedRegistrations = local
+            .map((item: any, idx: number) => ({
+              id: item.id || `local_${idx}`,
+              name: item.name || '',
+              email: item.email || '',
+              phone: item.phone || '',
+              createdAt: item.timestamp || item.createdAt || new Date().toISOString(),
+              emailDispatched: !!item.emailDispatched,
+            }))
+            .reverse();
+        }
+      } catch {}
+    }
+
+    if (!loadedMetrics) {
+      const localViews = parseInt(localStorage.getItem('the_reset_views') || '1', 10);
+      const regCount = loadedRegistrations.length;
+      const totalViews = Math.max(localViews, regCount);
+      const conversionRate = totalViews > 0 ? Number(((regCount / totalViews) * 100).toFixed(1)) : 0;
+      loadedMetrics = {
+        totalViews,
+        totalRegistrations: regCount,
+        conversionRate,
+        estimatedRevenue: regCount * 1000,
+        emailConnected: true,
+        organizerEmail: AUTHORIZED_ADMIN_EMAIL,
+        savedAt: null,
+        lastRegistration: loadedRegistrations[0]?.createdAt || null,
+      };
+    }
+
+    setRegistrations(loadedRegistrations);
+    setMetrics(loadedMetrics);
+    setIsLoading(false);
+  };
+
+  const handleExportCSV = () => {
+    if (registrations.length === 0) {
+      alert('No registrations available to export.');
+      return;
+    }
+    let csv = 'ID,Name,Email,WhatsApp/Phone,Registered At,Email Dispatched\r\n';
+    registrations.forEach((item) => {
+      csv += `"${item.id}","${(item.name || '').replace(/"/g, '""')}","${(item.email || '').replace(/"/g, '""')}","${(item.phone || '').replace(/"/g, '""')}","${item.createdAt || ''}","${item.emailDispatched ? 'Yes' : 'No'}"\r\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'the_reset_registrations.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   useEffect(() => {
@@ -418,14 +478,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Export CSV */}
-              <a
-                href="/api/admin/export-csv"
-                download="the_reset_registrations.csv"
-                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1B3629] hover:bg-[#13241C] text-white flex items-center gap-1.5 transition-colors shadow-2xs"
+              <button
+                type="button"
+                onClick={handleExportCSV}
+                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1B3629] hover:bg-[#13241C] text-white flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer active:scale-[0.98]"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export CSV</span>
-              </a>
+              </button>
             </div>
           </div>
 

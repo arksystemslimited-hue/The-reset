@@ -1,6 +1,6 @@
 {
-  "summary": "Implementation plan for a dedicated, secure /admin dashboard with page views, conversion rate, participant management, and complete removal of admin links from the public landing page.",
-  "updatedAt": "2026-10-14T23:13:00.250272168Z",
+  "summary": "Implementation plan to configure vercel.json SPA rewrites for clean /admin access on Vercel (startwiser.vercel.app), provide instant #admin access instructions, add Firebase authorized domain guidance, and provide resilient client-side storage fallbacks.",
+  "updatedAt": "2026-10-14T23:37:53.414658088Z",
   "requestFeedback": true,
   "userFacing": true
 }

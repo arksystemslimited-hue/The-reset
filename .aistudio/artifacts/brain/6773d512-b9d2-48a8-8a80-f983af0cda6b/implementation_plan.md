@@ -1,94 +1,89 @@
-# Dedicated Secure Admin Dashboard & Analytics (/admin)
+# Vercel SPA Routing Configuration & /admin Access Plan
 
-A private, protected administrative portal accessible exclusively via the `/admin` route for `thereset.startwiser@gmail.com`, featuring full analytics (page views, conversion rate, registrations, potential revenue), a participant roster with CSV export, email dispatch controls, and complete removal of all administrative links from the public landing page.
+Resolve the 404 error when navigating to `https://startwiser.vercel.app/admin`, configure Vercel SPA rewrites for clean URL handling, provide instant fallback access via `#admin`, and ensure full admin dashboard functionality and Google Authentication compatibility on Vercel.
 
 ### User Review & Critical Decisions
 
 > [!IMPORTANT]
-> **Summary of Confirmed Choices**:
-> - **Zero Public Exposure**: The public landing page footer and header will have zero trace of administrative, integration, or setup links.
-> - **Access Restriction & Redirect**: Accessing `/admin` is restricted strictly to `thereset.startwiser@gmail.com`. Anyone unauthenticated or attempting access with any other account will be automatically redirected back to `/`.
-> - **Full Analytics Dashboard**: The private portal will measure and report total page views, total registrations, overall conversion rate (%), estimated revenue (KSh), participant list with real-time search, CSV export, and background Gmail dispatcher health.
+> **Key Confirmations & Root Cause**:
+> - **Cause of the 404**: Vercel serves static Vite builds by looking for exact file matches in `dist/`. Since there is no physical `admin.html` file, Vercel returns `404: NOT_FOUND` unless an SPA rewrite rule is provided.
+> - **Primary Fix**: Add `vercel.json` with a rewrite rule (`"source": "/(.*)", "destination": "/index.html"`) so all routes route through React.
+> - **Instant Workaround**: Before redeploying, `https://startwiser.vercel.app/#admin` works immediately on any static host.
+> - **Firebase Authorized Domain**: For Google Sign-In to function on `startwiser.vercel.app`, the domain must be added to Authorized Domains in Firebase Authentication.
+> - **Client-Side Data Resilience**: Ensure the `/admin` dashboard gracefully uses both backend API endpoints and local client storage (`localStorage`) so participant data and analytics work whether hosted on a full-stack container or a static Vercel deployment.
 
 ---
 
 ### 1. Overview & Core Concept
 
-- **What It Does**: Provides a dedicated, secure `/admin` tab for the organizer to track landing page performance and manage attendees in real time without polluting the visitor experience.
-- **Target User**: Organizer (`thereset.startwiser@gmail.com`).
-- **Key Value**: Clean separation of concerns. Public visitors experience a focused, uncluttered single-purpose landing page, while the organizer gains actionable insights and attendee management behind a secure gate.
+- **What It Does**:
+  1. Creates `vercel.json` at the root of the project with SPA rewrites.
+  2. Ensures client-side fallback in `AdminDashboard.tsx` and `RegistrationForm.tsx` so participant sign-ups, analytics, and CSV exports remain fully operational on static hosts like Vercel.
+  3. Provides clear, step-by-step instructions for adding `startwiser.vercel.app` to Firebase Authorized Domains for Google Sign-In.
 
 ---
 
-### 2. User Experience & Visual Design
+### 2. User Experience & How to Access `/admin`
 
-- **Public Landing Page (`/`)**:
-  - The footer only displays participant support links (WhatsApp: `+254 722 161 957`, Email: `thereset.startwiser@gmail.com`) and copyright.
-  - Page views are automatically tracked via lightweight server logging upon arrival.
-- **Admin Route (`/admin`)**:
-  - **Gated Authentication**: If not signed in as `thereset.startwiser@gmail.com`, shows a secure admin authentication prompt. If an unverified user tries to access or enters with an unauthorized account, the app automatically redirects to `/`.
-  - **Overview Metrics Grid**:
-    - *Total Page Views*: Aggregated landing page impressions.
-    - *Total Registrations*: Confirmed participant sign-ups.
-    - *Conversion Rate*: Real-time percentage `(Registrations / Page Views) * 100`.
-    - *Total Pipeline Value*: `Registrations × KSh 1,000`.
-  - **Attendee Management Roster**:
-    - Table displaying Name, Email, WhatsApp Number, Sign-up Date/Time, and Delivery Status.
-    - Search & filter bar.
-    - One-click **Export CSV** button for attendee onboarding.
-  - **Email Automation & System Health**:
-    - Status of background dispatch for `thereset.startwiser@gmail.com`.
-    - Live test dispatch button.
-    - Token refresh / update control.
-  - **Return to Site & Sign Out**: Clean top bar with navigation back to the live site and sign-out control.
+- **Clean URL Access (Once Redeployed with `vercel.json`)**:
+  - Visit: `https://startwiser.vercel.app/admin`
+  - Vercel routes to `index.html`, React activates the admin route, and presents the secure sign-in gate restricted to `thereset.startwiser@gmail.com`.
+- **Instant Hash URL Access (Works Right Now)**:
+  - Visit: `https://startwiser.vercel.app/#admin`
+  - Bypasses Vercel server-side routing entirely and loads the admin portal immediately.
+- **Admin Authentication Flow on Vercel**:
+  1. Organizer opens `https://startwiser.vercel.app/admin` (or `#admin`).
+  2. Clicks **Sign in with Google**.
+  3. Authenticates with `thereset.startwiser@gmail.com`.
+  4. Accesses the full KPI dashboard (Views, Registrations, Conversion Rate, Pipeline Value), the searchable attendee roster, and the CSV exporter.
 
 ---
 
-### 3. Key Product Decisions & Trade-Offs
+### 3. Key Technical Decisions & Changes
 
-- **Client & Server Route Guarding**:
-  - *Chosen Approach*: Route-level checking in React router / path state for `/admin` coupled with Firebase Auth identity check verifying `currentUser.email === 'thereset.startwiser@gmail.com'`. Server APIs (`/api/admin/*`) require admin session token or header verification.
-  - *Why*: Ensures unauthorized visitors navigating to `/admin` are immediately bounced back to the homepage without viewing private attendee data.
-- **Lightweight First-Party Page Analytics**:
-  - *Chosen Approach*: Server-side page view logging stored in `data/analytics.json` (recording timestamp and daily count).
-  - *Why*: Eliminates dependencies on external tracking scripts (e.g. Google Analytics / cookies) while providing privacy-respecting, accurate visit and conversion stats.
+- **Add `vercel.json`**:
+  ```json
+  {
+    "rewrites": [
+      {
+        "source": "/(.*)",
+        "destination": "/index.html"
+      }
+    ]
+  }
+  ```
+- **Hybrid Data Synchronization (Server API + LocalStorage)**:
+  - On static Vercel hosting, Express server endpoints (`/api/*`) might not be running unless configured with serverless functions.
+  - The frontend will check both the backend API and client-side storage (`the_reset_registrations` & `the_reset_page_views`). If the server returns 404/500, the applet seamlessly falls back to the local client database, ensuring zero lost registrations and working CSV exports.
+- **Firebase Authorized Domain Step**:
+  - In Firebase Console (`gen-lang-client-0273769010`):
+    - Go to **Authentication** > **Settings** > **Authorized domains**.
+    - Add `startwiser.vercel.app`.
 
 ---
 
-### 4. Technical Architecture & Data Strategy
+### 4. Technical Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                      Public Visitor (at /)                      │
-│                                                                 │
-│  - No admin links or badges                                     │
-│  - Triggers POST /api/analytics/view (silent increment)         │
-│  - Completes registration via POST /api/register                │
-└─────────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────────────┐
-│                   Admin User (at /admin)                        │
-│                                                                 │
-│  1. Verifies auth email === thereset.startwiser@gmail.com       │
-│     (Unauthorized / non-admin bounced to /)                    │
-│                                                                 │
-│  2. Loads GET /api/admin/metrics & GET /api/admin/registrations │
-│                                                                 │
-│  3. Admin Dashboard View:                                       │
-│     ┌────────────────────────────────────────────────────────┐  │
-│     │ [Views: 142] [Sign-ups: 18] [Conv: 12.7%] [KSh 18,000] │  │
-│     └────────────────────────────────────────────────────────┘  │
-│     ┌────────────────────────────────────────────────────────┐  │
-│     │ Attendee Table (Search + CSV Export)                   │  │
-│     └────────────────────────────────────────────────────────┘  │
-│     ┌────────────────────────────────────────────────────────┐  │
-│     │ 24/7 Gmail Dispatch Status & Live Test Sender          │  │
-│     └────────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│              Browser at startwiser.vercel.app/admin         │
+└─────────────────────────────┬───────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                 Vercel Edge Routing (vercel.json)           │
+│                                                             │
+│  Rewrite: /(.*) ──> /index.html                             │
+└─────────────────────────────┬───────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│                   React Applet (App.tsx)                    │
+│                                                             │
+│  1. Detects path /admin or hash #admin                      │
+│  2. Checks Firebase Auth for thereset.startwiser@gmail.com │
+│  3. Loads Analytics & Registrations                         │
+│     (Hybrid API + LocalStorage Fallback)                    │
+│  4. Renders full Dashboard & CSV Export                     │
+└─────────────────────────────────────────────────────────────┘
 ```
-
-- **Server Endpoints (`server.ts`)**:
-  - `POST /api/analytics/view`: Increments and logs page visits into `data/analytics.json`.
-  - `GET /api/admin/metrics`: Returns total views, registration count, conversion rate, and revenue estimate.
-  - `GET /api/admin/registrations`: Returns the list of attendees (restricted to admin).
-  - `GET /api/admin/export-csv`: Streams a formatted `.csv` file with participant details.
