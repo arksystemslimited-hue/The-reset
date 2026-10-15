@@ -1,6 +1,6 @@
 {
-  "summary": "Implementation plan to fix automated email dispatch on Vercel using Vercel serverless API functions and enforce strict, immediate email verification and redirect for the /admin dashboard.",
-  "updatedAt": "2026-10-15T00:20:27.674848709Z",
+  "summary": "Implementation plan to resolve the Firebase unauthorized-domain error with dual admin passcode and Google sign-in, and configure 24/7 automated email delivery on Vercel via Gmail App Password.",
+  "updatedAt": "2026-10-15T00:37:54.192197205Z",
   "requestFeedback": true,
   "userFacing": true
 }

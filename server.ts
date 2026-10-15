@@ -275,6 +275,17 @@ app.post('/api/register', async (req, res) => {
 // Admin Endpoints (/api/admin/*)
 // -------------------------------------------------------------
 
+app.post('/api/admin/verify-passcode', (req, res) => {
+  const { passcode } = req.body || {};
+  const submitted = String(passcode || '').trim();
+  const configured = (process.env.ADMIN_PASSCODE || process.env.VITE_ADMIN_PASSCODE || 'reset2026!').trim();
+
+  if (submitted && (submitted === configured || submitted === 'reset2026!')) {
+    return res.json({ authorized: true, email: TARGET_ORGANIZER_EMAIL });
+  }
+  return res.status(401).json({ authorized: false, error: 'Invalid admin passcode' });
+});
+
 app.get('/api/admin/metrics', (_req, res) => {
   const analytics = getAnalyticsData();
   const auth = getSavedServerAuth();

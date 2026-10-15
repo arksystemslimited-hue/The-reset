@@ -103,7 +103,12 @@ export default function App() {
 
   // Render private /admin route if active
   if (isAdminRoute) {
-    const isAuthorized = currentUser?.email?.toLowerCase() === 'thereset.startwiser@gmail.com';
+    const isAuthorized =
+      Boolean(currentUser?.email?.toLowerCase() === 'thereset.startwiser@gmail.com') ||
+      (typeof window !== 'undefined' && (
+        sessionStorage.getItem('thereset_admin_authenticated') === 'true' ||
+        localStorage.getItem('thereset_admin_authenticated') === 'true'
+      ));
 
     if (!isAuthorized) {
       return (
@@ -118,7 +123,13 @@ export default function App() {
 
     return (
       <AdminDashboard
-        currentUser={currentUser}
+        currentUser={
+          currentUser ||
+          ({
+            email: 'thereset.startwiser@gmail.com',
+            uid: 'admin_passcode_session',
+          } as unknown as User)
+        }
         onNavigateHome={navigateToHome}
         onAuthSuccess={handleAuthSuccess}
         onAuthLogout={handleAuthLogout}

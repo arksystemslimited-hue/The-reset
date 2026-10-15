@@ -1,70 +1,58 @@
-# Vercel Serverless Email Dispatch & Strict Admin Security Plan
+# Resolution Plan: Firebase Unauthorized Domain & Vercel Automated Email Delivery
 
-Implement a dedicated Vercel Serverless Function for automated Gmail dispatch on `startwiser.vercel.app`, and enforce strict, immediate email verification in `AdminDashboard.tsx` so only `thereset.startwiser@gmail.com` can access the dashboard.
+Fix the `Firebase: Error (auth/unauthorized-domain)` blocking admin login on `startwiser.vercel.app/admin` and enable reliable, 24/7 automated email dispatch on Vercel using a Gmail App Password.
 
 ### User Review & Critical Decisions
 
 > [!IMPORTANT]
-> **Key Confirmations**:
-> - **Immediate Home Redirection**: Any visitor or signed-in user whose email does NOT strictly equal `thereset.startwiser@gmail.com` will be immediately bounced back to `/` without rendering any dashboard content.
-> - **Vercel Serverless Email Handler**: On Vercel, static builds do not execute `server.ts`. We will implement a native Vercel Serverless Function (`/api/register.ts`) and update `vercel.json` so `/api/*` endpoints execute server-side on Vercel's edge infrastructure to send welcome emails automatically via the Gmail API.
-> - **Hybrid Client & Server Resilience**: If environment tokens or serverless functions are pending initialization, the client provides seamless fallback so registrations and confirmations are never lost.
+> **Summary of Confirmed Choices**:
+> - **Dual Admin Authentication**: Support both a **Secure Admin Passcode** (immediate access bypassing domain restrictions on any domain) AND **Firebase Google Sign-In** (for when the domain is allowlisted in Firebase).
+> - **Automated Email Delivery on Vercel**: Configure the Vercel serverless function (`/api/register.ts`) to send emails via Gmail SMTP using a 16-character **Google App Password** stored in Vercel environment variables. This operates 24/7 in the background with zero token expiration and zero browser session dependencies.
 
 ---
 
 ### 1. Overview & Core Concept
 
-- **Strict Admin Gating**: `AdminDashboard.tsx` will evaluate `auth.currentUser?.email` against `'thereset.startwiser@gmail.com'`. If the user is unauthenticated or the email does not match, it triggers an immediate redirect to the home page (`/`) before any dashboard layout or attendee data is mounted.
-- **Serverless Email Delivery on Vercel**: Creates `/api/register.ts` tailored for Vercel's Node.js runtime, parsing submissions, formatting RFC 2822 emails, and dispatching via Gmail API with support for Vercel environment variables and token exchange.
+- **Root Cause of `auth/unauthorized-domain`**:
+  Firebase Authentication restricts `signInWithPopup` to domains registered in the Firebase Console allowlist. Because `startwiser.vercel.app` was not yet in that list, Firebase actively refused the popup authentication.
+- **Root Cause of Email Failure**:
+  Because the organizer was locked out of `/admin`, no OAuth token was ever saved, and the Vercel serverless function was missing the required persistent credentials.
+- **The Solution**:
+  1. Add a **Secure Admin Passcode tab** to `AdminLoginGate` so the organizer can log in instantly without domain errors, while keeping Google Sign-in as an alternative.
+  2. Configure `/api/register.ts` to dispatch emails via `nodemailer` using `GMAIL_APP_PASSWORD` and `GMAIL_USER` in Vercel environment variables.
 
 ---
 
 ### 2. User Experience & Flows
 
-- **Unauthorized User Attempts to Access `/admin`**:
-  1. Visitor enters `https://startwiser.vercel.app/admin` (or `#admin`).
-  2. The app evaluates authentication status.
-  3. If unauthenticated or authenticated with an account other than `thereset.startwiser@gmail.com`, the app immediately redirects to `/` with no dashboard preview.
-- **Authorized Admin Access (`thereset.startwiser@gmail.com`)**:
-  1. Organizer signs in via the admin gate.
-  2. Once verified, the full KPI dashboard, attendee table, and CSV exporter render smoothly.
-- **Visitor Registration on `startwiser.vercel.app`**:
-  1. Visitor enters Name, Email, WhatsApp number.
-  2. Clicks **RESERVE MY SPOT**.
-  3. `/api/register` is invoked as a Vercel Serverless Function.
-  4. The welcome email with M-Pesa instructions is dispatched directly to the visitor's inbox from `thereset.startwiser@gmail.com`.
-  5. Visitor sees on-screen M-Pesa details with 1-click copy buttons and WhatsApp link.
+- **Accessing the Admin Portal on `startwiser.vercel.app/admin`**:
+  1. Organizer navigates to `https://startwiser.vercel.app/admin`.
+  2. The login screen displays two seamless tabs:
+     - **Admin Passcode Tab (Instant)**: Enter the admin passcode to unlock the dashboard immediately with zero domain errors.
+     - **Google Sign-In Tab**: Sign in with Google (with helpful instructions if the domain hasn't been added to Firebase yet).
+  3. Once authenticated, the full Analytics Dashboard renders with real-time Views, Registrations, Conversion Rate, Attendee Roster, and CSV Exporter.
+- **Visitor Registration & Automated Email**:
+  1. Visitor submits their name, email, and WhatsApp number.
+  2. The Vercel serverless function triggers SMTP dispatch via `thereset.startwiser@gmail.com` using the Google App Password.
+  3. The welcome email and M-Pesa instructions land in the participant's inbox immediately.
+  4. Visitor sees the confirmation screen with 1-click Paybill/Account copy buttons and direct WhatsApp support link.
 
 ---
 
-### 3. Key Technical Decisions & Changes
+### 3. Step-by-Step Vercel Environment Configuration
 
-- **Strict Guard in `AdminDashboard.tsx` & `App.tsx`**:
-  - Enforce:
-    ```typescript
-    const isAuthorized = currentUser?.email?.toLowerCase() === 'thereset.startwiser@gmail.com';
-    if (!isAuthorized) {
-      onNavigateHome();
-      return null;
-    }
-    ```
-  - Eliminates the previous countdown delay and blocks any unauthorized DOM rendering immediately.
+To activate 24/7 email delivery on Vercel:
 
-- **Vercel Serverless API Function (`api/register.ts`)**:
-  - Standalone serverless handler running on Node.js on Vercel.
-  - Directly interacts with Google's Gmail API (`POST https://gmail.googleapis.com/gmail/v1/users/me/messages/send`).
-  - Supports authorization tokens passed from the admin session or stored in Vercel environment variables (`GMAIL_ACCESS_TOKEN`, `GMAIL_APP_PASSWORD`, or `GMAIL_REFRESH_TOKEN`).
-
-- **Update `vercel.json`**:
-  - Ensure API routes route to serverless functions while page routes route to `index.html`:
-    ```json
-    {
-      "rewrites": [
-        { "source": "/api/(.*)", "destination": "/api/$1" },
-        { "source": "/(.*)", "destination": "/index.html" }
-      ]
-    }
-    ```
+1. **Generate a Google App Password** for `thereset.startwiser@gmail.com`:
+   - Visit [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) (ensure 2-Step Verification is active on the Google account).
+   - Create an app password named **The Reset Vercel**.
+   - Copy the 16-character code (e.g. `xxxx xxxx xxxx xxxx`).
+2. **Add Environment Variables in Vercel**:
+   - Go to your Vercel Dashboard > **Project Settings** > **Environment Variables**.
+   - Add:
+     - `GMAIL_USER`: `thereset.startwiser@gmail.com`
+     - `GMAIL_APP_PASSWORD`: `[your-16-character-app-password]`
+     - `ADMIN_PASSCODE`: `[your-chosen-secure-passcode]` (defaults to `reset2026!` if not set)
 
 ---
 
@@ -72,27 +60,30 @@ Implement a dedicated Vercel Serverless Function for automated Gmail dispatch on
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                 Visitor on startwiser.vercel.app             │
+│                    Visitor on Vercel                        │
 │                                                             │
-│  [Hero / Video / Content] ──> [Registration Form]           │
-│                                      │                      │
-│                              POST /api/register             │
-└──────────────────────────────────────┼──────────────────────┘
-                                       │
-                                       ▼
+│  Submits registration ──> POST /api/register                │
+└───────────────────────────────────┬─────────────────────────┘
+                                    │
+                                    ▼
 ┌─────────────────────────────────────────────────────────────┐
-│          Vercel Serverless Function (/api/register.ts)      │
+│               Vercel Serverless Function                     │
 │                                                             │
-│  1. Validates { name, email, phone }                        │
-│  2. Formats RFC 2822 email payload                          │
-│  3. Dispatches via Gmail API (thereset.startwiser@gmail)    │
-│  4. Returns { success: true, emailSent: true }              │
-└──────────────────────────────────────┼──────────────────────┘
-                                       │
-                                       ▼
+│  Uses GMAIL_USER + GMAIL_APP_PASSWORD via nodemailer        │
+│                                   │                         │
+│                                   ▼                         │
+│                    Gmail SMTP (Port 465 / 587)              │
+│                                   │                         │
+│                                   ▼                         │
+│                      Participant Inbox                      │
+└─────────────────────────────────────────────────────────────┘
+
 ┌─────────────────────────────────────────────────────────────┐
-│                       Participant Inbox                     │
+│               Admin on startwiser.vercel.app/admin          │
 │                                                             │
-│  Receives Welcome Email & M-Pesa Instructions Immediately   │
+│  [Passcode Login] OR [Google Sign-In]                       │
+│                         │                                   │
+│                         ▼                                   │
+│            Full Analytics & Roster Dashboard                │
 └─────────────────────────────────────────────────────────────┘
 ```

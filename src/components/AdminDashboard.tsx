@@ -53,8 +53,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onAuthLogout,
 }) => {
   // Explicit check: Verify currently signed-in Firebase user's email matches 'thereset.startwiser@gmail.com'
-  const isAuthorizedAdmin =
-    Boolean(currentUser && currentUser.email && currentUser.email.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase());
+  // or verified admin passcode session in sessionStorage / localStorage
+  const isAuthorizedAdmin = Boolean(
+    (currentUser && currentUser.email && currentUser.email.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase()) ||
+    (typeof window !== 'undefined' && (
+      sessionStorage.getItem('thereset_admin_authenticated') === 'true' ||
+      localStorage.getItem('thereset_admin_authenticated') === 'true'
+    ))
+  );
 
   // If not strictly authorized, immediately redirect to home page
   useEffect(() => {
@@ -197,6 +203,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const handleLogout = async () => {
     try {
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem('thereset_admin_authenticated');
+        localStorage.removeItem('thereset_admin_authenticated');
+      }
       await logout();
       onAuthLogout();
       onNavigateHome();
@@ -502,26 +512,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <strong className="text-stone-900">{AUTHORIZED_ADMIN_EMAIL}</strong> to each participant upon registration.
             </p>
 
-            <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs text-stone-700 space-y-1 font-mono text-[11px]">
-              <p>Sender Account: {AUTHORIZED_ADMIN_EMAIL}</p>
-              <p>Status: {metrics?.emailConnected ? 'Authorized on Server/Vercel' : 'Awaiting Token'}</p>
-              {metrics?.savedAt && (
-                <p>Last Token Sync: {new Date(metrics.savedAt).toLocaleString()}</p>
-              )}
+            <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs text-stone-700 space-y-1.5 font-mono text-[11px]">
+              <p>Sender Account: <span className="font-semibold text-stone-900">{AUTHORIZED_ADMIN_EMAIL}</span></p>
+              <p>Vercel Status: {metrics?.emailConnected ? (
+                <span className="text-emerald-700 font-semibold font-sans">Active &amp; Ready</span>
+              ) : (
+                <span className="text-amber-700 font-semibold font-sans">Awaiting GMAIL_APP_PASSWORD</span>
+              )}</p>
             </div>
 
-            <button
-              onClick={handleReSyncToken}
-              disabled={isSigningIn}
-              className="w-full py-2.5 px-4 text-xs font-semibold rounded-lg border border-stone-300 hover:bg-stone-50 text-stone-700 flex items-center justify-center gap-2 transition-colors active:scale-[0.99] cursor-pointer"
-            >
-              {isSigningIn ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <RefreshCw className="w-3.5 h-3.5" />
-              )}
-              <span>Re-sync Gmail Authorization Token</span>
-            </button>
+            {!metrics?.emailConnected && (
+              <div className="p-3 rounded-lg bg-amber-50/80 border border-amber-200 text-xs text-amber-900 space-y-1.5 leading-relaxed">
+                <p className="font-bold text-amber-950">How to activate 24/7 emails on Vercel:</p>
+                <ol className="list-decimal list-inside space-y-1 text-[11px]">
+                  <li>Generate a 16-character code at <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer" className="underline font-semibold">myaccount.google.com/apppasswords</a></li>
+                  <li>In Vercel &gt; Project Settings &gt; Environment Variables, add:
+                    <div className="mt-1 font-mono bg-white p-1 rounded border border-amber-200 text-[10px] space-y-0.5">
+                      <div>GMAIL_USER = {AUTHORIZED_ADMIN_EMAIL}</div>
+                      <div>GMAIL_APP_PASSWORD = [your-16-char-code]</div>
+                    </div>
+                  </li>
+                  <li>Redeploy your Vercel project to activate.</li>
+                </ol>
+              </div>
+            )}
           </div>
 
           {/* Test Sender */}
