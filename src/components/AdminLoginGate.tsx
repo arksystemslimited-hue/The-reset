@@ -58,8 +58,8 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
       });
 
       if (res.ok) {
-        const data = await res.json();
-        if (data.authorized) {
+        const data = await res.json().catch(() => null);
+        if (data?.authorized) {
           isAuthorized = true;
         }
       }

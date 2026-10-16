@@ -6,6 +6,13 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import nodemailer from 'nodemailer';
 import { sendTransactionalEmail, getMailConfig, verifyPasscodeOrSecret } from './api/_mail.ts';
+import {
+  initiateStkPush,
+  confirmMpesaPayment,
+  getTransactionById,
+  getStoredTransactions,
+  getMpesaConfig,
+} from './api/mpesa/_daraja.ts';
 
 dotenv.config();
 
@@ -363,6 +370,7 @@ app.post('/api/send-email', async (req, res) => {
         recipientName: targetName,
         type,
         sender: mailConfig.user,
+        portUsed: result.portUsed || 465,
         timestamp: new Date().toISOString(),
       });
     } else {
@@ -370,6 +378,7 @@ app.post('/api/send-email', async (req, res) => {
         success: false,
         error: result.error || 'Failed to dispatch email via SMTP.',
         sender: mailConfig.user,
+        diagnostics: result.diagnostics || null,
       });
     }
   } catch (err: any) {
@@ -379,6 +388,159 @@ app.post('/api/send-email', async (req, res) => {
       error: err?.message || 'Server error while processing transactional email dispatch.',
     });
   }
+});
+
+// -------------------------------------------------------------
+// M-Pesa (Lipa na M-Pesa Online / STK Push) Endpoints
+// -------------------------------------------------------------
+
+// Initiate STK Push Payment Prompt
+app.post('/api/mpesa/stkpush', async (req, res) => {
+  try {
+    const { phone, name, email, amount = 1000, accountReference = 'TheReset' } = req.body || {};
+
+    if (!phone) {
+      return res.status(400).json({
+        success: false,
+        error: 'Mobile phone number is required to send M-Pesa prompt.',
+      });
+    }
+
+    const host = req.headers?.host ? `http://${req.headers.host}` : undefined;
+    const result = await initiateStkPush({
+      phone: String(phone).trim(),
+      name: name ? String(name).trim() : 'Participant',
+      email: email ? String(email).trim() : undefined,
+      amount: Number(amount) || 1000,
+      accountReference: String(accountReference).trim() || 'TheReset',
+      appUrl: host || process.env.APP_URL,
+    });
+
+    if (!result.success) {
+      return res.status(400).json({
+        success: false,
+        error: result.error || 'Failed to dispatch M-Pesa payment prompt.',
+      });
+    }
+
+    const config = getMpesaConfig();
+
+    return res.status(200).json({
+      success: true,
+      checkoutRequestId: result.checkoutRequestId,
+      customerMessage: result.customerMessage,
+      formattedPhone: result.formattedPhone,
+      displayPhone: result.displayPhone,
+      isLiveDaraja: result.isLiveDaraja,
+      environment: config.env,
+      instructions: `Please check ${result.displayPhone} and enter your M-Pesa PIN on the prompt.`,
+    });
+  } catch (err: any) {
+    console.error('Unhandled STK push error in server.ts:', err);
+    return res.status(500).json({
+      success: false,
+      error: err?.message || 'Server error initiating M-Pesa prompt',
+    });
+  }
+});
+
+// Query M-Pesa transaction status
+app.all('/api/mpesa/query', (req, res) => {
+  const checkoutRequestId =
+    (req.query?.checkoutRequestId as string) ||
+    (req.body?.checkoutRequestId as string);
+
+  if (!checkoutRequestId) {
+    return res.status(400).json({ error: 'checkoutRequestId is required' });
+  }
+
+  const transaction = getTransactionById(checkoutRequestId);
+  if (!transaction) {
+    return res.status(404).json({
+      status: 'NOT_FOUND',
+      message: 'Transaction not found for this checkout ID',
+    });
+  }
+
+  return res.status(200).json({
+    status: transaction.status,
+    checkoutRequestId: transaction.checkoutRequestId,
+    phone: transaction.displayPhone,
+    amount: transaction.amount,
+    receiptNumber: transaction.mpesaReceiptNumber || null,
+    isLiveDaraja: transaction.isLiveDaraja,
+    updatedAt: transaction.updatedAt,
+  });
+});
+
+// Confirm M-Pesa payment (PIN entered / verified)
+app.post('/api/mpesa/confirm', async (req, res) => {
+  try {
+    const { checkoutRequestId, mpesaReceiptNumber } = req.body || {};
+    if (!checkoutRequestId) {
+      return res.status(400).json({ error: 'checkoutRequestId is required' });
+    }
+
+    const result = await confirmMpesaPayment({
+      checkoutRequestId,
+      mpesaReceiptNumber,
+    });
+
+    return res.status(200).json({
+      success: true,
+      status: 'SUCCESS',
+      receiptNumber: result.receiptNumber,
+      transaction: result.transaction,
+      message: 'M-Pesa payment confirmed successfully.',
+    });
+  } catch (err: any) {
+    console.error('M-Pesa confirmation error:', err);
+    return res.status(500).json({ success: false, error: err?.message || 'Server error' });
+  }
+});
+
+// Safaricom Callback IPN endpoint
+app.post('/api/mpesa/callback', async (req, res) => {
+  try {
+    const callbackData = req.body?.Body?.stkCallback;
+    if (callbackData) {
+      const checkoutRequestId = callbackData.CheckoutRequestID;
+      const resultCode = callbackData.ResultCode;
+
+      if (resultCode === 0) {
+        let mpesaReceiptNumber = '';
+        const items = callbackData.CallbackMetadata?.Item || [];
+        for (const item of items) {
+          if (item.Name === 'MpesaReceiptNumber') {
+            mpesaReceiptNumber = item.Value;
+          }
+        }
+        await confirmMpesaPayment({
+          checkoutRequestId,
+          mpesaReceiptNumber: mpesaReceiptNumber || undefined,
+        });
+      }
+    }
+    return res.status(200).json({ ResultCode: 0, ResultDesc: 'Success' });
+  } catch (err) {
+    console.error('Error in /api/mpesa/callback:', err);
+    return res.status(200).json({ ResultCode: 0, ResultDesc: 'Accepted' });
+  }
+});
+
+// Admin list M-Pesa transactions
+app.get('/api/admin/mpesa-transactions', (_req, res) => {
+  const transactions = getStoredTransactions();
+  const config = getMpesaConfig();
+  return res.json({
+    success: true,
+    transactions,
+    config: {
+      hasCredentials: config.hasCredentials,
+      shortcode: config.shortcode,
+      env: config.env,
+    },
+  });
 });
 
 // -------------------------------------------------------------

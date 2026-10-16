@@ -17,10 +17,19 @@ export interface OrganizerAlertData {
 const DEFAULT_ORGANIZER_EMAIL = 'thereset.startwiser@gmail.com';
 
 export function getMailConfig() {
-  const user = (process.env.GMAIL_USER || DEFAULT_ORGANIZER_EMAIL).trim();
+  const rawUser = (process.env.GMAIL_USER || DEFAULT_ORGANIZER_EMAIL).trim();
+  const user = rawUser.replace(/^["']|["']$/g, '').trim();
+
   const rawPass = process.env.GMAIL_APP_PASSWORD || '';
-  const appPassword = rawPass.trim().replace(/\s+/g, '');
-  const accessToken = (process.env.GMAIL_ACCESS_TOKEN || '').trim();
+  // Sanitize: strip surrounding quotes, spaces, tabs, and line breaks
+  const appPassword = rawPass
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/\s+/g, '')
+    .trim();
+
+  const rawToken = (process.env.GMAIL_ACCESS_TOKEN || '').trim();
+  const accessToken = rawToken.replace(/^["']|["']$/g, '').trim();
 
   return {
     user,
@@ -31,13 +40,11 @@ export function getMailConfig() {
   };
 }
 
-export function createGmailTransporter() {
+export function createPort465Transporter() {
   const { user, appPassword } = getMailConfig();
-
   if (!appPassword) {
     throw new Error('GMAIL_APP_PASSWORD is not set in environment variables.');
   }
-
   return nodemailer.createTransport({
     host: 'smtp.gmail.com',
     port: 465,
@@ -46,13 +53,38 @@ export function createGmailTransporter() {
       user,
       pass: appPassword,
     },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000,
+    connectionTimeout: 4000,
+    greetingTimeout: 4000,
+    socketTimeout: 4500,
   });
 }
 
-export async function verifyMailConnection(): Promise<{ ok: boolean; message: string }> {
+export function createPort587Transporter() {
+  const { user, appPassword } = getMailConfig();
+  if (!appPassword) {
+    throw new Error('GMAIL_APP_PASSWORD is not set in environment variables.');
+  }
+  return nodemailer.createTransport({
+    host: 'smtp.gmail.com',
+    port: 587,
+    secure: false, // STARTTLS
+    requireTLS: true,
+    auth: {
+      user,
+      pass: appPassword,
+    },
+    connectionTimeout: 4000,
+    greetingTimeout: 4000,
+    socketTimeout: 4500,
+  });
+}
+
+export function createGmailTransporter() {
+  // Defaults to Port 465 SSL primary
+  return createPort465Transporter();
+}
+
+export async function verifyMailConnection(): Promise<{ ok: boolean; message: string; portUsed?: number }> {
   const { user, hasAppPassword } = getMailConfig();
   if (!hasAppPassword) {
     return {
@@ -61,15 +93,23 @@ export async function verifyMailConnection(): Promise<{ ok: boolean; message: st
     };
   }
 
+  // Attempt Port 465 first
   try {
-    const transporter = createGmailTransporter();
-    await transporter.verify();
-    return { ok: true, message: `Connected and authenticated as ${user}` };
-  } catch (err: any) {
-    return {
-      ok: false,
-      message: err?.message || 'Failed to authenticate with Gmail SMTP.',
-    };
+    const t465 = createPort465Transporter();
+    await t465.verify();
+    return { ok: true, message: `Connected and authenticated via Port 465 (SSL) as ${user}`, portUsed: 465 };
+  } catch (err465: any) {
+    console.warn('Port 465 verify failed, trying Port 587 fallback:', err465?.message);
+    try {
+      const t587 = createPort587Transporter();
+      await t587.verify();
+      return { ok: true, message: `Connected and authenticated via Port 587 (STARTTLS) as ${user}`, portUsed: 587 };
+    } catch (err587: any) {
+      return {
+        ok: false,
+        message: `SMTP verification failed on both Port 465 (${err465?.message}) and Port 587 (${err587?.message}).`,
+      };
+    }
   }
 }
 
@@ -212,7 +252,7 @@ export interface SendEmailPayload {
 
 export async function sendTransactionalEmail(
   payload: SendEmailPayload
-): Promise<{ success: boolean; messageId?: string; error?: string }> {
+): Promise<{ success: boolean; messageId?: string; error?: string; portUsed?: number; diagnostics?: any }> {
   const { toEmail, toName = 'Participant', type = 'registration_confirmation', isTest } = payload;
   const config = getMailConfig();
 
@@ -227,66 +267,123 @@ export async function sendTransactionalEmail(
     html = html || generated.html;
   }
 
-  if (config.hasAppPassword) {
-    try {
-      const transporter = createGmailTransporter();
-      const info = await transporter.sendMail({
-        from: `"The Reset" <${config.user}>`,
-        to: toEmail,
-        subject,
-        text,
-        html,
+  // Safety fallback for subject
+  subject = String(subject || 'Welcome to The Reset — Your 30-Day Guided Journey');
+
+  // Hard timeout promise to ensure Vercel 10s execution ceiling is never breached
+  const timeoutPromise = new Promise<{ success: boolean; error: string }>((resolve) => {
+    setTimeout(() => {
+      resolve({
+        success: false,
+        error: 'Email dispatch reached the 8.5-second execution limit. Google SMTP connection timed out across Port 465 & 587.',
       });
-      return { success: true, messageId: info.messageId };
-    } catch (smtpErr: any) {
-      console.error('SMTP send error:', smtpErr);
-      return { success: false, error: smtpErr?.message || 'SMTP delivery failed' };
-    }
-  }
+    }, 8500);
+  });
 
-  if (config.hasAccessToken) {
-    try {
-      const rfc2822 = [
-        `From: "The Reset" <${config.user}>`,
-        `To: <${toEmail}>`,
-        `Subject: =?UTF-8?B?${Buffer.from(subject).toString('base64')}?=`,
-        `MIME-Version: 1.0`,
-        `Content-Type: text/html; charset=UTF-8`,
-        `Content-Transfer-Encoding: 7bit`,
-        ``,
-        html || text,
-      ].join('\r\n');
+  const dispatchPromise = (async () => {
+    if (config.hasAppPassword) {
+      const attempts: string[] = [];
 
-      const encoded = Buffer.from(rfc2822, 'utf-8')
-        .toString('base64')
-        .replace(/\+/g, '-')
-        .replace(/\//g, '_')
-        .replace(/=+$/, '');
+      // Step 1: Attempt Port 465 (Direct SSL)
+      try {
+        const t465 = createPort465Transporter();
+        const info = await t465.sendMail({
+          from: `"The Reset" <${config.user}>`,
+          to: toEmail,
+          subject,
+          text,
+          html,
+        });
+        return { success: true, messageId: info.messageId, portUsed: 465 };
+      } catch (err465: any) {
+        const msg465 = err465?.message || 'Port 465 failed';
+        attempts.push(`Port 465: ${msg465}`);
+        console.warn('Port 465 dispatch attempt failed, switching to Port 587 STARTTLS fallback:', msg465);
 
-      const response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${config.accessToken}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ raw: encoded }),
-      });
+        // Step 2: Fallback to Port 587 (STARTTLS)
+        try {
+          const t587 = createPort587Transporter();
+          const info = await t587.sendMail({
+            from: `"The Reset" <${config.user}>`,
+            to: toEmail,
+            subject,
+            text,
+            html,
+          });
+          return { success: true, messageId: info.messageId, portUsed: 587 };
+        } catch (err587: any) {
+          const msg587 = err587?.message || 'Port 587 failed';
+          attempts.push(`Port 587: ${msg587}`);
+          console.error('Port 587 dispatch attempt also failed:', msg587);
 
-      if (response.ok) {
-        const json = await response.json().catch(() => ({}));
-        return { success: true, messageId: (json as any)?.id };
+          // Build clean, actionable error message for user
+          let friendlyError = `Failed to deliver email to ${toEmail}. `;
+          if (msg465.includes('535') || msg587.includes('535') || msg465.includes('BadCredentials') || msg587.includes('BadCredentials')) {
+            friendlyError += 'Gmail Authentication Error (535): Invalid App Password. Ensure 2-Step Verification is active on ' + config.user + ' and generate a new 16-character Google App Password under Security > 2-Step Verification > App passwords.';
+          } else if (msg465.includes('ETIMEDOUT') || msg587.includes('ETIMEDOUT') || msg465.includes('timeout') || msg587.includes('timeout')) {
+            friendlyError += 'Gmail SMTP connection timed out on both Port 465 and Port 587. Vercel serverless egress to smtp.gmail.com was slow or blocked.';
+          } else {
+            friendlyError += msg587 || msg465;
+          }
+
+          return {
+            success: false,
+            error: friendlyError,
+            diagnostics: { attempts, sender: config.user },
+          };
+        }
       }
-      const data = await response.json().catch(() => ({}));
-      return { success: false, error: (data as any)?.error?.message || response.statusText };
-    } catch (apiErr: any) {
-      return { success: false, error: apiErr?.message || 'Gmail API delivery failed' };
     }
-  }
 
-  return {
-    success: false,
-    error: 'GMAIL_APP_PASSWORD is not configured in Vercel environment variables. Please add GMAIL_APP_PASSWORD in project settings.',
-  };
+    if (config.hasAccessToken) {
+      try {
+        const rfc2822 = [
+          `From: "The Reset" <${config.user}>`,
+          `To: <${toEmail}>`,
+          `Subject: =?UTF-8?B?${Buffer.from(subject).toString('base64')}?=`,
+          `MIME-Version: 1.0`,
+          `Content-Type: text/html; charset=UTF-8`,
+          `Content-Transfer-Encoding: 7bit`,
+          ``,
+          html || text,
+        ].join('\r\n');
+
+        const encoded = Buffer.from(rfc2822, 'utf-8')
+          .toString('base64')
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/, '');
+
+        const response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${config.accessToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ raw: encoded }),
+        });
+
+        if (response.ok) {
+          const json = await response.json().catch(() => ({}));
+          return { success: true, messageId: (json as any)?.id, portUsed: 443 };
+        }
+        const data = await response.json().catch(() => ({}));
+        return { success: false, error: (data as any)?.error?.message || response.statusText };
+      } catch (apiErr: any) {
+        return { success: false, error: apiErr?.message || 'Gmail API delivery failed' };
+      }
+    }
+
+    return {
+      success: false,
+      error:
+        'GMAIL_APP_PASSWORD is not configured in Vercel environment variables. Go to Vercel Project Settings > Environment Variables, add GMAIL_APP_PASSWORD with the 16-character Google App Password for ' +
+        config.user +
+        ', then redeploy.',
+    };
+  })();
+
+  return Promise.race([dispatchPromise, timeoutPromise]);
 }
 
 export async function sendWelcomeEmailDirect(params: WelcomeEmailData): Promise<{ success: boolean; messageId?: string; error?: string }> {

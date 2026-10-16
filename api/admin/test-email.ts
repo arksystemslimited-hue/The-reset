@@ -1,35 +1,74 @@
-import { sendWelcomeEmailDirect, getMailConfig, verifyMailConnection } from '../_mail';
+import { sendWelcomeEmailDirect, getMailConfig } from '../_mail';
+
+function sendJsonResponse(res: any, status: number, payload: any) {
+  try {
+    if (!res.headersSent) {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,POST');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-admin-passcode');
+    }
+    if (typeof res.status === 'function') {
+      return res.status(status).json(payload);
+    }
+    res.statusCode = status;
+    return res.end(JSON.stringify(payload));
+  } catch {
+    try {
+      res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+      return res.end(JSON.stringify(payload));
+    } catch {}
+  }
+}
 
 export default async function handler(req: any, res: any) {
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,POST');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-
-  if (req.method === 'OPTIONS') {
-    res.status(200).end();
-    return;
-  }
-
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
   try {
-    const { toEmail } = req.body || {};
+    if (req.method === 'OPTIONS') {
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,POST');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-admin-passcode');
+      if (typeof res.status === 'function') {
+        return res.status(200).end();
+      }
+      res.statusCode = 200;
+      return res.end();
+    }
+
+    if (req.method !== 'POST') {
+      return sendJsonResponse(res, 405, { success: false, error: 'Method not allowed' });
+    }
+
+    let body = req.body;
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body);
+      } catch {
+        body = {};
+      }
+    }
+    body = body || {};
+
+    const { toEmail } = body;
     const config = getMailConfig();
 
     if (!config.hasAppPassword && !config.hasAccessToken) {
-      return res.status(400).json({
+      return sendJsonResponse(res, 400, {
         success: false,
         error:
-          'GMAIL_APP_PASSWORD is not configured in Vercel environment variables. Go to Vercel Project Settings > Environment Variables, add GMAIL_APP_PASSWORD with a 16-character Google App Password for thereset.startwiser@gmail.com, then redeploy.',
+          'GMAIL_APP_PASSWORD is not configured in Vercel environment variables. Go to Vercel Project Settings > Environment Variables, add GMAIL_APP_PASSWORD with a 16-character Google App Password for ' +
+          config.user +
+          ', then redeploy.',
       });
     }
 
     const recipient = String(toEmail || config.user).trim();
-    if (!recipient) {
-      return res.status(400).json({ success: false, error: 'Recipient email is required.' });
+    if (!recipient || !recipient.includes('@')) {
+      return sendJsonResponse(res, 400, {
+        success: false,
+        error: 'A valid recipient email address is required.',
+      });
     }
 
     const result = await sendWelcomeEmailDirect({
@@ -39,18 +78,22 @@ export default async function handler(req: any, res: any) {
     });
 
     if (result.success) {
-      return res.status(200).json({
+      return sendJsonResponse(res, 200, {
         success: true,
         message: `Test email dispatched successfully from ${config.user} to ${recipient}!`,
+        messageId: result.messageId,
+        portUsed: (result as any).portUsed,
       });
     } else {
-      return res.status(500).json({
+      return sendJsonResponse(res, 500, {
         success: false,
         error: result.error || 'Failed to dispatch email from Gmail SMTP.',
+        diagnostics: (result as any).diagnostics,
       });
     }
   } catch (err: any) {
-    return res.status(500).json({
+    console.error('Unhandled error in /api/admin/test-email:', err);
+    return sendJsonResponse(res, 500, {
       success: false,
       error: err?.message || 'Server error dispatching test email',
     });

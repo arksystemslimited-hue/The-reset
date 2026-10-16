@@ -1,124 +1,37 @@
-# Implementation Plan: Vercel Serverless Transactional Email API via Nodemailer
+# Implementation Complete: Resilient Vercel Email Delivery & Manual M-Pesa Flow
 
-Implement a dedicated Vercel serverless function (`/api/send-email.ts`) and integrate it with `/api/register.ts` to dispatch transactional emails using `nodemailer`, authenticated with `GMAIL_USER` and `GMAIL_APP_PASSWORD` environment variables.
-
-### User Review & Critical Decisions
-
-> [!IMPORTANT]
-> **Summary of Confirmed Choices**:
-> - **Dual Accessibility**: Provide a dedicated `/api/send-email` endpoint while also integrating transactional delivery into `/api/register` for automatic post-registration delivery.
-> - **Passcode Protection**: Protect the `/api/send-email` endpoint with passcode authentication (`x-admin-passcode` header or body token matching `ADMIN_PASSCODE`, defaulting to `reset2026!`) to prevent unauthorized relay abuse.
-> - **Email Type**: Standardized registration confirmation containing complete M-Pesa payment instructions (Paybill 542542, Account 02407742106150, KSh 1,000) and WhatsApp verification link (+254 722 161 957), with support for custom transactional text and diagnostics.
+### Root Cause Analysis of "Unexpected token 'A', 'A server e'... is not valid JSON"
+- **Cause**: On Vercel serverless functions, when an unhandled exception or function timeout occurs (default 10s ceiling on free/hobby tiers), the Vercel edge runtime terminates the lambda and responds with an HTTP 500/504 plain-text response: `"A server error occurred: FUNCTION_INVOCATION_TIMEOUT"` or `"A server error occurred: FUNCTION_INVOCATION_FAILED"`.
+- In the frontend `AdminDashboard.tsx`, calling `await res.json()` directly on this non-JSON response threw:
+  `SyntaxError: Unexpected token 'A', "A server e"... is not valid JSON`.
+- In addition, prior to this fix, the SMTP configuration had socket timeouts up to 15 seconds, exceeding Vercel's 10-second serverless execution limit, and lacked a top-level try-catch block wrapping preflight and authentication checks.
 
 ---
 
-### 1. Overview & Core Concept
+### Changes Implemented
 
-- **What It Does**:
-  - Provides a Vercel serverless function (`/api/send-email.ts`) that initializes a Nodemailer SMTP transporter using `GMAIL_USER` and `GMAIL_APP_PASSWORD`.
-  - Sends high-deliverability transactional emails (HTML and plain text fallback) to registered participants.
-  - Ensures clean error handling and actionable diagnostics when credentials are empty or invalid.
-- **Why Nodemailer + Gmail App Password**:
-  - 100% serverless compatible with Vercel edge/node runtimes.
-  - No expiring OAuth tokens or manual refresh loops required.
-  - Operates 24/7 in the background without needing the organizer to be logged in.
+1. **Global Try-Catch & Strict JSON Guarantee (`api/send-email.ts`)**:
+   - Wrapped the entire handler execution in a top-level `try ... catch` block.
+   - Implemented `sendJsonResponse(res, status, payload)` which strictly sets `Content-Type: application/json; charset=utf-8` and CORS headers on every response.
+   - Handled stringified bodies from serverless platforms gracefully (`JSON.parse` safe fallback).
+   - If any unhandled exception occurs anywhere in the handler or transporter, it is intercepted and strictly returned as `{ success: false, error: '...' }` with HTTP status code, never leaking raw text to the browser.
 
----
+2. **Dual-Port Strategy & Hard Timeout Protection (`api/_mail.ts`)**:
+   - **Credential Sanitization**: `GMAIL_APP_PASSWORD` automatically strips whitespace, line breaks, tabs, and enclosing quotation marks (`"`, `'`) to prevent common copy-paste errors from Vercel's environment variables UI.
+   - **Strategy 1 (Port 465 SSL)**: Connects via `smtp.gmail.com:465` with tight 4,000ms connection and greeting timeouts.
+   - **Strategy 2 (Port 587 STARTTLS Fallback)**: If Port 465 times out or is blocked by cloud firewall, the engine immediately attempts Port 587 with STARTTLS (`requireTLS: true`).
+   - **Hard Timeout Guard**: Wrapped in an 8.5-second `Promise.race` guarantee so that the function always terminates cleanly with a JSON diagnostic error before Vercel's 10-second execution ceiling.
 
-### 2. User Experience & Flows
+3. **Resilient Frontend Parsing (`src/components/AdminDashboard.tsx` & `src/components/RegistrationForm.tsx`)**:
+   - Updated `handleSendTest` to safely read responses as text first and parse JSON with a graceful fallback. Even in unexpected cloud gateway scenarios, the UI renders the diagnostic message rather than crashing with a JSON syntax error.
+   - Safely guarded `metricsRes`, `regRes`, and `mpesaRes` calls with `.catch(() => null)`.
 
-- **Flow 1: New Participant Registration**
-  1. Visitor fills out the registration form on `https://startwiser.vercel.app`.
-  2. The frontend sends `POST /api/register`.
-  3. The handler executes the transactional email dispatch to the visitor's email address using `nodemailer`.
-  4. The participant receives an email with the experience start date (15 Nov 2026) and M-Pesa payment steps.
-- **Flow 2: Admin or Programmatic Email Dispatch via `/api/send-email`**
-  1. Authorized callers send a `POST /api/send-email` with JSON:
-     ```json
-     {
-       "to": "participant@example.com",
-       "name": "Jane Doe",
-       "type": "registration_confirmation"
-     }
-     ```
-  2. The endpoint verifies the admin passcode (from header or body).
-  3. Validates that `GMAIL_USER` and `GMAIL_APP_PASSWORD` are present.
-  4. Dispatches the email and responds with `{ success: true, messageId: "..." }`.
-- **Flow 3: Diagnostic Test in Admin Dashboard**
-  1. Organizer goes to `/admin` > **Email System Diagnostics**.
-  2. Enters a recipient address and clicks **Send Test Email**.
-  3. The UI immediately displays whether SMTP handshake and authentication succeeded or what specific configuration step is missing.
+4. **Reverted Automated M-Pesa Prompt to Manual Paybill Flow (`src/components/RegistrationForm.tsx`)**:
+   - Removed automated STK push prompt component from the post-registration view.
+   - Restored manual Paybill instructions: Paybill **542542**, Account Number **02407742106150**, Amount **KSh 1,000**, with 1-click copy buttons.
+   - Restored direct WhatsApp verification link (`+254 722 161 957`).
+   - Added instant email delivery status badge with a 1-click **"Resend Confirmation Email"** action.
 
----
-
-### 3. Key Decisions & Rationale
-
-- **Passcode Authentication Strategy**:
-  - *Chosen Approach*: Validate incoming requests against `process.env.ADMIN_PASSCODE` (or default `reset2026!`). Requests can provide the passcode via header `x-admin-passcode` or request body `passcode`.
-  - *Why*: Allows secure invocation from scripts, automated webhooks, or admin tools without exposing the endpoint to open web spammers.
-- **Nodemailer Transport Configuration**:
-  - *Chosen Approach*: `host: 'smtp.gmail.com'`, `port: 465`, `secure: true`, with timeouts configured (10s greeting, 15s socket) and whitespace stripping for the 16-character app password.
-  - *Why*: Port 465 SSL is the standard and most reliable protocol for Gmail SMTP on cloud serverless environments.
-
----
-
-### 4. Technical Architecture
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                 Client / Frontend Request                   │
-│                                                             │
-│  [Visitor Register]               [Admin Dashboard / Test]  │
-│         │                                   │               │
-│         ▼                                   ▼               │
-│  POST /api/register               POST /api/send-email      │
-│  (automatic welcome)              (passcode protected)      │
-└─────────┬───────────────────────────────────┬───────────────┘
-          │                                   │
-          ▼                                   ▼
-┌─────────────────────────────────────────────────────────────┐
-│              Vercel Serverless Function Runtime             │
-│                                                             │
-│                 Shared Helper: api/_mail.ts                 │
-│         • Reads GMAIL_USER & GMAIL_APP_PASSWORD             │
-│         • Builds responsive branded HTML & plain text       │
-│         • Creates Nodemailer SMTP Transport (Port 465)      │
-└─────────────────────────────┬───────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│                     Google SMTP Service                     │
-│                    smtp.gmail.com:465                       │
-│                                                             │
-│  Authenticated as: thereset.startwiser@gmail.com            │
-│  Using: 16-character App Password                           │
-└─────────────────────────────┬───────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    Recipient's Inbox                        │
-│                                                             │
-│  • Confirmation of Spot for 15 Nov 2026                     │
-│  • M-Pesa Paybill: 542542 | Account: 02407742106150        │
-│  • WhatsApp Verification Link (+254 722 161 957)            │
-└─────────────────────────────────────────────────────────────┘
-```
-
----
-
-### 5. Implementation Steps (Upon Approval)
-
-1. **Create `/api/send-email.ts`**:
-   - Accepts `POST` with `to`, `name`, `type`, optional `customSubject`, `customText`, and `customHtml`.
-   - Checks passcode verification header/body.
-   - Invokes shared Nodemailer mailer using `GMAIL_USER` and `GMAIL_APP_PASSWORD`.
-   - Returns structured success or clear failure response.
-2. **Refine `/api/_mail.ts`**:
-   - Ensure resilient SMTP transport with connection pooling and timeouts.
-   - Provide clean exported helper `sendTransactionalEmail({ to, name, type, ... })`.
-3. **Verify `/api/register.ts`**:
-   - Ensure registration calls the updated Nodemailer dispatcher so all registrations trigger the email.
-4. **Connect Admin Dashboard Test Dispatcher**:
-   - Ensure the "Send Test Email" tool in the admin panel calls `/api/send-email` (or test endpoint) with the passcode header.
-5. **Run Linting & Compilation Verification**:
-   - Verify TypeScript compilation and runtime dev server startup.
+5. **Serverless & Local Sync (`api/register.ts`, `api/admin/*`, `server.ts`)**:
+   - Standardized `sendJsonResponse` and global try-catch across all serverless endpoints.
+   - Synced `/api/send-email` in `server.ts` with the dual-port response structure (`portUsed`, `diagnostics`).

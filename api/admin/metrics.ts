@@ -24,33 +24,52 @@ function getTotalViews(): number {
 }
 
 export default async function handler(req: any, res: any) {
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  try {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
-  if (req.method === 'OPTIONS') {
-    res.status(200).end();
-    return;
+    if (req.method === 'OPTIONS') {
+      if (typeof res.status === 'function') {
+        return res.status(200).end();
+      }
+      res.statusCode = 200;
+      return res.end();
+    }
+
+    const registrations = getRegistrations();
+    const regCount = registrations.length;
+    const recordedViews = getTotalViews();
+    const totalViews = Math.max(recordedViews, regCount);
+    const conversionRate = totalViews > 0 ? Number(((regCount / totalViews) * 100).toFixed(1)) : 0;
+    const estimatedRevenue = regCount * 1000;
+
+    const mailConfig = getMailConfig();
+
+    return res.status(200).json({
+      totalViews,
+      totalRegistrations: regCount,
+      conversionRate,
+      estimatedRevenue,
+      emailConnected: mailConfig.hasAppPassword || mailConfig.hasAccessToken,
+      hasAppPassword: mailConfig.hasAppPassword,
+      organizerEmail: mailConfig.user,
+      lastRegistration: registrations.length > 0 ? registrations[registrations.length - 1].createdAt : null,
+    });
+  } catch (err: any) {
+    console.error('Error in /api/admin/metrics:', err);
+    return res.status(500).json({
+      totalViews: 0,
+      totalRegistrations: 0,
+      conversionRate: 0,
+      estimatedRevenue: 0,
+      emailConnected: false,
+      hasAppPassword: false,
+      organizerEmail: 'thereset.startwiser@gmail.com',
+      lastRegistration: null,
+      error: err?.message,
+    });
   }
-
-  const registrations = getRegistrations();
-  const regCount = registrations.length;
-  const recordedViews = getTotalViews();
-  const totalViews = Math.max(recordedViews, regCount);
-  const conversionRate = totalViews > 0 ? Number(((regCount / totalViews) * 100).toFixed(1)) : 0;
-  const estimatedRevenue = regCount * 1000;
-
-  const mailConfig = getMailConfig();
-
-  res.status(200).json({
-    totalViews,
-    totalRegistrations: regCount,
-    conversionRate,
-    estimatedRevenue,
-    emailConnected: mailConfig.hasAppPassword || mailConfig.hasAccessToken,
-    hasAppPassword: mailConfig.hasAppPassword,
-    organizerEmail: mailConfig.user,
-    lastRegistration: registrations.length > 0 ? registrations[registrations.length - 1].createdAt : null,
-  });
 }
