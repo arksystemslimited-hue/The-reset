@@ -80,7 +80,9 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
     if (isAuthorized) {
       if (typeof window !== 'undefined') {
         sessionStorage.setItem('thereset_admin_authenticated', 'true');
+        sessionStorage.setItem('thereset_admin_passcode', passcode.trim());
         localStorage.setItem('thereset_admin_authenticated', 'true');
+        localStorage.setItem('thereset_admin_passcode', passcode.trim());
       }
       const mockUser = {
         email: AUTHORIZED_ADMIN_EMAIL,

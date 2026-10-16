@@ -222,16 +222,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setIsSendingTest(true);
     setTestResult(null);
     try {
-      const res = await fetch('/api/admin/test-email', {
+      const savedPasscode =
+        sessionStorage.getItem('thereset_admin_passcode') ||
+        localStorage.getItem('thereset_admin_passcode') ||
+        'reset2026!';
+
+      const res = await fetch('/api/send-email', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ toEmail: testEmail.trim() }),
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-passcode': savedPasscode,
+        },
+        body: JSON.stringify({
+          toEmail: testEmail.trim(),
+          toName: 'Reset Admin Test',
+          type: 'registration_confirmation',
+          isTest: true,
+        }),
       });
+
       const data = await res.json();
       if (res.ok && data.success) {
         setTestResult({
           success: true,
-          msg: `Test welcome email sent successfully to ${testEmail}!`,
+          msg: `Transactional welcome email dispatched successfully to ${testEmail}! (Message ID: ${data.messageId || 'delivered'})`,
         });
       } else {
         setTestResult({
@@ -592,6 +606,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               )}
             </form>
+
+            <div className="pt-2 border-t border-stone-100">
+              <details className="text-[11px] text-stone-600 group cursor-pointer">
+                <summary className="font-semibold text-stone-700 hover:text-[#1B3629] flex items-center justify-between">
+                  <span>API Endpoint Reference: POST /api/send-email</span>
+                  <span className="text-stone-400 group-open:rotate-180 transition-transform">▼</span>
+                </summary>
+                <div className="mt-2.5 p-3 rounded-lg bg-stone-50 border border-stone-200 font-mono text-[10px] space-y-1.5 overflow-x-auto text-stone-800">
+                  <p className="font-semibold text-stone-900"># Send transactional email via curl:</p>
+                  <p className="text-stone-700">
+                    curl -X POST https://your-domain.com/api/send-email \<br />
+                    &nbsp;&nbsp;-H "Content-Type: application/json" \<br />
+                    &nbsp;&nbsp;-H "x-admin-passcode: YOUR_PASSCODE" \<br />
+                    &nbsp;&nbsp;-d '&#123;"toEmail": "user@example.com", "toName": "Jane Doe", "type": "registration_confirmation"&#125;'
+                  </p>
+                </div>
+              </details>
+            </div>
           </div>
         </div>
       </main>

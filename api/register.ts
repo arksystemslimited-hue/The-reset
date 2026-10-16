@@ -96,6 +96,7 @@ export default async function handler(req: any, res: any) {
       success: true,
       registrationId,
       emailSent,
+      emailMessageId: emailResult.messageId || null,
       emailError: emailResult.error || null,
       diagnostics: {
         hasAppPasswordConfigured: mailConfig.hasAppPassword,

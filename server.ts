@@ -1,9 +1,11 @@
 import express from 'express';
+import http from 'http';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import nodemailer from 'nodemailer';
+import { sendTransactionalEmail, getMailConfig, verifyPasscodeOrSecret } from './api/_mail.ts';
 
 dotenv.config();
 
@@ -228,26 +230,38 @@ app.post('/api/register', async (req, res) => {
       return res.status(400).json({ error: 'Name, email, and phone are required.' });
     }
 
+    const trimmedName = String(name).trim();
+    const trimmedEmail = String(email).trim();
+    const trimmedPhone = String(phone).trim();
+    const timestamp = new Date().toISOString();
+    const registrationId = 'reg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+
     const newRecord = {
-      id: 'reg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
-      name: String(name).trim(),
-      email: String(email).trim(),
-      phone: String(phone).trim(),
-      createdAt: new Date().toISOString(),
+      id: registrationId,
+      name: trimmedName,
+      email: trimmedEmail,
+      phone: trimmedPhone,
+      createdAt: timestamp,
       emailDispatched: false,
     };
 
-    // Attempt background email dispatch
+    // Attempt background email dispatch via unified transactional email module
     let emailSent = false;
-    const emailResult = await sendWelcomeEmailServer({
-      toEmail: newRecord.email,
-      toName: newRecord.name,
+    let emailMessageId: string | null = null;
+    let emailError: string | null = null;
+
+    const emailResult = await sendTransactionalEmail({
+      toEmail: trimmedEmail,
+      toName: trimmedName,
+      type: 'registration_confirmation',
     });
 
     if (emailResult.success) {
       emailSent = true;
+      emailMessageId = emailResult.messageId || null;
       newRecord.emailDispatched = true;
     } else {
+      emailError = emailResult.error || null;
       console.warn('Server-side email dispatch notice:', emailResult.error);
     }
 
@@ -260,14 +274,110 @@ app.post('/api/register', async (req, res) => {
       console.error('Failed to save to registrations.json:', saveErr);
     }
 
+    const mailConfig = getMailConfig();
+
     return res.json({
       success: true,
       registrationId: newRecord.id,
       emailSent,
+      emailMessageId,
+      emailError,
+      diagnostics: {
+        hasAppPasswordConfigured: mailConfig.hasAppPassword,
+        senderUser: mailConfig.user,
+      },
     });
   } catch (err: unknown) {
     console.error('Error handling /api/register:', err);
     return res.status(500).json({ error: 'Internal server error processing registration.' });
+  }
+});
+
+// Dedicated Transactional Email Dispatch Endpoint (Passcode/Secret Protected)
+app.post('/api/send-email', async (req, res) => {
+  try {
+    const authHeader = req.headers['authorization'] || '';
+    const bearerToken = typeof authHeader === 'string' && authHeader.toLowerCase().startsWith('bearer ')
+      ? authHeader.substring(7).trim()
+      : '';
+
+    const headerPasscode = (req.headers['x-admin-passcode'] || req.headers['x-api-secret'] || bearerToken) as string;
+    const bodyPasscode = req.body?.passcode || req.body?.secret || req.body?.adminPasscode;
+    const candidateSecret = String(headerPasscode || bodyPasscode || '').trim();
+
+    if (!verifyPasscodeOrSecret(candidateSecret)) {
+      return res.status(401).json({
+        success: false,
+        error:
+          'Unauthorized: A valid admin passcode or app secret is required. Provide it via the x-admin-passcode header, x-api-secret header, or authorization Bearer token.',
+      });
+    }
+
+    const {
+      to,
+      toEmail,
+      name,
+      toName,
+      type = 'registration_confirmation',
+      subject,
+      text,
+      html,
+      isTest = false,
+    } = req.body || {};
+
+    const targetRecipient = String(toEmail || to || '').trim();
+    if (!targetRecipient || !targetRecipient.includes('@') || !targetRecipient.includes('.')) {
+      return res.status(400).json({
+        success: false,
+        error: 'A valid recipient email address (toEmail or to) is required.',
+      });
+    }
+
+    const targetName = String(toName || name || 'Participant').trim();
+    const mailConfig = getMailConfig();
+
+    if (!mailConfig.hasAppPassword && !mailConfig.hasAccessToken) {
+      return res.status(400).json({
+        success: false,
+        error:
+          'GMAIL_APP_PASSWORD is not configured in environment variables. Add GMAIL_APP_PASSWORD with the 16-character Google App Password for ' +
+          mailConfig.user,
+      });
+    }
+
+    const result = await sendTransactionalEmail({
+      toEmail: targetRecipient,
+      toName: targetName,
+      type,
+      subject,
+      text,
+      html,
+      isTest: Boolean(isTest || type === 'test'),
+    });
+
+    if (result.success) {
+      return res.status(200).json({
+        success: true,
+        messageId: result.messageId || 'sent-' + Date.now(),
+        recipient: targetRecipient,
+        recipientName: targetName,
+        type,
+        sender: mailConfig.user,
+        timestamp: new Date().toISOString(),
+      });
+    } else {
+      return res.status(500).json({
+        success: false,
+        error: result.error || 'Failed to dispatch email via SMTP.',
+        sender: mailConfig.user,
+      });
+    }
+  } catch (err: any) {
+    console.error('Error in /api/send-email:', err);
+    return res.status(500).json({
+      success: false,
+      error: err?.message || 'Server error while processing transactional email dispatch.',
+    });
   }
 });
 
@@ -337,13 +447,19 @@ app.post('/api/admin/test-email', async (req, res) => {
     return res.status(400).json({ error: 'Recipient email is required.' });
   }
 
-  const result = await sendWelcomeEmailServer({
+  const result = await sendTransactionalEmail({
     toEmail: String(toEmail).trim(),
     toName: 'Reset Admin Test',
+    type: 'test',
+    isTest: true,
   });
 
   if (result.success) {
-    res.json({ success: true, message: `Test email dispatched successfully to ${toEmail}` });
+    res.json({
+      success: true,
+      message: `Test email dispatched successfully to ${toEmail}`,
+      messageId: result.messageId,
+    });
   } else {
     res.status(500).json({ success: false, error: result.error });
   }
@@ -401,10 +517,17 @@ app.post('/api/organizer/test-email', async (req, res) => {
 
 // Dev vs Production Vite setup
 async function startServer() {
+  const httpServer = http.createServer(app);
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
+    const isHmrDisabled = process.env.DISABLE_HMR === 'true';
+
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: isHmrDisabled ? false : { server: httpServer },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -415,7 +538,7 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`The Reset server running at http://0.0.0.0:${PORT}`);
   });
 }
