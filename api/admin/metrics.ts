@@ -1,8 +1,8 @@
 import fs from 'fs';
-import { getMailConfig } from '../_mail';
 
 const TMP_REGISTRATIONS_FILE = '/tmp/thereset_registrations.json';
 const TMP_VIEWS_FILE = '/tmp/thereset_views.json';
+const DEFAULT_ORGANIZER_EMAIL = 'thereset.startwiser@gmail.com';
 
 function getRegistrations(): any[] {
   try {
@@ -46,16 +46,20 @@ export default async function handler(req: any, res: any) {
     const conversionRate = totalViews > 0 ? Number(((regCount / totalViews) * 100).toFixed(1)) : 0;
     const estimatedRevenue = regCount * 1000;
 
-    const mailConfig = getMailConfig();
+    const rawUser = (process.env.GMAIL_USER || DEFAULT_ORGANIZER_EMAIL).trim();
+    const user = rawUser.replace(/^["']|["']$/g, '').trim();
+    const rawPass = (process.env.GMAIL_APP_PASSWORD || '').trim().replace(/^["']|["']$/g, '').replace(/\s+/g, '');
+    const hasAppPassword = Boolean(rawPass.length >= 8);
+    const hasAccessToken = Boolean((process.env.GMAIL_ACCESS_TOKEN || '').trim().length > 10);
 
     return res.status(200).json({
       totalViews,
       totalRegistrations: regCount,
       conversionRate,
       estimatedRevenue,
-      emailConnected: mailConfig.hasAppPassword || mailConfig.hasAccessToken,
-      hasAppPassword: mailConfig.hasAppPassword,
-      organizerEmail: mailConfig.user,
+      emailConnected: hasAppPassword || hasAccessToken,
+      hasAppPassword,
+      organizerEmail: user,
       lastRegistration: registrations.length > 0 ? registrations[registrations.length - 1].createdAt : null,
     });
   } catch (err: any) {

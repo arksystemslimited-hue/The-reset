@@ -5,7 +5,7 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import nodemailer from 'nodemailer';
-import { sendTransactionalEmail, getMailConfig, verifyPasscodeOrSecret } from './api/_mail.ts';
+import { sendTransactionalEmail, getMailConfig, verifyPasscodeOrSecret } from './api/send-email.ts';
 import {
   initiateStkPush,
   confirmMpesaPayment,

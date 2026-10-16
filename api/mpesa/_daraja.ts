@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { sendTransactionalEmail, getMailConfig } from '../_mail';
+import nodemailer from 'nodemailer';
 
 const TMP_MPESA_FILE = '/tmp/thereset_mpesa_transactions.json';
 
@@ -341,31 +341,26 @@ export async function confirmMpesaPayment(params: {
   // Send confirmation email if email is provided
   if (record.email && !record.emailSent) {
     try {
-      const emailRes = await sendTransactionalEmail({
-        toEmail: record.email,
-        toName: record.name || 'Participant',
-        subject: `Payment Confirmed (${receipt}) — Welcome to The Reset!`,
-        text: `Dear ${record.name || 'Participant'},\n\nWe have received your payment of KSh ${record.amount.toLocaleString()} via M-Pesa (Receipt: ${receipt}) for The Reset 30-Day Experience starting 15 November 2026.\n\nYour spot is fully confirmed!\n\nWarm regards,\nThe Reset Team`,
-        html: `
-        <div style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #e7e5e4; overflow: hidden;">
-          <div style="background-color: #1B3629; color: #ffffff; padding: 28px 24px; text-align: center;">
-            <span style="color: #A3E635; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">Payment Verified</span>
-            <h1 style="font-family: Georgia, serif; font-size: 24px; margin: 8px 0 0 0;">Welcome to The Reset</h1>
-          </div>
-          <div style="padding: 24px;">
-            <p>Dear <strong>${record.name || 'Participant'}</strong>,</p>
-            <p style="color: #44403c;">Your M-Pesa payment has been confirmed. Your spot is officially secured for the 30-day guided journey starting <strong>15 November 2026</strong>.</p>
-            <div style="background: #F0FDF4; border: 1px solid #86EFAC; border-radius: 8px; padding: 16px; margin: 20px 0;">
-              <div style="font-size: 12px; text-transform: uppercase; color: #166534; font-weight: 700; margin-bottom: 6px;">M-Pesa Official Receipt</div>
-              <div style="font-size: 18px; font-weight: 700; font-family: monospace; color: #14532D;">${receipt}</div>
-              <div style="font-size: 13px; color: #166534; margin-top: 4px;">Amount: KSh ${record.amount.toLocaleString()} • Status: Complete</div>
-            </div>
-            <p style="font-size: 13px; color: #78716C;">Participant workbook download and community group access link will be delivered directly before the start date.</p>
-          </div>
-        </div>
-        `,
-      });
-      record.emailSent = emailRes.success;
+      const appPass = (process.env.GMAIL_APP_PASSWORD || '').trim().replace(/^["']|["']$/g, '').replace(/\s+/g, '');
+      const mailUser = (process.env.GMAIL_USER || 'thereset.startwiser@gmail.com').trim().replace(/^["']|["']$/g, '');
+      if (appPass.length >= 8) {
+        const transporter = nodemailer.createTransport({
+          host: 'smtp.gmail.com',
+          port: 465,
+          secure: true,
+          auth: { user: mailUser, pass: appPass },
+          connectionTimeout: 4000,
+          greetingTimeout: 4000,
+          socketTimeout: 4500,
+        });
+        await transporter.sendMail({
+          from: `"The Reset" <${mailUser}>`,
+          to: record.email,
+          subject: `Payment Confirmed (${receipt}) — Welcome to The Reset!`,
+          text: `Dear ${record.name || 'Participant'},\n\nWe have received your payment of KSh ${record.amount.toLocaleString()} via M-Pesa (Receipt: ${receipt}) for The Reset 30-Day Experience starting 15 November 2026.\n\nYour spot is fully confirmed!\n\nWarm regards,\nThe Reset Team`,
+        });
+        record.emailSent = true;
+      }
     } catch (err) {
       console.warn('Error sending payment receipt email:', err);
     }

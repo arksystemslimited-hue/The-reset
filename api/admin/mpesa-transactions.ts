@@ -1,5 +1,4 @@
 import { getStoredTransactions, getMpesaConfig } from '../mpesa/_daraja';
-import { verifyPasscodeOrSecret } from '../_mail';
 
 export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Credentials', 'true');
