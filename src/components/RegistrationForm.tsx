@@ -219,7 +219,7 @@ export const RegistrationForm: React.FC = () => {
                 Quick Registration
               </span>
               <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#151817] tracking-tight">
-                Reserve Your Spot for The Reset
+                Reserve Your Spot for The Reset — Q4 Edition
               </h2>
               <p className="text-stone-600 text-sm mt-2 leading-relaxed">
                 Takes less than a minute. We only collect the essentials.
@@ -338,7 +338,7 @@ export const RegistrationForm: React.FC = () => {
                 Thank you, {submittedData.name.split(' ')[0]}!
               </h2>
               <p className="text-sm text-stone-600 mt-1 leading-relaxed">
-                Your spot has been tentatively reserved for The Reset.
+                Your spot has been tentatively reserved for The Reset — Q4 Edition.
               </p>
             </div>
 

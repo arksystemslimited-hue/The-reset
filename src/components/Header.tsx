@@ -7,54 +7,54 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ onScrollToRegister }) => {
   return (
     <header className="sticky top-0 z-40 bg-[#FAF8F5]/92 backdrop-blur-md border-b border-stone-200/80 transition-colors">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-6">
         {/* Zone 1: Brand Wordmark */}
         <a
           href="/"
           className="group flex items-baseline gap-2 text-stone-900 hover:text-[#1B3629] transition-colors whitespace-nowrap shrink-0"
         >
-          <span className="font-serif text-xl sm:text-2xl font-semibold tracking-tight">
+          <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight">
             The Reset
           </span>
-          <span className="text-[11px] sm:text-xs uppercase tracking-[0.2em] font-medium text-stone-500 hidden md:inline">
-            · 2026 Edition
+          <span className="text-[11px] sm:text-xs uppercase tracking-[0.2em] font-semibold text-[#2F5D47] hidden sm:inline">
+            · Q4 Edition
           </span>
         </a>
 
-        {/* Zone 2: Concise Nav Links */}
+        {/* Zone 2: Navigation Links */}
         <nav
-          aria-label="Primary"
-          className="hidden md:flex items-center gap-7 text-xs font-semibold uppercase tracking-wider text-stone-600"
+          aria-label="Primary Navigation"
+          className="hidden md:flex items-center gap-6 lg:gap-8 text-xs font-semibold uppercase tracking-wider text-stone-600"
         >
           <a
             href="#about"
             className="hover:text-[#1B3629] transition-colors py-1 hover:border-b hover:border-[#1B3629] whitespace-nowrap"
           >
-            Philosophy
+            About
           </a>
           <a
-            href="#who-its-for"
+            href="#pillars"
             className="hover:text-[#1B3629] transition-colors py-1 hover:border-b hover:border-[#1B3629] whitespace-nowrap"
           >
-            Who It&apos;s For
+            The Four Pillars
           </a>
           <a
-            href="#experience"
+            href="#takeaways"
             className="hover:text-[#1B3629] transition-colors py-1 hover:border-b hover:border-[#1B3629] whitespace-nowrap"
           >
-            The Experience
+            Your Takeaways
           </a>
           <a
-            href="#details"
+            href="#how-it-works"
             className="hover:text-[#1B3629] transition-colors py-1 hover:border-b hover:border-[#1B3629] whitespace-nowrap"
           >
-            Dates &amp; Fee
+            How It Works
           </a>
           <a
-            href="#explainer-video"
+            href="#faqs"
             className="hover:text-[#1B3629] transition-colors py-1 hover:border-b hover:border-[#1B3629] whitespace-nowrap"
           >
-            Explainer
+            FAQs
           </a>
         </nav>
 
@@ -63,7 +63,7 @@ export const Header: React.FC<HeaderProps> = ({ onScrollToRegister }) => {
           <button
             onClick={onScrollToRegister}
             type="button"
-            className="px-4 sm:px-5 py-2.5 sm:py-2.5 text-xs font-semibold tracking-wider uppercase bg-[#1B3629] text-white rounded-lg hover:bg-[#13241C] transition-all duration-200 shadow-sm active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#1B3629] focus-visible:ring-offset-2 whitespace-nowrap min-h-[40px] flex items-center justify-center"
+            className="px-4 sm:px-5 py-2.5 text-xs font-semibold tracking-wider uppercase bg-[#1B3629] text-white rounded-lg hover:bg-[#13241C] transition-all duration-200 shadow-sm active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#1B3629] focus-visible:ring-offset-2 whitespace-nowrap min-h-[40px] flex items-center justify-center cursor-pointer"
           >
             Reserve Spot
           </button>

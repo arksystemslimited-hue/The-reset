@@ -16,10 +16,10 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick }) => {
         {/* Bold Editorial Call to Action Container */}
         <div className="bg-[#1B3629] border border-emerald-800/50 rounded-3xl p-8 sm:p-12 text-center mb-16 shadow-xl relative overflow-hidden">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#DFCA9B] block mb-3">
-            30-Day Virtual Experience · Starts 15 November 2026
+            The Reset — Q4 Edition · Starts 15 November 2026
           </p>
           <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 leading-tight text-balance">
-            Turn the year you&apos;ve lived into the vision you need.
+            Before you plan your next year, understand the one you&apos;ve lived.
           </h2>
           <p className="text-emerald-100/85 text-sm sm:text-base max-w-xl mx-auto mb-8 leading-relaxed font-normal">
             Review your year. Reset your direction. Reserve your spot today for KSh 1,000, inclusive of the participant workbook.
@@ -28,7 +28,7 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick }) => {
           <button
             onClick={onReserveClick}
             type="button"
-            className="w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 bg-white hover:bg-stone-100 text-[#151817] font-bold text-xs sm:text-sm tracking-[0.14em] uppercase rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 inline-flex items-center justify-center gap-2.5 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 min-h-[48px]"
+            className="w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 bg-white hover:bg-stone-100 text-[#151817] font-bold text-xs sm:text-sm tracking-[0.14em] uppercase rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 inline-flex items-center justify-center gap-2.5 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 min-h-[48px] cursor-pointer"
           >
             <span>Reserve Your Spot</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -39,15 +39,15 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick }) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 text-xs text-stone-300 border-b border-emerald-900/40 pb-12 mb-8">
           <div>
             <p className="text-[#DFCA9B] uppercase tracking-wider font-semibold text-[11px] mb-1.5">
-              What is it?
+              Programme
             </p>
             <p className="text-stone-300 leading-relaxed">
-              A guided 30-day reflection &amp; realignment experience.
+              The Reset — Q4 Edition (30-day guided virtual experience).
             </p>
           </div>
           <div>
             <p className="text-[#DFCA9B] uppercase tracking-wider font-semibold text-[11px] mb-1.5">
-              Why does it matter?
+              Campaign Line
             </p>
             <p className="text-stone-300 leading-relaxed font-serif italic text-sm text-white">
               &ldquo;Don&apos;t start over. Start wiser.&rdquo;
@@ -55,15 +55,15 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick }) => {
           </div>
           <div>
             <p className="text-[#DFCA9B] uppercase tracking-wider font-semibold text-[11px] mb-1.5">
-              Who is it for?
+              Four Pillars
             </p>
             <p className="text-stone-300 leading-relaxed">
-              Anyone seeking personal &amp; leadership clarity for the new year.
+              Reflect (Year Review) · Rebuild (Money) · Restore (Health) · Realign (Roadmap).
             </p>
           </div>
           <div>
             <p className="text-[#DFCA9B] uppercase tracking-wider font-semibold text-[11px] mb-1.5">
-              When does it happen?
+              Start Date
             </p>
             <p className="text-stone-300 leading-relaxed tabular-nums">
               Starts 15 November 2026.
@@ -71,18 +71,18 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick }) => {
           </div>
           <div>
             <p className="text-[#DFCA9B] uppercase tracking-wider font-semibold text-[11px] mb-1.5">
-              How long does it last?
+              Duration &amp; Format
             </p>
             <p className="text-stone-300 leading-relaxed">
-              30 days with bite-sized daily prompts and check-ins.
+              30 days, 100% online &amp; virtual via prompts and workbook.
             </p>
           </div>
           <div>
             <p className="text-[#DFCA9B] uppercase tracking-wider font-semibold text-[11px] mb-1.5">
-              How much does it cost?
+              Participation Fee
             </p>
             <p className="text-stone-300 leading-relaxed tabular-nums">
-              KSh 1,000 (inclusive of guided workbook).
+              KSh 1,000 (inclusive of participant workbook).
             </p>
           </div>
         </div>
@@ -112,7 +112,7 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick }) => {
             <button
               onClick={scrollToTop}
               type="button"
-              className="p-2.5 rounded-xl bg-stone-900/80 border border-emerald-900/60 text-stone-300 hover:text-white transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center"
+              className="p-2.5 rounded-xl bg-stone-900/80 border border-emerald-900/60 text-stone-300 hover:text-white transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center cursor-pointer"
               aria-label="Back to top"
             >
               <ArrowUp className="w-4 h-4" aria-hidden="true" />
@@ -121,7 +121,7 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick }) => {
         </div>
 
         <p className="text-center text-[11px] text-stone-400 mt-8">
-          &copy; {new Date().getFullYear()} The Reset. All rights reserved.
+          &copy; {new Date().getFullYear()} The Reset — Q4 Edition. All rights reserved.
         </p>
       </div>
     </footer>

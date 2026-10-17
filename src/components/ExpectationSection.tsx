@@ -1,84 +1,136 @@
 import React from 'react';
-import { Target, MessageSquare, BookOpen, Users, CalendarCheck } from 'lucide-react';
+import {
+  CalendarDays,
+  BookOpen,
+  CalendarCheck,
+  Users,
+  Compass,
+  Sparkles,
+} from 'lucide-react';
 
 export const ExpectationSection: React.FC = () => {
-  const features = [
+  const weeks = [
     {
-      title: 'Daily reflection prompts and practical activities',
-      description: 'Bite-sized, thoughtful daily actions that fit your schedule without overwhelm.',
+      week: 'Week 1',
+      title: 'Reflect',
+      subtitle: 'Understand the year you lived',
+      description: 'Review the year, identify recurring patterns, evaluate decisions, and capture essential lessons.',
+    },
+    {
+      week: 'Week 2',
+      title: 'Rebuild',
+      subtitle: 'Financial wellbeing & habits',
+      description: 'Explore personal financial wellbeing and develop more intentional, sustainable money habits.',
+    },
+    {
+      week: 'Week 3',
+      title: 'Restore',
+      subtitle: 'Health & daily vitality',
+      description: 'Explore practical, realistic approaches to sleep, nutrition, movement, and everyday stress management.',
+    },
+    {
+      week: 'Week 4',
+      title: 'Realign',
+      subtitle: 'Your next 90-day roadmap',
+      description: 'Connect your insights, select 3–5 core priorities, and finalize a practical 90-day action plan.',
+    },
+  ];
+
+  const deliveryFormats = [
+    {
+      title: 'Daily Guided Prompts',
+      description: 'Bite-sized, thoughtful exercises designed to fit your day without feeling overwhelming.',
       icon: CalendarCheck,
     },
     {
-      title: 'A participant workbook',
-      description: 'Your personal guided journal to capture insights, exercises, and your strategic roadmap.',
+      title: 'The Participant Workbook',
+      description: 'Your structured guided journal for exercises, audit worksheets, and strategic roadmaps.',
       icon: BookOpen,
     },
     {
-      title: 'Guided conversations and periodic group check-ins',
-      description: 'Structured sessions to unpack patterns, test assumptions, and share perspective.',
-      icon: MessageSquare,
+      title: 'Practical Learning Sessions',
+      description: 'Planned expert-led discussions and practical frameworks on money and wellbeing (guest sessions as confirmed).',
+      icon: Sparkles,
     },
     {
-      title: 'A supportive community and accountability',
-      description: 'Stay committed alongside peers who are also dedicating intentional time to their direction.',
+      title: 'Community & Accountability',
+      description: 'A dedicated group to stay focused alongside fellow participants taking intentional action.',
       icon: Users,
     },
   ];
 
   return (
     <section
-      id="experience"
-      className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#F4EFEB]/50 border-t border-stone-200/80 scroll-mt-20"
+      id="how-it-works"
+      className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#FAF8F5] border-t border-stone-200 scroll-mt-20"
     >
-      <div className="max-w-2xl mx-auto">
-        {/* Section Kicker */}
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#2F5D47] mb-4">
-          <Target className="w-4 h-4" aria-hidden="true" />
-          <span>The Experience</span>
-        </div>
-
-        {/* Section Title */}
-        <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#151817] tracking-tight mb-4 leading-snug">
-          What to Expect
-        </h2>
-
-        <p className="text-base sm:text-lg text-[#363E3B] mb-8 leading-relaxed">
-          A guided 30-day virtual experience featuring:
-        </p>
-
-        {/* 2x2 Feature Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 mb-8">
-          {features.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={idx}
-                className="p-5 sm:p-6 rounded-2xl bg-white border border-stone-200/90 shadow-2xs hover:shadow-xs transition-shadow duration-200 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="w-10 h-10 rounded-xl bg-[#FAF8F5] border border-stone-200/90 text-[#1B3629] flex items-center justify-center mb-4">
-                    <Icon className="w-5 h-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="text-sm sm:text-base font-semibold text-stone-900 mb-2 leading-snug">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-normal">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Intended Outcome Box (Replaced thick left accent border with refined editorial framing) */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-white border border-stone-200/90 shadow-2xs relative overflow-hidden">
-          <div className="flex items-center gap-2 text-[11px] sm:text-xs uppercase tracking-[0.18em] font-bold text-[#1B3629] mb-2">
-            <span>The Intended Outcome</span>
+      <div className="max-w-4xl mx-auto">
+        {/* Section Header */}
+        <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#2F5D47] mb-3">
+            <CalendarDays className="w-4 h-4" aria-hidden="true" />
+            <span>How It Works</span>
           </div>
-          <p className="text-sm sm:text-base text-stone-800 font-medium leading-relaxed font-serif">
-            The goal is to leave with clearer priorities, lessons from the year, and a practical plan for moving forward.
+          <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-[#151817] tracking-tight mb-4 text-balance">
+            A month of reflection, learning, and action.
+          </h2>
+          <p className="text-stone-600 text-base sm:text-lg leading-relaxed text-balance">
+            The experience is designed to combine guided reflection, workbook exercises, practical learning sessions, and community accountability.
           </p>
+        </div>
+
+        {/* 4 Weekly Stages */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
+          {weeks.map((item, idx) => (
+            <div
+              key={idx}
+              className="p-5 sm:p-6 rounded-2xl bg-white border border-stone-200/90 shadow-2xs hover:border-[#1B3629]/40 transition-all duration-200 flex flex-col justify-between"
+            >
+              <div>
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#2F5D47] block mb-2">
+                  {item.week}
+                </span>
+                <h3 className="font-serif text-xl font-bold text-stone-900 mb-1">
+                  {item.title}
+                </h3>
+                <p className="text-xs font-semibold text-stone-500 mb-3">
+                  {item.subtitle}
+                </p>
+                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-normal">
+                  {item.description}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Delivery Formats */}
+        <div className="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-8 shadow-xs">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-stone-500 mb-6 pb-2 border-b border-stone-100">
+            <Compass className="w-3.5 h-3.5 text-[#2F5D47]" aria-hidden="true" />
+            <span>How You Will Learn &amp; Engage</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {deliveryFormats.map((format, idx) => {
+              const Icon = format.icon;
+              return (
+                <div key={idx} className="flex items-start gap-3.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#FAF8F5] border border-stone-200 text-[#1B3629] flex items-center justify-center shrink-0 mt-0.5">
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-stone-900 mb-1">
+                      {format.title}
+                    </h4>
+                    <p className="text-xs text-stone-600 leading-relaxed">
+                      {format.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

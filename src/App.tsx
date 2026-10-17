@@ -3,15 +3,19 @@ import { User } from 'firebase/auth';
 import { initAuth } from './services/firebaseAuth';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { ExplainerVideo } from './components/ExplainerVideo';
 import { AboutSection } from './components/AboutSection';
-import { AudienceSection } from './components/AudienceSection';
+import { FourPillarsSection } from './components/FourPillarsSection';
+import { TakeawaysSection } from './components/TakeawaysSection';
 import { ExpectationSection } from './components/ExpectationSection';
+import { AudienceSection } from './components/AudienceSection';
+import { ExplainerVideo } from './components/ExplainerVideo';
 import { DetailsSection } from './components/DetailsSection';
+import { FaqSection } from './components/FaqSection';
 import { RegistrationForm } from './components/RegistrationForm';
 import { Footer } from './components/Footer';
 import { AdminDashboard } from './components/AdminDashboard';
 import { AdminLoginGate } from './components/AdminLoginGate';
+import { ScrollProgressBar } from './components/ScrollProgressBar';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -80,8 +84,8 @@ export default function App() {
     }
   };
 
-  const handleScrollToExplainer = () => {
-    const el = document.getElementById('explainer-video');
+  const handleScrollToAbout = () => {
+    const el = document.getElementById('about');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
@@ -137,9 +141,12 @@ export default function App() {
     );
   }
 
-  // Public Landing Page (zero admin exposure)
+  // Public Landing Page: THE RESET — Q4 EDITION
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#151817] flex flex-col font-sans selection:bg-[#1B3629] selection:text-white">
+      {/* Scroll Progress Indicator */}
+      <ScrollProgressBar />
+
       {/* Navigation / Header */}
       <Header onScrollToRegister={handleScrollToRegister} />
 
@@ -148,29 +155,38 @@ export default function App() {
         {/* 1. Hero Section */}
         <Hero
           onReserveClick={handleScrollToRegister}
-          onWatchExplainerClick={handleScrollToExplainer}
+          onDiscoverClick={handleScrollToAbout}
         />
 
-        {/* 2. Explainer Video */}
-        <ExplainerVideo />
-
-        {/* 3. What Is The Reset, and Why Does It Matter? */}
+        {/* 2. Why The Reset? */}
         <AboutSection />
 
-        {/* 4. Who Is It For? */}
-        <AudienceSection />
+        {/* 3. The Four Pillars */}
+        <FourPillarsSection />
 
-        {/* 5. What to Expect */}
+        {/* 4. What You'll Walk Away With */}
+        <TakeawaysSection />
+
+        {/* 5. How The 30 Days Work */}
         <ExpectationSection />
 
-        {/* 6. Dates, Duration, and Fee */}
+        {/* 6. Who Is It For? */}
+        <AudienceSection />
+
+        {/* 7. Explainer Video */}
+        <ExplainerVideo />
+
+        {/* 8. Dates, Duration, and Fee */}
         <DetailsSection onReserveClick={handleScrollToRegister} />
 
-        {/* 7 & 8. Simple Registration & Payment Confirmation */}
+        {/* 9. FAQs */}
+        <FaqSection />
+
+        {/* 10. Simple Registration & Payment Confirmation */}
         <RegistrationForm />
       </main>
 
-      {/* Public Footer (zero admin links) */}
+      {/* Public Footer */}
       <Footer onReserveClick={handleScrollToRegister} />
     </div>
   );
