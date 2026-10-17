@@ -1,44 +1,43 @@
-# Implementation Complete: Resilient Vercel Email Delivery & Manual M-Pesa Flow
+# Production Domain Setup & Email Delivery Guide: startwiser.vercel.app
 
-### Root Cause Analysis of "Unexpected token 'A', 'A server e'... is not valid JSON" & "ERR_MODULE_NOT_FOUND"
-- **Initial Error**: On Vercel serverless functions, when an unhandled exception or module loading error occurs, the Vercel Edge runtime returns an HTTP 500 plain-text error: `"A server error occurred: FUNCTION_INVOCATION_FAILED"`.
-- **The Exact Crash in the Vercel Logs**:
-  ```
-  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/var/task/api/_mail' imported from /var/task/api/send-email.js
-    url: 'file:///var/task/api/_mail'
-  ```
-- **Why this occurred**: The project uses `"type": "module"` in `package.json` (Node.js ES Modules). In Node.js native ESM, relative imports without explicit file extensions (e.g. `from './_mail'`) are strictly rejected by the Node ESM loader with `ERR_MODULE_NOT_FOUND`. Furthermore, Vercel treats each `.ts` file in `/api` as a standalone serverless function and does not bundle un-routed private helper files starting with `_` unless explicitly configured.
-- When `send-email.js` was invoked by Vercel, Node failed at the module import phase before any JavaScript execution could begin, returning Vercel's default text error.
+### Resolution & Setup Walkthrough
+
+#### 1. Do emails depend on the Firebase domain setting?
+**No.** Transactional registration emails are sent directly by Vercel serverless functions (`/api/send-email` and `/api/register`) using **Gmail SMTP** (`GMAIL_USER` and `GMAIL_APP_PASSWORD` in your Vercel Project Settings). They do not depend on Firebase domain whitelisting and will send to participants regardless of domain.
+
+#### 2. Why do you need `startwiser.vercel.app` in Firebase?
+In Firebase, adding `startwiser.vercel.app` to **Authorized domains** is required so that **Firebase Google Sign-In** (for the Admin Portal) works on your live URL without throwing `auth/unauthorized-domain`.
 
 ---
 
-### Changes Implemented
+### Step-by-Step Instructions
 
-1. **Self-Contained Serverless Endpoints (`api/send-email.ts`, `api/register.ts`, `api/admin/*`)**:
-   - Converted `api/send-email.ts` to be 100% self-contained with **zero relative file imports**. It only imports `nodemailer` directly from `node_modules`.
-   - Embeds the full dual-port fallback SMTP engine (Port 465 SSL first, Port 587 STARTTLS fallback), `GMAIL_APP_PASSWORD` sanitization, and the welcome email template directly inside the file.
-   - Removed all dependencies on `_mail.ts` across `api/send-email.ts`, `api/register.ts`, `api/admin/metrics.ts`, `api/admin/test-email.ts`, and `api/mpesa/_daraja.ts`.
-   - Cleanly removed the redundant `api/_mail.ts` file.
+#### Step 1: Add `startwiser.vercel.app` to Firebase Authorized Domains (For Admin Sign-In)
+1. Open the [Firebase Console](https://console.firebase.google.com).
+2. Select your Firebase project.
+3. In the left navigation, click **Authentication** (under Build).
+4. Click the **Settings** tab at the top.
+5. In the submenu, click **Authorized domains**.
+6. Click **Add domain**.
+7. Enter `startwiser.vercel.app` (plain domain without `https://`).
+8. Click **Add**.
 
-2. **Global Try-Catch & Strict JSON Guarantee (`api/send-email.ts`)**:
-   - Enclosed the entire handler execution in a top-level `try ... catch` block.
-   - Implemented `sendJsonResponse(res, status, payload)` which strictly sets `Content-Type: application/json; charset=utf-8` and CORS headers across every response code path.
-   - Any runtime error is caught and returned as `{ success: false, error: '...' }` JSON.
+#### Step 2: Ensure Vercel Environment Variables Are Configured (For Automatic Emails)
+1. Go to your [Vercel Dashboard](https://vercel.com/dashboard) > Select the `startwiser` project.
+2. Go to **Settings** > **Environment Variables**.
+3. Confirm that the following variables are present in **Production** and **Preview**:
+   - `GMAIL_USER`: `thereset.startwiser@gmail.com`
+   - `GMAIL_APP_PASSWORD`: Your 16-character Google App Password (spaces and quotes are automatically sanitized)
+   - `ADMIN_PASSCODE`: `reset2026!`
+   - `APP_URL`: `https://startwiser.vercel.app`
+4. If you added or edited variables, trigger a **Redeploy** on Vercel so the serverless lambdas pick them up.
 
-3. **Dual-Port Strategy & Execution Guard**:
-   - **Credential Sanitization**: `GMAIL_APP_PASSWORD` automatically strips whitespace, line breaks, tabs, and enclosing quotation marks (`"`, `'`).
-   - **Strategy 1 (Port 465 SSL)**: Connects to `smtp.gmail.com:465` with a 4,000ms connection timeout.
-   - **Strategy 2 (Port 587 STARTTLS Fallback)**: If Port 465 times out or is blocked by cloud egress firewalls, it immediately falls back to Port 587 (`requireTLS: true`).
-   - **8.5-Second Hard Timeout**: Wrapped in `Promise.race` to guarantee the handler resolves with a clean JSON error response before Vercel’s 10-second limit.
+---
 
-4. **Resilient Frontend Parsing (`src/components/AdminDashboard.tsx` & `src/components/RegistrationForm.tsx`)**:
-   - `handleSendTest` reads raw response text before parsing JSON, preventing `res.json()` crashes and displaying clean error badges if non-JSON edge responses ever occur.
-   - Safely guarded `metricsRes`, `regRes`, and `mpesaRes` calls with `.catch(() => null)`.
+### In-App Enhancements Implemented
 
-5. **Reverted Automated M-Pesa Prompt to Manual Paybill Flow (`src/components/RegistrationForm.tsx`)**:
-   - Removed automated STK push prompt component from the post-registration view.
-   - Restored manual Paybill instructions: Paybill **542542**, Account Number **02407742106150**, Amount **KSh 1,000**, with 1-click copy buttons and pre-filled WhatsApp link.
-   - Added instant email delivery status badge with a 1-click **"Resend Confirmation Email"** action.
-
-6. **Local Development Server Sync (`server.ts`)**:
-   - Updated `server.ts` to import `sendTransactionalEmail`, `getMailConfig`, and `verifyPasscodeOrSecret` directly from `./api/send-email.ts`.
+- **Production Domain & Setup Guide Modal (`ProductionDomainGuideModal.tsx`)**:
+  - Added a dedicated button (**Domain & Setup Guide**) in the Admin Portal header and inside the Automated Dispatcher card.
+  - Automatically detects the current host (`startwiser.vercel.app`).
+  - Provides 1-click copy for `startwiser.vercel.app` and direct links to Firebase Console and Vercel Dashboard.
+  - Includes a direct live test email sender that displays SMTP confirmation and port used (465 SSL or 587 STARTTLS).

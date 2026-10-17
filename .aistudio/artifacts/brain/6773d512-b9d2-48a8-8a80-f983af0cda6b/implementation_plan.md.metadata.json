@@ -1,6 +1,6 @@
 {
-  "summary": "Resolved Vercel Node.js ESM ERR_MODULE_NOT_FOUND: Made api/send-email.ts and other serverless endpoints 100% self-contained with zero relative file imports. This eliminates the module resolution error where Node ESM was looking for /var/task/api/_mail without a file extension.",
-  "updatedAt": "2026-10-16T07:14:32.877461431Z",
+  "summary": "Production domain setup guide and in-app verification tool implemented. Provided clear breakdown explaining that emails are delivered via Vercel Gmail SMTP (independent of Firebase domain) while startwiser.vercel.app must be added to Firebase Authorized Domains for Admin Google Sign-In.",
+  "updatedAt": "2026-10-17T14:11:12.996626089Z",
   "requestFeedback": true,
   "userFacing": true
 }

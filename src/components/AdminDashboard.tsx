@@ -14,9 +14,11 @@ import {
   Loader2,
   RefreshCw,
   Smartphone,
+  Globe,
 } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { googleSignIn, logout } from '../services/firebaseAuth';
+import { ProductionDomainGuideModal } from './ProductionDomainGuideModal';
 
 interface AdminDashboardProps {
   currentUser: User | null;
@@ -92,6 +94,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [isTestingMpesa, setIsTestingMpesa] = useState(false);
   const [mpesaTestResult, setMpesaTestResult] = useState<{ success: boolean; msg: string } | null>(null);
   const [darajaConfig, setDarajaConfig] = useState<{ hasCredentials: boolean; shortcode: string; env: string } | null>(null);
+  const [showDomainGuide, setShowDomainGuide] = useState(false);
 
   const fetchData = async () => {
     setIsLoading(true);
@@ -351,20 +354,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="hidden md:inline-block text-xs text-stone-500 font-mono">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <button
+              onClick={() => setShowDomainGuide(true)}
+              className="px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#1B3629]/30 bg-emerald-50 hover:bg-emerald-100 text-[#1B3629] transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              title="Firebase Authorized Domains & Vercel Email Setup"
+            >
+              <Globe className="w-3.5 h-3.5 text-emerald-700" />
+              <span className="hidden sm:inline">Domain &amp; Setup Guide</span>
+              <span className="sm:hidden">Domain Guide</span>
+            </button>
+            <span className="hidden lg:inline-block text-xs text-stone-500 font-mono">
               {currentUser?.email}
             </span>
             <button
               onClick={onNavigateHome}
-              className="px-3 py-1.5 text-xs font-semibold rounded border border-stone-300 hover:bg-stone-50 transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border border-stone-300 hover:bg-stone-50 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">View Live Site</span>
             </button>
             <button
               onClick={handleLogout}
-              className="px-3 py-1.5 text-xs font-semibold rounded bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
@@ -617,6 +629,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </ol>
               </div>
             )}
+
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => setShowDomainGuide(true)}
+                className="w-full py-2 px-3 text-xs font-semibold rounded-lg border border-stone-300 hover:bg-stone-50 text-stone-700 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Globe className="w-3.5 h-3.5 text-[#1B3629]" />
+                <span>Production Domain &amp; Setup Guide</span>
+              </button>
+            </div>
           </div>
 
           {/* Test Sender */}
@@ -823,6 +846,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         </div>
       </main>
+
+      {/* Production Domain & Setup Guide Modal */}
+      <ProductionDomainGuideModal
+        isOpen={showDomainGuide}
+        onClose={() => setShowDomainGuide(false)}
+      />
     </div>
   );
 };
