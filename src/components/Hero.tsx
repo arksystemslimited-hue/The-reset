@@ -10,15 +10,18 @@ export const Hero: React.FC<HeroProps> = ({ onReserveClick, onDiscoverClick }) =
   return (
     <section className="pt-12 sm:pt-20 pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto text-center">
-        {/* Eyebrow text */}
-        <div className="flex items-center justify-center gap-2 text-xs font-semibold tracking-[0.22em] uppercase text-[#2F5D47] mb-6">
-          <span>A Guided 30-Day Year-End Reset</span>
-          <span aria-hidden="true" className="text-[#C5A059]">·</span>
-          <span className="text-stone-500">Q4 Edition</span>
+        {/* Eyebrow and edition label */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 mb-3.5 sm:mb-4 text-center">
+          <span className="text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-[#1B3629]">
+            A Guided 30-Day Year-End Reset
+          </span>
+          <span className="text-[10px] sm:text-xs font-medium tracking-[0.16em] uppercase text-stone-500 sm:before:content-['—'] sm:before:mr-2 sm:before:text-stone-300">
+            Q4 Edition
+          </span>
         </div>
 
         {/* Main headline */}
-        <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#151817] leading-[1.12] mb-6 sm:mb-8 text-balance">
+        <h1 className="font-serif text-[32px] sm:text-[40px] md:text-5xl lg:text-[52px] font-bold tracking-tight text-[#151817] leading-[1.15] max-w-3xl mx-auto mb-5 sm:mb-6 text-balance">
           Before you plan your next year, understand the one you&apos;ve lived.
         </h1>
 
