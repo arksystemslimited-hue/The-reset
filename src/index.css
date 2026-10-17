@@ -1,19 +1,34 @@
 @import "tailwindcss";
 
 @theme {
-  --font-serif: 'Newsreader', Georgia, serif;
+  --font-serif: 'Newsreader', Georgia, Cambria, 'Times New Roman', serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  
+  --color-forest-950: #0C1712;
   --color-forest-900: #13241C;
+  --color-forest-850: #172D22;
   --color-forest-800: #1B3629;
   --color-forest-700: #234837;
   --color-forest-600: #2F5D47;
+  --color-forest-500: #3E755B;
   --color-forest-50: #F3F7F4;
+
+  --color-warm-25: #FDFBF8;
   --color-warm-50: #FAF8F5;
-  --color-warm-100: #F3EFEA;
-  --color-warm-200: #E6DFD5;
+  --color-warm-100: #F4EFEB;
+  --color-warm-200: #EAE3D8;
+  --color-warm-300: #D8CDBC;
+  
+  --color-gold-muted: #C5A059;
+  --color-gold-subtle: #E6D7B8;
+  --color-gold-dark: #8C6D32;
+
+  --color-charcoal-950: #0F1211;
   --color-charcoal-900: #151817;
-  --color-charcoal-800: #222624;
-  --color-charcoal-700: #343A37;
+  --color-charcoal-800: #242927;
+  --color-charcoal-700: #363E3B;
+  --color-charcoal-600: #4B5551;
+  --color-charcoal-500: #65716C;
 }
 
 html {
@@ -23,9 +38,31 @@ html {
   color: #151817;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background-color: #2F5D47;
+  background-color: #1B3629;
   color: #FFFFFF;
+}
+
+/* Accessible focus ring styling */
+:focus-visible {
+  outline: 2px solid #1B3629;
+  outline-offset: 2px;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

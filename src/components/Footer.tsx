@@ -11,74 +11,99 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick }) => {
   };
 
   return (
-    <footer className="bg-[#151817] text-white pt-16 pb-12 px-4 sm:px-6">
-      <div className="max-w-3xl mx-auto">
-        {/* Bold Bottom Call to Action Section */}
-        <div className="bg-[#1B3629] border border-emerald-900/60 rounded-3xl p-8 sm:p-12 text-center mb-16 shadow-xl relative overflow-hidden">
-          <span className="text-xs font-semibold uppercase tracking-widest text-emerald-300 block mb-3">
-            30-Day Virtual Experience Starts 15 November 2026
-          </span>
+    <footer className="bg-[#13241C] text-white pt-16 sm:pt-20 pb-12 px-4 sm:px-6 lg:px-8 border-t border-emerald-950">
+      <div className="max-w-4xl mx-auto">
+        {/* Bold Editorial Call to Action Container */}
+        <div className="bg-[#1B3629] border border-emerald-800/50 rounded-3xl p-8 sm:p-12 text-center mb-16 shadow-xl relative overflow-hidden">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#DFCA9B] block mb-3">
+            30-Day Virtual Experience · Starts 15 November 2026
+          </p>
           <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 leading-tight text-balance">
             Turn the year you&apos;ve lived into the vision you need.
           </h2>
-          <p className="text-emerald-100/90 text-sm sm:text-base max-w-xl mx-auto mb-8 leading-relaxed">
+          <p className="text-emerald-100/85 text-sm sm:text-base max-w-xl mx-auto mb-8 leading-relaxed font-normal">
             Review your year. Reset your direction. Reserve your spot today for KSh 1,000, inclusive of the participant workbook.
           </p>
 
           <button
             onClick={onReserveClick}
-            className="w-full sm:w-auto px-10 py-4 bg-white hover:bg-stone-100 text-[#151817] font-bold text-sm sm:text-base tracking-wider uppercase rounded-xl shadow-lg hover:shadow-xl transition-all inline-flex items-center justify-center gap-2.5 active:scale-[0.98]"
+            type="button"
+            className="w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 bg-white hover:bg-stone-100 text-[#151817] font-bold text-xs sm:text-sm tracking-[0.14em] uppercase rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 inline-flex items-center justify-center gap-2.5 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 min-h-[48px]"
           >
-            <span>RESERVE YOUR SPOT</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>Reserve Your Spot</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Quick summary of the 6 answers */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 text-xs text-stone-400 border-b border-stone-800 pb-10 mb-8">
+        {/* Quick summary of the 6 core dimensions */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 text-xs text-stone-300 border-b border-emerald-900/40 pb-12 mb-8">
           <div>
-            <p className="text-stone-200 font-semibold mb-1">What is it?</p>
-            <p>A guided 30-day reflection &amp; realignment experience.</p>
+            <p className="text-[#DFCA9B] uppercase tracking-wider font-semibold text-[11px] mb-1.5">
+              What is it?
+            </p>
+            <p className="text-stone-300 leading-relaxed">
+              A guided 30-day reflection &amp; realignment experience.
+            </p>
           </div>
           <div>
-            <p className="text-stone-200 font-semibold mb-1">Why does it matter?</p>
-            <p>&ldquo;Don&apos;t start over. Start wiser.&rdquo;</p>
+            <p className="text-[#DFCA9B] uppercase tracking-wider font-semibold text-[11px] mb-1.5">
+              Why does it matter?
+            </p>
+            <p className="text-stone-300 leading-relaxed font-serif italic text-sm text-white">
+              &ldquo;Don&apos;t start over. Start wiser.&rdquo;
+            </p>
           </div>
           <div>
-            <p className="text-stone-200 font-semibold mb-1">Who is it for?</p>
-            <p>Anyone seeking personal &amp; leadership clarity for the new year.</p>
+            <p className="text-[#DFCA9B] uppercase tracking-wider font-semibold text-[11px] mb-1.5">
+              Who is it for?
+            </p>
+            <p className="text-stone-300 leading-relaxed">
+              Anyone seeking personal &amp; leadership clarity for the new year.
+            </p>
           </div>
           <div>
-            <p className="text-stone-200 font-semibold mb-1">When does it happen?</p>
-            <p>Starts 15 November 2026.</p>
+            <p className="text-[#DFCA9B] uppercase tracking-wider font-semibold text-[11px] mb-1.5">
+              When does it happen?
+            </p>
+            <p className="text-stone-300 leading-relaxed tabular-nums">
+              Starts 15 November 2026.
+            </p>
           </div>
           <div>
-            <p className="text-stone-200 font-semibold mb-1">How long does it last?</p>
-            <p>30 days with daily prompts and check-ins.</p>
+            <p className="text-[#DFCA9B] uppercase tracking-wider font-semibold text-[11px] mb-1.5">
+              How long does it last?
+            </p>
+            <p className="text-stone-300 leading-relaxed">
+              30 days with bite-sized daily prompts and check-ins.
+            </p>
           </div>
           <div>
-            <p className="text-stone-200 font-semibold mb-1">How much does it cost?</p>
-            <p>KSh 1,000 (inclusive of workbook).</p>
+            <p className="text-[#DFCA9B] uppercase tracking-wider font-semibold text-[11px] mb-1.5">
+              How much does it cost?
+            </p>
+            <p className="text-stone-300 leading-relaxed tabular-nums">
+              KSh 1,000 (inclusive of guided workbook).
+            </p>
           </div>
         </div>
 
         {/* Contact info and Scroll to top */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400">
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-5">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-6">
             <a
               href="https://wa.me/254722161957"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-stone-300 hover:text-white transition-colors"
+              className="inline-flex items-center gap-2 text-stone-300 hover:text-white transition-colors min-h-[36px]"
             >
-              <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
+              <MessageCircle className="w-4 h-4 text-[#25D366]" aria-hidden="true" />
               <span>WhatsApp: +254 722 161 957</span>
             </a>
             <a
               href="mailto:thereset.startwiser@gmail.com"
-              className="inline-flex items-center gap-1.5 text-stone-300 hover:text-white transition-colors"
+              className="inline-flex items-center gap-2 text-stone-300 hover:text-white transition-colors min-h-[36px]"
             >
-              <Mail className="w-3.5 h-3.5" />
+              <Mail className="w-4 h-4 text-emerald-300" aria-hidden="true" />
               <span>thereset.startwiser@gmail.com</span>
             </a>
           </div>
@@ -86,15 +111,16 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick }) => {
           <div>
             <button
               onClick={scrollToTop}
-              className="p-2 rounded-lg bg-stone-900 border border-stone-800 text-stone-400 hover:text-white transition-colors"
+              type="button"
+              className="p-2.5 rounded-xl bg-stone-900/80 border border-emerald-900/60 text-stone-300 hover:text-white transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center"
               aria-label="Back to top"
             >
-              <ArrowUp className="w-4 h-4" />
+              <ArrowUp className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        <p className="text-center text-[11px] text-stone-600 mt-8">
+        <p className="text-center text-[11px] text-stone-400 mt-8">
           &copy; {new Date().getFullYear()} The Reset. All rights reserved.
         </p>
       </div>

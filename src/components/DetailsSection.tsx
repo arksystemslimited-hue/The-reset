@@ -16,7 +16,7 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({ onReserveClick }
     {
       label: 'Duration',
       value: '30 Days',
-      subtext: 'Structured daily steps and check-ins',
+      subtext: 'Structured daily steps & check-ins',
       icon: Clock,
     },
     {
@@ -34,46 +34,52 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({ onReserveClick }
   ];
 
   return (
-    <section className="py-16 sm:py-20 px-4 sm:px-6 bg-white border-t border-stone-200">
+    <section id="details" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white border-t border-stone-200 scroll-mt-20">
       <div className="max-w-2xl mx-auto text-center">
-        <p className="text-xs font-semibold uppercase tracking-widest text-[#1B3629] mb-3">
+        {/* Section Kicker */}
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2F5D47] mb-3">
           Key Particulars
         </p>
-        <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#151817] tracking-tight mb-8">
+
+        {/* Section Title */}
+        <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#151817] tracking-tight mb-8 sm:mb-10 leading-snug">
           Dates, Duration, and Fee
         </h2>
 
-        {/* Easy-to-scan grid */}
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-10 text-left">
+        {/* 2x2 Clean Details Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 mb-10 text-left">
           {details.map((item, idx) => {
             const Icon = item.icon;
             return (
               <div
                 key={idx}
-                className="p-4 sm:p-5 rounded-xl bg-[#FAF8F5] border border-stone-200 hover:border-stone-300 transition-colors"
+                className="p-5 sm:p-6 rounded-2xl bg-[#FAF8F5] border border-stone-200/90 hover:border-stone-300 transition-colors duration-200 flex flex-col justify-between"
               >
-                <div className="w-8 h-8 rounded-lg bg-white border border-stone-200 text-[#1B3629] flex items-center justify-center mb-2">
-                  <Icon className="w-4 h-4" />
+                <div>
+                  <div className="w-9 h-9 rounded-xl bg-white border border-stone-200/90 text-[#1B3629] flex items-center justify-center mb-3">
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                  </div>
+                  <p className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider">
+                    {item.label}
+                  </p>
+                  <p className="text-base sm:text-lg font-bold text-stone-900 mt-1 leading-snug tabular-nums">
+                    {item.value}
+                  </p>
                 </div>
-                <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider">
-                  {item.label}
-                </p>
-                <p className="text-base sm:text-lg font-bold text-stone-900 mt-0.5 leading-snug">
-                  {item.value}
-                </p>
-                <p className="text-xs text-stone-500 mt-1">{item.subtext}</p>
+                <p className="text-xs text-stone-500 mt-2 font-normal">{item.subtext}</p>
               </div>
             );
           })}
         </div>
 
-        {/* CTA */}
+        {/* CTA Button */}
         <button
           onClick={onReserveClick}
-          className="w-full sm:w-auto px-8 py-3.5 bg-[#1B3629] hover:bg-[#13241C] text-white font-semibold text-sm sm:text-base tracking-wider uppercase rounded-lg shadow-md hover:shadow-lg transition-all inline-flex items-center justify-center gap-2 active:scale-[0.98]"
+          type="button"
+          className="w-full sm:w-auto px-8 py-3.5 sm:py-4 bg-[#1B3629] hover:bg-[#13241C] text-white font-semibold text-xs sm:text-sm tracking-[0.12em] uppercase rounded-xl shadow-md hover:shadow-lg transition-all duration-200 inline-flex items-center justify-center gap-2.5 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#1B3629] focus-visible:ring-offset-2 min-h-[48px]"
         >
           <span>Reserve your spot for The Reset</span>
-          <ArrowDown className="w-4 h-4" />
+          <ArrowDown className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
     </section>

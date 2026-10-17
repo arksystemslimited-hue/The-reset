@@ -10,7 +10,6 @@ import {
   RefreshCw,
   Mail,
   Send,
-  ExternalLink,
 } from 'lucide-react';
 import { sendWelcomeEmail } from '../services/gmail';
 import { getCachedAccessToken } from '../services/firebaseAuth';
@@ -211,54 +210,57 @@ export const RegistrationForm: React.FC = () => {
       );
 
   return (
-    <section id="register" className="py-16 sm:py-24 px-4 sm:px-6 bg-[#FAF8F5]">
+    <section id="register" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#FAF8F5] scroll-mt-20">
       <div className="max-w-xl mx-auto">
         {!submittedData ? (
-          <div className="bg-white rounded-2xl border border-stone-200 p-6 sm:p-8 shadow-sm">
+          <div className="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-10 shadow-sm transition-all duration-200">
             <div className="text-center mb-8">
-              <span className="text-xs font-semibold uppercase tracking-widest text-[#1B3629] mb-2 block">
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2F5D47] mb-2 block">
                 Quick Registration
               </span>
               <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#151817] tracking-tight">
                 Reserve Your Spot for The Reset
               </h2>
-              <p className="text-stone-600 text-sm mt-2">
+              <p className="text-stone-600 text-sm mt-2 leading-relaxed">
                 Takes less than a minute. We only collect the essentials.
               </p>
             </div>
 
             {errorMsg && (
-              <div className="mb-6 p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-2.5">
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-rose-600" />
-                <span>{errorMsg}</span>
+              <div
+                role="alert"
+                className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-3"
+              >
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-rose-600" aria-hidden="true" />
+                <span className="font-medium">{errorMsg}</span>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-5" noValidate={false}>
               <div>
                 <label
-                  htmlFor="name"
-                  className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5"
+                  htmlFor="full-name"
+                  className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5"
                 >
-                  Full Name <span className="text-rose-500">*</span>
+                  Full Name <span className="text-rose-500" aria-hidden="true">*</span>
                 </label>
                 <input
-                  id="name"
+                  id="full-name"
                   type="text"
                   required
                   placeholder="e.g. Wanjiru Kamau"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg border border-stone-300 focus:outline-none focus:border-[#1B3629] focus:ring-1 focus:ring-[#1B3629] text-stone-900 placeholder-stone-400 text-sm transition-colors"
+                  className="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-[#1B3629] focus:ring-2 focus:ring-[#1B3629]/15 text-stone-900 placeholder-stone-400 text-sm transition-colors duration-150 min-h-[46px]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="email"
-                  className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5"
+                  className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5"
                 >
-                  Email Address <span className="text-rose-500">*</span>
+                  Email Address <span className="text-rose-500" aria-hidden="true">*</span>
                 </label>
                 <input
                   id="email"
@@ -267,9 +269,9 @@ export const RegistrationForm: React.FC = () => {
                   placeholder="e.g. wanjiru@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg border border-stone-300 focus:outline-none focus:border-[#1B3629] focus:ring-1 focus:ring-[#1B3629] text-stone-900 placeholder-stone-400 text-sm transition-colors"
+                  className="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-[#1B3629] focus:ring-2 focus:ring-[#1B3629]/15 text-stone-900 placeholder-stone-400 text-sm transition-colors duration-150 min-h-[46px]"
                 />
-                <p className="text-[11px] text-stone-500 mt-1">
+                <p className="text-[11px] text-stone-500 mt-1.5">
                   We use this to send your workbook, session invites, and receipt.
                 </p>
               </div>
@@ -277,9 +279,9 @@ export const RegistrationForm: React.FC = () => {
               <div>
                 <label
                   htmlFor="phone"
-                  className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5"
+                  className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5"
                 >
-                  WhatsApp / Mobile Number <span className="text-rose-500">*</span>
+                  WhatsApp / Mobile Number <span className="text-rose-500" aria-hidden="true">*</span>
                 </label>
                 <input
                   id="phone"
@@ -288,16 +290,16 @@ export const RegistrationForm: React.FC = () => {
                   placeholder="e.g. +254 712 345 678 or 0712 345 678"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg border border-stone-300 focus:outline-none focus:border-[#1B3629] focus:ring-1 focus:ring-[#1B3629] text-stone-900 placeholder-stone-400 text-sm transition-colors"
+                  className="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-[#1B3629] focus:ring-2 focus:ring-[#1B3629]/15 text-stone-900 placeholder-stone-400 text-sm transition-colors duration-150 min-h-[46px]"
                 />
-                <p className="text-[11px] text-stone-500 mt-1">
+                <p className="text-[11px] text-stone-500 mt-1.5">
                   Used for the guided community group and check-in reminders.
                 </p>
               </div>
 
               <div className="pt-2 text-xs text-stone-500 flex items-center justify-between border-t border-stone-100">
                 <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-stone-400" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#2F5D47]" aria-hidden="true" />
                   <span>Fee: KSh 1,000 (Payable via M-Pesa Paybill)</span>
                 </span>
                 <span className="text-stone-400 text-[11px]">Online format</span>
@@ -306,47 +308,47 @@ export const RegistrationForm: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 px-6 bg-[#1B3629] hover:bg-[#13241C] text-white font-semibold text-sm sm:text-base tracking-wider uppercase rounded-lg shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-60 active:scale-[0.99]"
+                className="w-full py-3.5 sm:py-4 px-6 bg-[#1B3629] hover:bg-[#13241C] text-white font-semibold text-xs sm:text-sm tracking-[0.12em] uppercase rounded-xl shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2.5 disabled:opacity-60 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-[#1B3629] focus-visible:ring-offset-2 min-h-[48px]"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                     <span>Reserving Spot...</span>
                   </>
                 ) : (
-                  <span>RESERVE SPOT & GET PAYMENT DETAILS</span>
+                  <span>Reserve Spot &amp; Get Payment Details</span>
                 )}
               </button>
-              <p className="text-center text-[11px] text-stone-500 -mt-2">
+              <p className="text-center text-[11px] text-stone-500 pt-1">
                 Paybill instructions and payment steps appear immediately upon submitting.
               </p>
             </form>
           </div>
         ) : (
           /* Confirmation & Manual Payment Instructions */
-          <div className="bg-white rounded-2xl border-2 border-[#1B3629]/30 p-6 sm:p-8 shadow-md">
+          <div className="bg-white rounded-3xl border border-stone-300 p-6 sm:p-10 shadow-md transition-all duration-200">
             <div className="text-center mb-6">
-              <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 mx-auto flex items-center justify-center mb-3">
-                <CheckCircle className="w-6 h-6 stroke-[2.2]" />
+              <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 mx-auto flex items-center justify-center mb-3">
+                <CheckCircle className="w-6 h-6 stroke-[2.2]" aria-hidden="true" />
               </div>
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 inline-block mb-1">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2F5D47] mb-1">
                 Spot Reserved
-              </span>
+              </p>
               <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#151817]">
                 Thank you, {submittedData.name.split(' ')[0]}!
               </h2>
-              <p className="text-sm text-stone-600 mt-1">
+              <p className="text-sm text-stone-600 mt-1 leading-relaxed">
                 Your spot has been tentatively reserved for The Reset.
               </p>
             </div>
 
             {/* Instant Confirmation Email Status */}
-            <div className="mb-6 p-4 rounded-xl border text-xs leading-relaxed bg-stone-50 border-stone-200">
+            <div className="mb-6 p-4 rounded-2xl border text-xs leading-relaxed bg-[#FAF8F5] border-stone-200">
               <div className="flex items-start gap-3">
                 {emailSent ? (
-                  <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
                 ) : (
-                  <Mail className="w-4 h-4 text-[#1B3629] shrink-0 mt-0.5" />
+                  <Mail className="w-4 h-4 text-[#1B3629] shrink-0 mt-0.5" aria-hidden="true" />
                 )}
                 <div className="flex-1">
                   <p className="font-semibold text-stone-900 text-sm">
@@ -361,32 +363,32 @@ export const RegistrationForm: React.FC = () => {
                     ) : (
                       <>
                         Confirmation dispatched to <strong>{submittedData.email}</strong>. If you
-                        don't see it in your inbox or spam, you can resend it below.
+                        don&apos;t see it in your inbox or spam, you can resend it below.
                       </>
                     )}
                   </p>
 
                   {resendStatus && (
-                    <p className="mt-2 text-[11px] font-medium text-emerald-800 bg-emerald-50 p-2 rounded border border-emerald-200">
+                    <p className="mt-2 text-[11px] font-medium text-emerald-800 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200">
                       {resendStatus}
                     </p>
                   )}
 
-                  <div className="mt-2.5 flex items-center gap-2">
+                  <div className="mt-3 flex items-center gap-2">
                     <button
                       type="button"
                       onClick={handleResendEmail}
                       disabled={isResendingEmail}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider rounded-md bg-stone-200 hover:bg-stone-300 text-stone-800 disabled:opacity-50 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 disabled:opacity-50 transition-colors duration-150 min-h-[36px]"
                     >
                       {isResendingEmail ? (
                         <>
-                          <Loader2 className="w-3 h-3 animate-spin" />
+                          <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
                           <span>Resending...</span>
                         </>
                       ) : (
                         <>
-                          <Send className="w-3 h-3" />
+                          <Send className="w-3 h-3" aria-hidden="true" />
                           <span>Resend Email</span>
                         </>
                       )}
@@ -397,39 +399,39 @@ export const RegistrationForm: React.FC = () => {
             </div>
 
             {/* Step 2: Manual Lipa Na M-Pesa Instructions Card */}
-            <div className="bg-[#FAF8F5] border-2 border-[#1B3629]/20 rounded-xl p-5 mb-6">
-              <div className="flex items-center justify-between mb-3 border-b border-stone-200 pb-2">
+            <div className="bg-[#FAF8F5] border border-stone-200 rounded-2xl p-5 sm:p-6 mb-6">
+              <div className="flex items-center justify-between mb-4 border-b border-stone-200/90 pb-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#1B3629]">
                   Step 2: Pay via M-Pesa Paybill
                 </span>
-                <span className="text-xs font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
+                <span className="text-xs font-semibold text-emerald-800 bg-emerald-100/70 px-2.5 py-0.5 rounded-md">
                   KSh 1,000
                 </span>
               </div>
 
               <div className="space-y-3 text-sm">
                 {/* Paybill */}
-                <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-stone-200">
+                <div className="flex items-center justify-between bg-white p-3.5 rounded-xl border border-stone-200/90">
                   <div>
-                    <span className="text-[11px] uppercase tracking-wider text-stone-500 block">
+                    <span className="text-[11px] uppercase tracking-wider text-stone-500 block font-medium">
                       Paybill (Business No)
                     </span>
-                    <span className="font-mono font-bold text-base text-stone-900">542542</span>
+                    <span className="font-mono font-bold text-base text-stone-900 tabular-nums">542542</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopy('542542', 'paybill')}
-                    className="p-2 rounded-md hover:bg-stone-100 text-stone-600 transition-colors flex items-center gap-1 text-xs font-medium"
+                    className="p-2 rounded-lg hover:bg-stone-100 text-stone-600 transition-colors flex items-center gap-1 text-xs font-medium min-h-[36px]"
                     title="Copy Paybill"
                   >
                     {copiedField === 'paybill' ? (
                       <>
-                        <Check className="w-4 h-4 text-emerald-600" />
-                        <span className="text-emerald-700 text-xs">Copied</span>
+                        <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                        <span className="text-emerald-700 text-xs font-semibold">Copied</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-4 h-4" />
+                        <Copy className="w-4 h-4" aria-hidden="true" />
                         <span className="text-xs">Copy</span>
                       </>
                     )}
@@ -437,29 +439,29 @@ export const RegistrationForm: React.FC = () => {
                 </div>
 
                 {/* Account Number */}
-                <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-stone-200">
+                <div className="flex items-center justify-between bg-white p-3.5 rounded-xl border border-stone-200/90">
                   <div>
-                    <span className="text-[11px] uppercase tracking-wider text-stone-500 block">
+                    <span className="text-[11px] uppercase tracking-wider text-stone-500 block font-medium">
                       Account Number
                     </span>
-                    <span className="font-mono font-bold text-base text-stone-900">
+                    <span className="font-mono font-bold text-base text-stone-900 tabular-nums">
                       02407742106150
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopy('02407742106150', 'account')}
-                    className="p-2 rounded-md hover:bg-stone-100 text-stone-600 transition-colors flex items-center gap-1 text-xs font-medium"
+                    className="p-2 rounded-lg hover:bg-stone-100 text-stone-600 transition-colors flex items-center gap-1 text-xs font-medium min-h-[36px]"
                     title="Copy Account Number"
                   >
                     {copiedField === 'account' ? (
                       <>
-                        <Check className="w-4 h-4 text-emerald-600" />
-                        <span className="text-emerald-700 text-xs">Copied</span>
+                        <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                        <span className="text-emerald-700 text-xs font-semibold">Copied</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-4 h-4" />
+                        <Copy className="w-4 h-4" aria-hidden="true" />
                         <span className="text-xs">Copy</span>
                       </>
                     )}
@@ -467,27 +469,27 @@ export const RegistrationForm: React.FC = () => {
                 </div>
 
                 {/* Amount */}
-                <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-stone-200">
+                <div className="flex items-center justify-between bg-white p-3.5 rounded-xl border border-stone-200/90">
                   <div>
-                    <span className="text-[11px] uppercase tracking-wider text-stone-500 block">
+                    <span className="text-[11px] uppercase tracking-wider text-stone-500 block font-medium">
                       Amount
                     </span>
-                    <span className="font-mono font-bold text-base text-stone-900">KSh 1,000</span>
+                    <span className="font-mono font-bold text-base text-stone-900 tabular-nums">KSh 1,000</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopy('1000', 'amount')}
-                    className="p-2 rounded-md hover:bg-stone-100 text-stone-600 transition-colors flex items-center gap-1 text-xs font-medium"
+                    className="p-2 rounded-lg hover:bg-stone-100 text-stone-600 transition-colors flex items-center gap-1 text-xs font-medium min-h-[36px]"
                     title="Copy Amount"
                   >
                     {copiedField === 'amount' ? (
                       <>
-                        <Check className="w-4 h-4 text-emerald-600" />
-                        <span className="text-emerald-700 text-xs">Copied</span>
+                        <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                        <span className="text-emerald-700 text-xs font-semibold">Copied</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-4 h-4" />
+                        <Copy className="w-4 h-4" aria-hidden="true" />
                         <span className="text-xs">Copy</span>
                       </>
                     )}
@@ -496,7 +498,7 @@ export const RegistrationForm: React.FC = () => {
               </div>
 
               {/* Step checklist */}
-              <div className="mt-4 pt-3 border-t border-stone-200 text-xs text-stone-600 space-y-1.5">
+              <div className="mt-4 pt-3.5 border-t border-stone-200 text-xs text-stone-600 space-y-1.5">
                 <p className="font-semibold text-stone-800">Quick steps on your phone:</p>
                 <ol className="list-decimal pl-4 space-y-1 text-stone-600">
                   <li>Open M-Pesa on your SIM toolkit or M-Pesa App</li>
@@ -514,9 +516,9 @@ export const RegistrationForm: React.FC = () => {
                 href={`https://wa.me/254722161957?text=${waMessage}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3.5 px-4 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-semibold text-sm rounded-lg shadow-sm flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
+                className="w-full py-3.5 sm:py-4 px-4 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-semibold text-sm rounded-xl shadow-sm flex items-center justify-center gap-2.5 transition-all duration-150 active:scale-[0.99] min-h-[48px]"
               >
-                <MessageCircle className="w-4 h-4 fill-white" />
+                <MessageCircle className="w-4 h-4 fill-white" aria-hidden="true" />
                 <span>Send Payment Confirmation on WhatsApp</span>
               </a>
 
@@ -535,9 +537,9 @@ export const RegistrationForm: React.FC = () => {
               <button
                 type="button"
                 onClick={handleResetForm}
-                className="text-xs text-stone-500 hover:text-stone-800 flex items-center gap-1"
+                className="text-xs text-stone-500 hover:text-stone-800 flex items-center gap-1.5 py-1 transition-colors min-h-[36px]"
               >
-                <RefreshCw className="w-3 h-3" />
+                <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Register another participant</span>
               </button>
               <button
@@ -548,7 +550,7 @@ export const RegistrationForm: React.FC = () => {
                     'summary'
                   )
                 }
-                className="text-xs text-[#1B3629] hover:underline font-medium"
+                className="text-xs text-[#1B3629] hover:underline font-semibold py-1 transition-colors min-h-[36px]"
               >
                 {copiedField === 'summary' ? 'Summary Copied!' : 'Copy Summary Details'}
               </button>
