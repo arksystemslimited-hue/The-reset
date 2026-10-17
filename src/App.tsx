@@ -16,6 +16,7 @@ import { Footer } from './components/Footer';
 import { AdminDashboard } from './components/AdminDashboard';
 import { AdminLoginGate } from './components/AdminLoginGate';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -188,6 +189,9 @@ export default function App() {
 
       {/* Public Footer */}
       <Footer onReserveClick={handleScrollToRegister} />
+
+      {/* Floating WhatsApp Contact */}
+      <FloatingWhatsApp />
     </div>
   );
 }
