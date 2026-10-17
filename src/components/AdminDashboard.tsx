@@ -88,12 +88,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [isSendingTest, setIsSendingTest] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; msg: string } | null>(null);
 
-  // M-Pesa state
-  const [mpesaTransactions, setMpesaTransactions] = useState<any[]>([]);
-  const [testPhone, setTestPhone] = useState('0722161957');
-  const [isTestingMpesa, setIsTestingMpesa] = useState(false);
-  const [mpesaTestResult, setMpesaTestResult] = useState<{ success: boolean; msg: string } | null>(null);
-  const [darajaConfig, setDarajaConfig] = useState<{ hasCredentials: boolean; shortcode: string; env: string } | null>(null);
   const [showDomainGuide, setShowDomainGuide] = useState(false);
 
   const fetchData = async () => {
@@ -102,10 +96,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     let loadedMetrics: Metrics | null = null;
 
     try {
-      const [metricsRes, regRes, mpesaRes] = await Promise.all([
+      const [metricsRes, regRes] = await Promise.all([
         fetch('/api/admin/metrics').catch(() => null),
         fetch('/api/admin/registrations').catch(() => null),
-        fetch('/api/admin/mpesa-transactions').catch(() => null),
       ]);
 
       if (metricsRes && metricsRes.ok) {
@@ -115,12 +108,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       if (regRes && regRes.ok) {
         const regData = await regRes.json().catch(() => null);
         loadedRegistrations = regData?.registrations || [];
-      }
-
-      if (mpesaRes && mpesaRes.ok) {
-        const mData = await mpesaRes.json().catch(() => null);
-        if (mData?.transactions) setMpesaTransactions(mData.transactions);
-        if (mData?.config) setDarajaConfig(mData.config);
       }
     } catch (err) {
       console.warn('API fetch notice:', err);
@@ -288,46 +275,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setTestResult({ success: false, msg });
     } finally {
       setIsSendingTest(false);
-    }
-  };
-
-  const handleTestMpesaPrompt = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!testPhone) return;
-
-    setIsTestingMpesa(true);
-    setMpesaTestResult(null);
-    try {
-      const res = await fetch('/api/mpesa/stkpush', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          phone: testPhone.trim(),
-          name: 'Admin Test Participant',
-          email: AUTHORIZED_ADMIN_EMAIL,
-          amount: 1000,
-          accountReference: 'TheResetTest',
-        }),
-      });
-
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setMpesaTestResult({
-          success: true,
-          msg: `M-Pesa PIN prompt dispatched to ${data.displayPhone || testPhone}! Checkout ID: ${data.checkoutRequestId} (${data.isLiveDaraja ? 'Live Daraja Network' : 'Ready / Simulation Mode'}).`,
-        });
-        fetchData();
-      } else {
-        setMpesaTestResult({
-          success: false,
-          msg: data.error || 'Failed to dispatch M-Pesa prompt.',
-        });
-      }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Network error initiating prompt.';
-      setMpesaTestResult({ success: false, msg });
-    } finally {
-      setIsTestingMpesa(false);
     }
   };
 
@@ -717,132 +664,52 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         </div>
 
-        {/* M-Pesa STK Push & Daraja Integration Section */}
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* M-Pesa Overview & Credentials Card */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between">
+        {/* Manual M-Pesa Paybill & Verification Card */}
+        <div className="mt-8 bg-white rounded-2xl border border-stone-200 shadow-2xs p-5 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200 pb-4">
+            <div>
               <h3 className="font-serif text-lg font-bold text-stone-900 flex items-center gap-2">
-                <Smartphone className="w-5 h-5 text-emerald-600" />
-                <span>M-Pesa Payment Prompt (STK Push)</span>
+                <Banknote className="w-5 h-5 text-[#1B3629]" />
+                <span>M-Pesa Payment Details (Manual Paybill Workflow)</span>
               </h3>
-              <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
-                darajaConfig?.hasCredentials
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  : 'bg-amber-50 text-amber-800 border-amber-200'
-              }`}>
-                {darajaConfig?.hasCredentials ? 'Live Daraja Configured' : 'Ready / Simulation Mode'}
-              </span>
+              <p className="text-xs text-stone-500 mt-0.5">
+                Participants receive these instructions automatically upon registration and in their confirmation email.
+              </p>
             </div>
-
-            <p className="text-xs text-stone-600 leading-relaxed">
-              When participants click <strong>"Pay with M-Pesa"</strong>, an STK push dialog appears instantly on their mobile phone screen requesting their 4-digit M-Pesa PIN for KSh 1,000.
-            </p>
-
-            <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs text-stone-700 space-y-1.5 font-mono text-[11px]">
-              <p>Paybill / Shortcode: <span className="font-semibold text-stone-900">{darajaConfig?.shortcode || '542542'}</span></p>
-              <p>Account Number: <span className="font-semibold text-stone-900">02407742106150</span></p>
-              <p>Environment: <span className="font-semibold text-stone-900">{darajaConfig?.env || 'sandbox'}</span></p>
-            </div>
-
-            {!darajaConfig?.hasCredentials && (
-              <div className="p-3.5 rounded-lg bg-emerald-50/80 border border-emerald-200 text-xs text-emerald-950 space-y-1.5 leading-relaxed">
-                <p className="font-bold text-emerald-900">To connect direct Safaricom Daraja SIM push:</p>
-                <ol className="list-decimal list-inside space-y-1 text-[11px] text-emerald-900">
-                  <li>Get credentials from Safaricom Developer Portal (<span className="font-mono">developer.safaricom.co.ke</span>)</li>
-                  <li>In Vercel &gt; Environment Variables, add:
-                    <div className="mt-1 font-mono bg-white p-1 rounded border border-emerald-200 text-[10px] space-y-0.5 text-stone-800">
-                      <div>MPESA_CONSUMER_KEY = [your-key]</div>
-                      <div>MPESA_CONSUMER_SECRET = [your-secret]</div>
-                      <div>MPESA_PASSKEY = [your-passkey]</div>
-                      <div>MPESA_SHORTCODE = 542542</div>
-                    </div>
-                  </li>
-                  <li>Without keys, the app runs in reliable interactive prompt mode so users and admins can test the full flow immediately.</li>
-                </ol>
-              </div>
-            )}
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 self-start sm:self-auto">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              Manual Workflow Active
+            </span>
           </div>
 
-          {/* Test STK Push Dispatcher */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-4">
-            <h3 className="font-serif text-lg font-bold text-stone-900 flex items-center gap-2">
-              <Smartphone className="w-4 h-4 text-emerald-600" />
-              <span>Test Live M-Pesa PIN Prompt</span>
-            </h3>
-            <p className="text-xs text-stone-600">
-              Trigger a test M-Pesa payment prompt to any Kenyan mobile phone number (07... or 01...).
-            </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200">
+              <span className="text-[10px] uppercase font-bold text-stone-500 block">Business Paybill</span>
+              <span className="font-mono text-base font-bold text-stone-900">542542</span>
+            </div>
+            <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200">
+              <span className="text-[10px] uppercase font-bold text-stone-500 block">Account Number</span>
+              <span className="font-mono text-base font-bold text-stone-900">02407742106150</span>
+            </div>
+            <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200">
+              <span className="text-[10px] uppercase font-bold text-stone-500 block">Investment Amount</span>
+              <span className="font-mono text-base font-bold text-emerald-800">KSh 1,000</span>
+            </div>
+          </div>
 
-            <form onSubmit={handleTestMpesaPrompt} className="space-y-3">
-              <div>
-                <label className="block text-[11px] uppercase font-bold text-stone-600 mb-1">
-                  Recipient Mobile Number
-                </label>
-                <input
-                  type="tel"
-                  required
-                  placeholder="e.g. 0722 161 957"
-                  value={testPhone}
-                  onChange={(e) => setTestPhone(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-stone-300 focus:outline-none focus:border-emerald-700 font-mono"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={isTestingMpesa}
-                className="w-full py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer shadow-sm"
-              >
-                {isTestingMpesa ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Sending prompt to phone...</span>
-                  </>
-                ) : (
-                  <>
-                    <Smartphone className="w-3.5 h-3.5" />
-                    <span>Send Test M-Pesa PIN Prompt</span>
-                  </>
-                )}
-              </button>
-
-              {mpesaTestResult && (
-                <div
-                  className={`p-3 rounded-lg text-xs leading-relaxed ${
-                    mpesaTestResult.success
-                      ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
-                      : 'bg-rose-50 text-rose-900 border border-rose-200'
-                  }`}
-                >
-                  {mpesaTestResult.msg}
-                </div>
-              )}
-            </form>
-
-            {/* Recent M-Pesa transactions snippet */}
-            {mpesaTransactions.length > 0 && (
-              <div className="pt-2 border-t border-stone-100">
-                <span className="text-[11px] font-bold text-stone-700 uppercase tracking-wider block mb-2">
-                  Recent M-Pesa Prompt Activity ({mpesaTransactions.length})
-                </span>
-                <div className="max-h-36 overflow-y-auto space-y-1.5 text-[11px]">
-                  {mpesaTransactions.slice(0, 5).map((tx: any, idx: number) => (
-                    <div key={idx} className="p-2 rounded bg-stone-50 border border-stone-200 flex items-center justify-between">
-                      <div>
-                        <span className="font-mono font-bold text-stone-900">{tx.displayPhone || tx.phone}</span>
-                        <span className="text-stone-500 ml-1.5">• KSh {tx.amount}</span>
-                      </div>
-                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                        tx.status === 'SUCCESS' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-                      }`}>
-                        {tx.status} {tx.mpesaReceiptNumber ? `(${tx.mpesaReceiptNumber})` : ''}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+          <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs text-stone-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p className="font-semibold text-stone-900">Official WhatsApp Verification Line:</p>
+              <p className="text-stone-600 mt-0.5">Participants forward their M-Pesa confirmation SMS to <span className="font-bold text-stone-900">+254 722 161 957</span> to unlock their workbook.</p>
+            </div>
+            <a
+              href="https://wa.me/254722161957"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-semibold transition-colors shrink-0"
+            >
+              <span>Open WhatsApp</span>
+            </a>
           </div>
         </div>
       </main>

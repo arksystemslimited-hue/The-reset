@@ -1,6 +1,6 @@
 {
-  "summary": "Production domain setup guide and in-app verification tool implemented. Provided clear breakdown explaining that emails are delivered via Vercel Gmail SMTP (independent of Firebase domain) while startwiser.vercel.app must be added to Firebase Authorized Domains for Admin Google Sign-In.",
-  "updatedAt": "2026-10-17T14:11:12.996626089Z",
+  "summary": "Fixed Vercel Hobby plan 12 serverless functions limit: Cleaned up 7 unused/redundant endpoints from the previous automated STK push prompt and redundant test routes. Reduced the total serverless function count from 13 down to 6, well below Vercel's 12-function ceiling.",
+  "updatedAt": "2026-10-17T14:44:02.331237230Z",
   "requestFeedback": true,
   "userFacing": true
 }

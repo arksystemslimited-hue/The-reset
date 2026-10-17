@@ -1,43 +1,46 @@
-# Production Domain Setup & Email Delivery Guide: startwiser.vercel.app
+# Vercel Hobby Plan Build Fix: Serverless Function Count Reduced to 6
 
-### Resolution & Setup Walkthrough
+### Cause of the Build Error
+The screenshot showed Vercel's build error:
+> *"No more than 12 Serverless Functions can be added to a Deployment on the Hobby plan. Create a team (Pro plan) to deploy more."*
 
-#### 1. Do emails depend on the Firebase domain setting?
-**No.** Transactional registration emails are sent directly by Vercel serverless functions (`/api/send-email` and `/api/register`) using **Gmail SMTP** (`GMAIL_USER` and `GMAIL_APP_PASSWORD` in your Vercel Project Settings). They do not depend on Firebase domain whitelisting and will send to participants regardless of domain.
-
-#### 2. Why do you need `startwiser.vercel.app` in Firebase?
-In Firebase, adding `startwiser.vercel.app` to **Authorized domains** is required so that **Firebase Google Sign-In** (for the Admin Portal) works on your live URL without throwing `auth/unauthorized-domain`.
-
----
-
-### Step-by-Step Instructions
-
-#### Step 1: Add `startwiser.vercel.app` to Firebase Authorized Domains (For Admin Sign-In)
-1. Open the [Firebase Console](https://console.firebase.google.com).
-2. Select your Firebase project.
-3. In the left navigation, click **Authentication** (under Build).
-4. Click the **Settings** tab at the top.
-5. In the submenu, click **Authorized domains**.
-6. Click **Add domain**.
-7. Enter `startwiser.vercel.app` (plain domain without `https://`).
-8. Click **Add**.
-
-#### Step 2: Ensure Vercel Environment Variables Are Configured (For Automatic Emails)
-1. Go to your [Vercel Dashboard](https://vercel.com/dashboard) > Select the `startwiser` project.
-2. Go to **Settings** > **Environment Variables**.
-3. Confirm that the following variables are present in **Production** and **Preview**:
-   - `GMAIL_USER`: `thereset.startwiser@gmail.com`
-   - `GMAIL_APP_PASSWORD`: Your 16-character Google App Password (spaces and quotes are automatically sanitized)
-   - `ADMIN_PASSCODE`: `reset2026!`
-   - `APP_URL`: `https://startwiser.vercel.app`
-4. If you added or edited variables, trigger a **Redeploy** on Vercel so the serverless lambdas pick them up.
+The codebase previously had **13 separate serverless function files** in `/api`, exceeding the 12-function limit by 1:
+1. `api/register.ts`
+2. `api/send-email.ts`
+3. `api/admin/metrics.ts`
+4. `api/admin/registrations.ts`
+5. `api/admin/verify-passcode.ts`
+6. `api/admin/test-email.ts` (redundant)
+7. `api/admin/export-csv.ts` (redundant - CSV export is done client-side)
+8. `api/admin/mpesa-transactions.ts` (redundant - replaced by manual workflow)
+9. `api/analytics/view.ts`
+10. `api/mpesa/stkpush.ts` (reverted automated workflow)
+11. `api/mpesa/query.ts` (reverted automated workflow)
+12. `api/mpesa/confirm.ts` (reverted automated workflow)
+13. `api/mpesa/callback.ts` (reverted automated workflow)
 
 ---
 
-### In-App Enhancements Implemented
+### Actions Taken
 
-- **Production Domain & Setup Guide Modal (`ProductionDomainGuideModal.tsx`)**:
-  - Added a dedicated button (**Domain & Setup Guide**) in the Admin Portal header and inside the Automated Dispatcher card.
-  - Automatically detects the current host (`startwiser.vercel.app`).
-  - Provides 1-click copy for `startwiser.vercel.app` and direct links to Firebase Console and Vercel Dashboard.
-  - Includes a direct live test email sender that displays SMTP confirmation and port used (465 SSL or 587 STARTTLS).
+1. **Removed Redundant Endpoints**:
+   - Removed `api/admin/test-email.ts` (the Admin Dashboard uses `/api/send-email` directly).
+   - Removed `api/admin/export-csv.ts` (the participant CSV is generated client-side directly in the browser).
+   - Removed `api/admin/mpesa-transactions.ts` and the `api/mpesa/` directory (`stkpush.ts`, `query.ts`, `confirm.ts`, `callback.ts`, `_daraja.ts`), in full alignment with the decision to stick with the clear manual Paybill workflow.
+   - Removed the unused `src/components/MpesaPaymentPrompt.tsx` component.
+
+2. **Replaced STK Push Admin UI with Manual Paybill Overview**:
+   - Replaced the STK push testing section in `AdminDashboard.tsx` with a clean **M-Pesa Payment Details (Manual Paybill Workflow)** card showing Business Paybill `542542`, Account `02407742106150`, KSh 1,000, and the WhatsApp confirmation link.
+
+3. **Current Serverless Functions Count: 6 (50% of the 12-function limit)**:
+   - `/api/register.ts` — Participant registration & email dispatch
+   - `/api/send-email.ts` — Dedicated transactional email dispatch & test engine
+   - `/api/admin/metrics.ts` — Funnel analytics & revenue metrics
+   - `/api/admin/registrations.ts` — Participant roster retrieval
+   - `/api/admin/verify-passcode.ts` — Admin passcode authentication
+   - `/api/analytics/view.ts` — Landing page view tracking
+
+4. **Verification**:
+   - `tsc --noEmit` passed with 0 errors.
+   - `compile_applet` build succeeded.
+   - Dev server running cleanly on port 3000.
