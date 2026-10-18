@@ -34,6 +34,12 @@ export default function App() {
   useEffect(() => {
     const handleLocationChange = () => {
       setIsAdminRoute(checkIsAdminPath());
+      if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
+        (window as any).gtag('event', 'page_view', {
+          page_path: window.location.pathname + window.location.search + window.location.hash,
+          page_title: document.title,
+        });
+      }
     };
     window.addEventListener('popstate', handleLocationChange);
     window.addEventListener('hashchange', handleLocationChange);
@@ -96,6 +102,12 @@ export default function App() {
     window.history.pushState({}, '', '/');
     setIsAdminRoute(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
+      (window as any).gtag('event', 'page_view', {
+        page_path: '/',
+        page_title: document.title,
+      });
+    }
   };
 
   const handleAuthSuccess = (user: User) => {
