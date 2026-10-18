@@ -98,108 +98,253 @@ export function createPort587Transporter() {
 }
 
 export function buildWelcomeEmailContent(name: string, isTest = false) {
+  const firstName = name ? name.split(' ')[0] : 'there';
   const subject = isTest
-    ? 'Test Welcome Email — The Reset (30-Day Guided Journey)'
-    : 'Welcome to The Reset — Your 30-Day Guided Journey';
+    ? '✨ Test: Welcome to The Reset — Q4 Edition (30-Day Guided Journey)'
+    : `✨ Welcome to The Reset, ${firstName}! Your 30-Day Guided Journey Starts Nov 15`;
 
   const plainText = [
     `Dear ${name},`,
     ``,
-    `Thank you for reserving your spot for The Reset — a guided 30-day experience to reflect on your year, gain clarity, realign priorities, and prepare for the year ahead.`,
+    `WELCOME TO THE RESET — Q4 EDITION! 🎉`,
     ``,
-    `Key Experience Details:`,
-    `• Starts: 15 November 2026`,
-    `• Duration: 30 days`,
-    `• Format: Virtual / Online`,
-    `• Investment: KSh 1,000 (includes the participant workbook)`,
+    `We are thrilled and energized to welcome you to this transformative 30-day experience. Taking intentional time to pause, reflect, and realign is one of the most powerful gifts you can give yourself.`,
     ``,
-    `Step 2: Complete Payment via M-Pesa to Confirm Your Spot`,
-    `• Paybill: 542542`,
-    `• Account Number: 02407742106150`,
-    `• Amount: KSh 1,000`,
-    ``,
-    `Your spot is officially secured once your payment has been verified.`,
-    `Please forward your M-Pesa transaction confirmation or reach out on WhatsApp at +254 722 161 957.`,
+    `Before you rush into another round of new year's resolutions, you are choosing a wiser path: understanding the year you've lived so you can step into the year ahead with genuine clarity, purpose, and focused momentum.`,
     ``,
     `"Don't start over. Start wiser."`,
     ``,
-    `Warm regards,`,
+    `------------------------------------------------------------`,
+    `🌿 WHAT YOU WILL EXPERIENCE OVER THE 30 DAYS`,
+    `------------------------------------------------------------`,
+    `The Reset is built on four comprehensive pillars designed to touch every core dimension of your life:`,
+    ``,
+    `1. REFLECT — Understand Your Year`,
+    `   Unpack your wins, setbacks, and recurring patterns. Identify what to celebrate, what to change, and what lessons are worth carrying forward.`,
+    ``,
+    `2. REBUILD — Financial Wellbeing`,
+    `   Develop an intentional relationship with money, master realistic budgeting, manage everyday expenses, and build a sustainable 90-day financial cushion.`,
+    ``,
+    `3. RESTORE — Health & Wellbeing`,
+    `   Reclaim your vitality through practical, sustainable habits around sleep, movement, everyday nutrition, and stress management.`,
+    ``,
+    `4. REALIGN — Design Your Next Chapter`,
+    `   Bring your insights together, select 3–5 core priorities, and lock in an actionable 90-day plan with clear milestones and accountability.`,
+    ``,
+    `------------------------------------------------------------`,
+    `🗓️ THE 4-WEEK JOURNEY AT A GLANCE`,
+    `------------------------------------------------------------`,
+    `• Week 1: Reflect — Review the year, recognize patterns & capture lessons.`,
+    `• Week 2: Rebuild — Explore financial wellbeing & intentional money habits.`,
+    `• Week 3: Restore — Practical approaches to health, sleep & daily vitality.`,
+    `• Week 4: Realign — Connect insights, set priorities & build your 90-day roadmap.`,
+    ``,
+    `------------------------------------------------------------`,
+    `📦 WHAT YOU WILL RECEIVE`,
+    `------------------------------------------------------------`,
+    `✓ Daily bite-sized guided reflection prompts that fit into your day`,
+    `✓ Your personal Participant Workbook (exercises, audits & worksheets)`,
+    `✓ Practical learning sessions & guest discussions on money and health`,
+    `✓ An encouraging, supportive community accountability group`,
+    ``,
+    `------------------------------------------------------------`,
+    `📍 PROGRAMME ESSENTIALS`,
+    `------------------------------------------------------------`,
+    `• Start Date: 15 November 2026`,
+    `• Duration: 30 Days (Daily steps & check-ins)`,
+    `• Format: Virtual / Online (Accessible from anywhere via phone or laptop)`,
+    `• Participation Fee: KSh 1,000 (Inclusive of the participant workbook)`,
+    ``,
+    `------------------------------------------------------------`,
+    `💳 STEP 2: CONFIRM YOUR ENROLLMENT VIA M-PESA PAYBILL`,
+    `------------------------------------------------------------`,
+    `Your spot is tentatively reserved. To confirm your enrollment and receive early workbook access, please complete your KSh 1,000 payment:`,
+    ``,
+    `• Paybill (Business No): 542542`,
+    `• Account Number: 02407742106150`,
+    `• Amount: KSh 1,000`,
+    ``,
+    `Once you complete payment, please forward your M-Pesa confirmation message or drop us a quick text on WhatsApp:`,
+    `👉 WhatsApp Line: +254 722 161 957 (https://wa.me/254722161957)`,
+    ``,
+    `We can't wait to walk this intentional journey with you. Get ready for a month of breakthrough clarity, deep alignment, and purposeful action!`,
+    ``,
+    `With warmth, energy, and excitement,`,
     `The Reset Team`,
     `thereset.startwiser@gmail.com`,
+    `WhatsApp: +254 722 161 957`,
   ].join('\r\n');
 
   const html = `
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${subject}</title>
 </head>
-<body style="margin: 0; padding: 24px 16px; background-color: #FAF8F5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #151817; line-height: 1.6;">
-  <div style="max-width: 580px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; border: 1px solid #E7E5E4; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+<body style="margin: 0; padding: 28px 12px; background-color: #FAF8F5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #151817; line-height: 1.65; -webkit-font-smoothing: antialiased;">
+  <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; border: 1px solid #EAE3D8; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(27, 54, 41, 0.08);">
     
-    <!-- Header Banner -->
-    <div style="background-color: #1B3629; padding: 32px 24px; text-align: center; color: #ffffff;">
-      <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #A3E635; display: block; margin-bottom: 6px;">The Reset</span>
-      <h1 style="margin: 0; font-size: 24px; font-weight: 700; font-family: Georgia, serif; letter-spacing: -0.5px;">Turn the year you've lived into the vision you need.</h1>
+    <!-- Hero Header Banner -->
+    <div style="background-color: #1B3629; background: linear-gradient(135deg, #13241C 0%, #1B3629 60%, #234837 100%); padding: 38px 28px; text-align: center; color: #ffffff;">
+      <span style="display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2.5px; color: #DFCA9B; margin-bottom: 8px;">The Reset — Q4 Edition</span>
+      <h1 style="margin: 0 0 10px 0; font-size: 26px; font-weight: 700; font-family: Georgia, 'Times New Roman', serif; line-height: 1.25; color: #ffffff;">Turn the year you've lived into the vision you need.</h1>
+      <p style="margin: 0; font-size: 13px; color: #D1FAE5; font-style: italic; letter-spacing: 0.5px;">&ldquo;Don't start over. Start wiser.&rdquo;</p>
     </div>
 
-    <!-- Body -->
-    <div style="padding: 32px 24px;">
-      <p style="font-size: 16px; margin-top: 0; margin-bottom: 16px; font-weight: 600;">Dear ${name},</p>
+    <!-- Main Content Container -->
+    <div style="padding: 32px 26px;">
       
-      <p style="font-size: 14px; color: #44403C; margin-bottom: 24px;">
-        Thank you for taking the first step and reserving your spot for <strong>The Reset</strong>. Before you make another set of New Year's resolutions, this 30-day guided experience will give you the structure and space to understand the year behind you and step into 2027 with clarity.
-      </p>
+      <!-- Warm Welcoming Intro -->
+      <div style="margin-bottom: 26px;">
+        <p style="font-size: 18px; margin: 0 0 14px 0; font-weight: 700; color: #151817;">
+          Welcome aboard, ${firstName}! 🎉
+        </p>
+        <p style="font-size: 15px; color: #2B302D; margin: 0 0 14px 0; line-height: 1.65;">
+          We are thrilled and excited to have you join <strong>The Reset — Q4 Edition</strong>! Deciding to pause, reflect, and intentionally align your direction is one of the highest-leverage investments you can make for your personal, leadership, and financial future.
+        </p>
+        <p style="font-size: 14px; color: #4B5551; margin: 0; line-height: 1.65;">
+          While most people rush into January setting hasty resolutions, you are dedicating 30 structured days to understand your experiences, uncover recurring patterns, strengthen your wellbeing, and build an intentional 90-day roadmap for 2027.
+        </p>
+      </div>
 
-      <!-- Details Card -->
-      <div style="background-color: #FAF8F5; border: 1px solid #E7E5E4; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
-        <h3 style="margin-top: 0; margin-bottom: 12px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #1B3629; font-weight: 700;">Key Details</h3>
-        <table style="width: 100%; font-size: 14px; color: #292524; border-collapse: collapse;">
+      <!-- The Four Pillars Section -->
+      <div style="margin-bottom: 28px; background-color: #FAF8F5; border: 1px solid #EAE3D8; border-radius: 16px; padding: 22px 20px;">
+        <div style="margin-bottom: 14px;">
+          <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #2F5D47;">The Core Framework</span>
+          <h2 style="margin: 4px 0 0 0; font-size: 17px; font-weight: 700; color: #151817; font-family: Georgia, serif;">Four Pillars. One Intentional Reset.</h2>
+        </div>
+
+        <div style="display: grid; gap: 12px;">
+          <!-- Pillar 1 -->
+          <div style="background-color: #ffffff; border: 1px solid #E7DFD4; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;">
+            <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 700; color: #1B3629;">
+              🔍 Pillar 1: REFLECT — Understand Your Year
+            </p>
+            <p style="margin: 0; font-size: 12.5px; color: #525B56; line-height: 1.5;">
+              Unpack your wins, challenges, and recurring patterns. Celebrate milestones and clarify what to continue, change, or leave behind.
+            </p>
+          </div>
+
+          <!-- Pillar 2 -->
+          <div style="background-color: #ffffff; border: 1px solid #E7DFD4; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;">
+            <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 700; color: #1B3629;">
+              💰 Pillar 2: REBUILD — Financial Wellbeing
+            </p>
+            <p style="margin: 0; font-size: 12.5px; color: #525B56; line-height: 1.5;">
+              Develop a healthy relationship with money: master everyday budgeting, prioritize savings &amp; debt, and build a realistic 90-day cashflow plan.
+            </p>
+          </div>
+
+          <!-- Pillar 3 -->
+          <div style="background-color: #ffffff; border: 1px solid #E7DFD4; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;">
+            <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 700; color: #1B3629;">
+              🌱 Pillar 3: RESTORE — Health &amp; Wellbeing
+            </p>
+            <p style="margin: 0; font-size: 12.5px; color: #525B56; line-height: 1.5;">
+              Reclaim physical and mental energy with sustainable habits for sleep, nutrition, movement, and stress management.
+            </p>
+          </div>
+
+          <!-- Pillar 4 -->
+          <div style="background-color: #ffffff; border: 1px solid #E7DFD4; border-radius: 10px; padding: 12px 14px;">
+            <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 700; color: #1B3629;">
+              🎯 Pillar 4: REALIGN — Design Your Next Chapter
+            </p>
+            <p style="margin: 0; font-size: 12.5px; color: #525B56; line-height: 1.5;">
+              Connect your reflections, select 3–5 core priorities, and construct an actionable 90-day roadmap with accountability for Q1.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Experience & Format Highlights -->
+      <div style="margin-bottom: 28px; background-color: #ffffff; border: 1px solid #EAE3D8; border-radius: 16px; padding: 20px;">
+        <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #2F5D47; display: block; margin-bottom: 10px;">What's In Store For You</span>
+        <ul style="margin: 0; padding-left: 20px; font-size: 13.5px; color: #363E3B; line-height: 1.7;">
+          <li><strong>Daily Guided Prompts:</strong> Bite-sized, thought-provoking prompts that fit smoothly into your everyday schedule without overwhelm.</li>
+          <li><strong>The Participant Workbook:</strong> Your personal guided journal containing structured exercises, life audits, and 90-day planning templates.</li>
+          <li><strong>Practical Learning Sessions:</strong> Real-world discussions on personal finances and health habits with guest contributors as confirmed.</li>
+          <li><strong>Supportive Community:</strong> Stay committed and motivated alongside peers dedicating focused time to their life direction.</li>
+        </ul>
+      </div>
+
+      <!-- Key Programme Details Card -->
+      <div style="background-color: #FAF8F5; border: 1px solid #EAE3D8; border-radius: 14px; padding: 18px 20px; margin-bottom: 26px;">
+        <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #1B3629; display: block; margin-bottom: 12px;">Programme Particulars</span>
+        <table style="width: 100%; font-size: 13.5px; color: #292524; border-collapse: collapse;">
           <tr>
-            <td style="padding: 6px 0; color: #78716C; width: 120px;">Start Date:</td>
-            <td style="padding: 6px 0; font-weight: 600;">15 November 2026</td>
+            <td style="padding: 6px 0; color: #78716C; width: 130px; font-weight: 500;">Start Date:</td>
+            <td style="padding: 6px 0; font-weight: 700; color: #151817;">15 November 2026</td>
           </tr>
           <tr>
-            <td style="padding: 6px 0; color: #78716C;">Duration:</td>
-            <td style="padding: 6px 0; font-weight: 600;">30 Days</td>
+            <td style="padding: 6px 0; color: #78716C; font-weight: 500;">Duration:</td>
+            <td style="padding: 6px 0; font-weight: 700; color: #151817;">30 Days (Daily steps &amp; check-ins)</td>
           </tr>
           <tr>
-            <td style="padding: 6px 0; color: #78716C;">Format:</td>
-            <td style="padding: 6px 0; font-weight: 600;">Virtual / Online</td>
+            <td style="padding: 6px 0; color: #78716C; font-weight: 500;">Format:</td>
+            <td style="padding: 6px 0; font-weight: 700; color: #151817;">Virtual / Online (Accessible anywhere)</td>
           </tr>
           <tr>
-            <td style="padding: 6px 0; color: #78716C;">Investment:</td>
-            <td style="padding: 6px 0; font-weight: 600; color: #1B3629;">KSh 1,000 (Workbook included)</td>
+            <td style="padding: 6px 0; color: #78716C; font-weight: 500;">Investment:</td>
+            <td style="padding: 6px 0; font-weight: 700; color: #1B3629;">KSh 1,000 (Workbook included)</td>
           </tr>
         </table>
       </div>
 
-      <!-- Payment Instructions Card -->
-      <div style="background-color: #F0FDF4; border: 1.5px solid #86EFAC; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
-        <h3 style="margin-top: 0; margin-bottom: 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #166534; font-weight: 700;">Step 2: Confirm Spot via M-Pesa Paybill</h3>
-        <p style="font-size: 13px; color: #14532D; margin-top: 0; margin-bottom: 14px;">
-          To finalize your enrollment, please complete payment:
+      <!-- Step 2: Payment Instructions Card -->
+      <div style="background-color: #F3F7F4; border: 1.5px solid #2F5D47; border-radius: 16px; padding: 22px 20px; margin-bottom: 26px;">
+        <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: #1B3629; display: block; margin-bottom: 6px;">Step 2: Confirm Spot via M-Pesa Paybill</span>
+        <p style="font-size: 13.5px; color: #234837; margin-top: 0; margin-bottom: 14px;">
+          Your spot is tentatively reserved. To finalize your registration and receive early workbook access:
         </p>
-        <div style="background-color: #ffffff; border-radius: 8px; padding: 14px; border: 1px solid #BBF7D0; font-family: monospace; font-size: 14px;">
-          <div style="margin-bottom: 6px;"><strong>Paybill:</strong> <span style="font-size: 16px; color: #166534; font-weight: 700;">542542</span></div>
-          <div style="margin-bottom: 6px;"><strong>Account No:</strong> <span style="font-size: 16px; color: #166534; font-weight: 700;">02407742106150</span></div>
-          <div><strong>Amount:</strong> <span style="font-size: 16px; color: #166534; font-weight: 700;">KSh 1,000</span></div>
+        
+        <div style="background-color: #ffffff; border-radius: 12px; padding: 16px; border: 1px solid #D1E2D8; font-family: monospace; font-size: 14px; margin-bottom: 14px;">
+          <div style="margin-bottom: 8px; display: flex; justify-content: space-between;">
+            <span style="color: #65716C; font-family: -apple-system, sans-serif; font-size: 12px; text-transform: uppercase; font-weight: 600;">Paybill (Business No):</span>
+            <span style="font-size: 16px; color: #1B3629; font-weight: 800; font-family: monospace;">542542</span>
+          </div>
+          <div style="margin-bottom: 8px; display: flex; justify-content: space-between;">
+            <span style="color: #65716C; font-family: -apple-system, sans-serif; font-size: 12px; text-transform: uppercase; font-weight: 600;">Account Number:</span>
+            <span style="font-size: 16px; color: #1B3629; font-weight: 800; font-family: monospace;">02407742106150</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: #65716C; font-family: -apple-system, sans-serif; font-size: 12px; text-transform: uppercase; font-weight: 600;">Amount:</span>
+            <span style="font-size: 16px; color: #1B3629; font-weight: 800; font-family: monospace;">KSh 1,000</span>
+          </div>
         </div>
+
+        <p style="font-size: 12.5px; color: #234837; margin: 0; line-height: 1.5;">
+          📲 <strong>Quick steps on your phone:</strong> Lipa na M-Pesa &gt; Pay Bill &gt; Enter <strong>542542</strong> &gt; Account <strong>02407742106150</strong> &gt; Amount <strong>1,000</strong> &gt; Enter M-Pesa PIN.
+        </p>
       </div>
 
-      <!-- WhatsApp Action -->
-      <p style="font-size: 13px; color: #57534E; margin-bottom: 24px;">
-        Once payment is made, forward your M-Pesa transaction confirmation to our WhatsApp line at 
-        <a href="https://wa.me/254722161957" style="color: #166534; font-weight: 700; text-decoration: underline;">+254 722 161 957</a> 
-        to receive your participant workbook access.
-      </p>
-
-      <div style="border-top: 1px solid #E7E5E4; padding-top: 20px; font-size: 13px; color: #78716C;">
-        <p style="margin: 0 0 4px 0; font-style: italic; color: #1B3629; font-weight: 600;">"Don't start over. Start wiser."</p>
-        <p style="margin: 0;">Warm regards,<br><strong>The Reset Team</strong><br>thereset.startwiser@gmail.com</p>
+      <!-- WhatsApp Confirmation Action Button -->
+      <div style="text-align: center; margin-bottom: 28px;">
+        <a href="https://wa.me/254722161957?text=Hi!%20I%20have%20completed%20payment%20for%20The%20Reset%20%E2%80%94%20Q4%20Edition." target="_blank" style="display: inline-block; background-color: #25D366; color: #ffffff; text-decoration: none; padding: 14px 26px; border-radius: 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);">
+          💬 Send Payment Confirmation on WhatsApp
+        </a>
+        <p style="font-size: 12px; color: #78716C; margin-top: 10px; margin-bottom: 0;">
+          Or message us directly at <a href="tel:+254722161957" style="color: #1B3629; font-weight: 700;">+254 722 161 957</a> with any questions.
+        </p>
       </div>
+
+      <!-- Inspiring Sign-off Footer -->
+      <div style="border-top: 1px solid #EAE3D8; padding-top: 24px; text-align: center;">
+        <p style="margin: 0 0 6px 0; font-family: Georgia, serif; font-size: 18px; font-style: italic; color: #1B3629; font-weight: 700;">
+          &ldquo;Don't start over. Start wiser.&rdquo;
+        </p>
+        <p style="margin: 0 0 16px 0; font-size: 13px; color: #65716C;">
+          Get ready for a month of breakthrough clarity, renewed confidence, and focused momentum.
+        </p>
+        <p style="margin: 0; font-size: 13px; color: #363E3B;">
+          With warmth, energy, and excitement,<br>
+          <strong style="color: #1B3629;">The Reset Team</strong><br>
+          <a href="mailto:thereset.startwiser@gmail.com" style="color: #2F5D47; text-decoration: none;">thereset.startwiser@gmail.com</a>
+        </p>
+      </div>
+
     </div>
   </div>
 </body>
