@@ -1,0 +1,251 @@
+export type ProgrammeTrack = 'individual' | 'team';
+
+export type GoalCategory =
+  | 'Personal growth'
+  | 'Financial well-being'
+  | 'Health and well-being'
+  | 'Work or education'
+  | 'Relationships and family'
+  | 'Community or leadership'
+  | 'Other';
+
+export type GoalPrivacy = 'private' | 'circle' | 'team';
+export type GoalStatus = 'active' | 'paused' | 'completed' | 'archived';
+export type PriorityStatus = 'not_started' | 'in_progress' | 'needs_support' | 'completed';
+
+export type EnrolmentStatus =
+  | 'FREE_MEMBER'
+  | 'ENROLLED_INDIVIDUAL'
+  | 'ENROLLED_TEAM'
+  | 'FACILITATOR';
+
+export interface UserProfileData {
+  userId: string;
+  displayName: string;
+  email: string;
+  track: ProgrammeTrack;
+  cohort: string;
+  enrolmentStatus?: EnrolmentStatus;
+  bio?: string;
+  interests?: string[];
+  communityIds?: string[];
+  teamId?: string;
+  onboardingComplete: boolean;
+  reminderDays?: string[];
+  reminderTime?: string;
+  reminderFrequency?: 'daily' | 'weekdays' | 'weekly';
+  emailReminders?: boolean;
+  whatsappReminders?: boolean;
+  whatsappPhone?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GoalMilestone {
+  id: string;
+  title: string;
+  dueDate: string;
+  completed: boolean;
+}
+
+export interface PersonalGoalItem {
+  id: string;
+  userId: string;
+  category: GoalCategory;
+  title: string;
+  whyItMatters?: string;
+  outcome90Days: string;
+  milestones?: GoalMilestone[];
+  privacy: GoalPrivacy;
+  status: GoalStatus;
+  progress: number; // 0 to 100
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PersonalActionItem {
+  id: string;
+  userId: string;
+  goalId?: string;
+  goalTitle?: string;
+  title: string;
+  dueDate: string;
+  completed: boolean;
+  completedAt?: string;
+  isNextStep: boolean;
+  size: 'standard' | 'micro' | 'revised';
+  supportNote?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WeeklyReviewData {
+  id: string;
+  userId: string;
+  weekNumber: number;
+  intended: string;
+  completed: string;
+  proudOf: string;
+  gotInTheWay: string;
+  learned: string;
+  needsToChange: string;
+  topActions: string;
+  isDraft: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FinancialPlanData {
+  monthlyIncomeBaseline?: string;
+  essentialExpenses?: string;
+  savingsGoalAmount?: string;
+  emergencyFundStatus?: string;
+  debtRepaymentPlan?: string;
+  ninetyDayPriorities?: string;
+  weeklyHabitCommitment?: string;
+  updatedAt: string;
+}
+
+export interface HealthPlanData {
+  sleepTargetHours?: string;
+  physicalActivityRoutine?: string;
+  nutritionHabits?: string;
+  stressRecoveryProtocol?: string;
+  preventiveHealthActions?: string;
+  supportPartner?: string;
+  updatedAt: string;
+}
+
+export interface TeamData {
+  id: string;
+  name: string;
+  cohortCode: string;
+  cohortName: string;
+  ownerId: string;
+  memberNames: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TeamPriorityItem {
+  id: string;
+  teamId: string;
+  title: string;
+  intendedOutcome: string;
+  ownerName: string;
+  ownerId?: string;
+  supportingMembers?: string;
+  dueDate: string;
+  milestones?: string;
+  status: PriorityStatus;
+  lastUpdate: string;
+  nextReviewDate: string;
+}
+
+export interface CharterRevision {
+  authorName: string;
+  timestamp: string;
+  summary: string;
+}
+
+export interface TeamCharterData {
+  id: string;
+  teamId: string;
+  purpose: string;
+  sharedPriorities: string;
+  lessonsLearned: string;
+  startStopContinue: {
+    start: string;
+    stop: string;
+    continue: string;
+    change: string;
+  };
+  workingNorms: string;
+  progressMeasures: string;
+  reviewSchedule: string;
+  continuityRecovery: string;
+  lastModifiedBy: string;
+  updatedAt: string;
+  version: number;
+  revisions?: CharterRevision[];
+}
+
+export interface AccountabilityCirclePost {
+  id: string;
+  teamId: string;
+  userId: string;
+  userName: string;
+  commitmentText: string;
+  checkInStatus: 'on_track' | 'needs_support' | 'accomplished';
+  encouragements: { fromName: string; text: string; timestamp: string }[];
+  updatedAt: string;
+}
+
+export type CommunityCategory =
+  | 'Growth Circle'
+  | 'Builders & Entrepreneurs'
+  | 'Leadership & Impact'
+  | 'Life Beyond Work'
+  | 'Well-Being & Health'
+  | 'Financial Freedom';
+
+export interface CommunityItem {
+  id: string;
+  name: string;
+  category: CommunityCategory;
+  description: string;
+  memberCount: number;
+  isMember?: boolean;
+  createdBy?: string;
+  focusTags: string[];
+  meetingCadence?: string;
+  isProposed?: boolean;
+  createdAt: string;
+}
+
+export interface CommunityProposal {
+  id: string;
+  name: string;
+  category: CommunityCategory;
+  rationale: string;
+  proposedByUserId: string;
+  proposedByName: string;
+  supportCount: number;
+  status: 'pending' | 'active';
+  createdAt: string;
+}
+
+export type GatheringType = 'virtual' | 'in_person';
+export type GatheringStatus = 'draft' | 'published' | 'cancelled';
+
+export interface GatheringItem {
+  id: string;
+  title: string;
+  type: GatheringType;
+  date: string; // YYYY-MM-DD
+  time: string; // e.g. "18:00 - 19:30"
+  timezone: string; // e.g. "WAT (UTC+1)" or "GMT"
+  location: string; // Physical venue or Zoom / Google Meet room description
+  virtualLink?: string;
+  description: string;
+  hostName: string;
+  hostRole: string;
+  category: CommunityCategory | 'General Cohort';
+  maxCapacity?: number;
+  attendeeCount: number;
+  status: GatheringStatus;
+  tags: string[];
+  isUserRsvpd?: boolean;
+  isWaitlisted?: boolean;
+  createdAt: string;
+}
+
+export interface GatheringRSVP {
+  id: string;
+  gatheringId: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  status: 'confirmed' | 'waitlist' | 'cancelled';
+  rsvpAt: string;
+}

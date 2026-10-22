@@ -17,11 +17,12 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { AdminLoginGate } from './components/AdminLoginGate';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
+import { CompanionApp } from './components/companion/CompanionApp';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
-  // Route state supporting both /admin and #admin
+  // Route state supporting /admin and #admin
   const checkIsAdminPath = () => {
     return (
       window.location.pathname.startsWith('/admin') ||
@@ -29,11 +30,21 @@ export default function App() {
     );
   };
 
+  // Route state supporting /companion and #companion
+  const checkIsCompanionPath = () => {
+    return (
+      window.location.pathname.startsWith('/companion') ||
+      window.location.hash.startsWith('#companion')
+    );
+  };
+
   const [isAdminRoute, setIsAdminRoute] = useState<boolean>(checkIsAdminPath());
+  const [isCompanionRoute, setIsCompanionRoute] = useState<boolean>(checkIsCompanionPath());
 
   useEffect(() => {
     const handleLocationChange = () => {
       setIsAdminRoute(checkIsAdminPath());
+      setIsCompanionRoute(checkIsCompanionPath());
       if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
         (window as any).gtag('event', 'page_view', {
           page_path: window.location.pathname + window.location.search + window.location.hash,
@@ -51,7 +62,7 @@ export default function App() {
 
   useEffect(() => {
     // Record page view for public visitors once per session
-    if (!isAdminRoute) {
+    if (!isAdminRoute && !isCompanionRoute) {
       const sessionKey = 'thereset_view_recorded';
       if (!sessionStorage.getItem(sessionKey)) {
         sessionStorage.setItem(sessionKey, 'true');
@@ -60,7 +71,7 @@ export default function App() {
         fetch('/api/analytics/view', { method: 'POST' }).catch(() => {});
       }
     }
-  }, [isAdminRoute]);
+  }, [isAdminRoute, isCompanionRoute]);
 
   useEffect(() => {
     // Listen for auth state
@@ -101,11 +112,25 @@ export default function App() {
   const navigateToHome = () => {
     window.history.pushState({}, '', '/');
     setIsAdminRoute(false);
+    setIsCompanionRoute(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
       (window as any).gtag('event', 'page_view', {
         page_path: '/',
         page_title: document.title,
+      });
+    }
+  };
+
+  const navigateToCompanion = () => {
+    window.history.pushState({}, '', '/companion');
+    setIsCompanionRoute(true);
+    setIsAdminRoute(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
+      (window as any).gtag('event', 'page_view', {
+        page_path: '/companion',
+        page_title: 'The Reset Companion',
       });
     }
   };
@@ -117,6 +142,11 @@ export default function App() {
   const handleAuthLogout = () => {
     setCurrentUser(null);
   };
+
+  // Render The Reset Companion route if active
+  if (isCompanionRoute) {
+    return <CompanionApp onBackToPublic={navigateToHome} />;
+  }
 
   // Render private /admin route if active
   if (isAdminRoute) {
@@ -161,7 +191,10 @@ export default function App() {
       <ScrollProgressBar />
 
       {/* Navigation / Header */}
-      <Header onScrollToRegister={handleScrollToRegister} />
+      <Header
+        onScrollToRegister={handleScrollToRegister}
+        onNavigateCompanion={navigateToCompanion}
+      />
 
       {/* Main Content */}
       <main className="flex-1">
@@ -169,6 +202,7 @@ export default function App() {
         <Hero
           onReserveClick={handleScrollToRegister}
           onDiscoverClick={handleScrollToAbout}
+          onNavigateCompanion={navigateToCompanion}
         />
 
         {/* 2. Why The Reset? */}

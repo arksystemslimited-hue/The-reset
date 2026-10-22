@@ -2,12 +2,13 @@ import React from 'react';
 
 interface HeaderProps {
   onScrollToRegister: () => void;
+  onNavigateCompanion?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onScrollToRegister }) => {
+export const Header: React.FC<HeaderProps> = ({ onScrollToRegister, onNavigateCompanion }) => {
   return (
     <header className="sticky top-0 z-40 bg-[#FAF8F5]/92 backdrop-blur-md border-b border-stone-200/80 transition-colors">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4 sm:gap-6">
         {/* Zone 1: Brand Wordmark */}
         <a
           href="/"
@@ -24,7 +25,7 @@ export const Header: React.FC<HeaderProps> = ({ onScrollToRegister }) => {
         {/* Zone 2: Navigation Links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-6 lg:gap-8 text-xs font-semibold uppercase tracking-wider text-stone-600"
+          className="hidden md:flex items-center gap-5 lg:gap-7 text-xs font-semibold uppercase tracking-wider text-stone-600"
         >
           <a
             href="#about"
@@ -56,10 +57,24 @@ export const Header: React.FC<HeaderProps> = ({ onScrollToRegister }) => {
           >
             FAQs
           </a>
+          <button
+            type="button"
+            onClick={onNavigateCompanion}
+            className="text-[#1B3629] hover:underline font-bold transition-colors py-1 whitespace-nowrap cursor-pointer"
+          >
+            Companion
+          </button>
         </nav>
 
-        {/* Zone 3: Primary CTA */}
-        <div className="flex items-center shrink-0">
+        {/* Zone 3: Actions */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <button
+            onClick={onNavigateCompanion}
+            type="button"
+            className="px-3 sm:px-4 py-2 text-xs font-semibold tracking-wider uppercase border border-stone-300 hover:border-stone-400 bg-white text-stone-800 rounded-lg transition-colors whitespace-nowrap min-h-[40px] flex items-center justify-center cursor-pointer shadow-2xs"
+          >
+            Companion
+          </button>
           <button
             onClick={onScrollToRegister}
             type="button"

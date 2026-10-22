@@ -384,6 +384,203 @@ app.post('/api/send-email', async (req, res) => {
 });
 
 // -------------------------------------------------------------
+// The Reset Companion — Notifications & Reminders Endpoints
+// -------------------------------------------------------------
+
+// Helper to sanitize international phone numbers for WhatsApp
+function sanitizeWhatsAppPhone(rawPhone?: string): string {
+  if (!rawPhone) return '';
+  let digits = rawPhone.replace(/[^\d+]/g, '');
+  if (digits.startsWith('+')) {
+    digits = digits.substring(1);
+  }
+  // Kenyan local numbers: 07xx or 01xx -> 2547xx or 2541xx
+  if (digits.startsWith('0') && (digits.length === 10)) {
+    digits = '254' + digits.substring(1);
+  } else if ((digits.startsWith('7') || digits.startsWith('1')) && digits.length === 9) {
+    digits = '254' + digits;
+  }
+  return digits;
+}
+
+// Dedicated Companion Email Reminder Dispatch
+app.post('/api/companion/send-reminder', async (req, res) => {
+  try {
+    const {
+      toEmail,
+      displayName = 'Participant',
+      actionTitle,
+      dueDate,
+      goalTitle,
+      category,
+      isTest = false,
+    } = req.body || {};
+
+    const cleanEmail = String(toEmail || '').trim();
+    if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
+      return res.status(400).json({
+        success: false,
+        error: 'A valid email address is required to dispatch reminders.',
+      });
+    }
+
+    const mailConfig = getMailConfig();
+    const result = await sendTransactionalEmail({
+      toEmail: cleanEmail,
+      toName: displayName,
+      type: 'companion_reminder',
+      actionTitle: actionTitle || 'Review personal priorities',
+      dueDate: dueDate || 'Today',
+      goalTitle: goalTitle || 'Personal Growth & Alignment',
+      category: category || 'Focus Area',
+      isTest: Boolean(isTest),
+    });
+
+    if (result.success) {
+      return res.json({
+        success: true,
+        messageId: result.messageId || 'sent-' + Date.now(),
+        toEmail: cleanEmail,
+        timestamp: new Date().toISOString(),
+        sender: mailConfig.user,
+      });
+    } else {
+      return res.status(500).json({
+        success: false,
+        error: result.error || 'Failed to dispatch companion email reminder.',
+        sender: mailConfig.user,
+        diagnostics: result.diagnostics || null,
+      });
+    }
+  } catch (err: any) {
+    console.error('Error handling /api/companion/send-reminder:', err);
+    return res.status(500).json({
+      success: false,
+      error: err?.message || 'Server error processing reminder dispatch.',
+    });
+  }
+});
+
+// Dedicated Companion WhatsApp Notification & Direct Link Generator
+app.post('/api/companion/send-whatsapp', async (req, res) => {
+  try {
+    const {
+      phone,
+      displayName = 'Friend',
+      actionTitle,
+      dueDate,
+      goalTitle,
+      messageType = 'reminder', // 'reminder' | 'test' | 'help'
+      note,
+    } = req.body || {};
+
+    const cleanPhone = sanitizeWhatsAppPhone(phone);
+    if (!cleanPhone || cleanPhone.length < 8) {
+      return res.status(400).json({
+        success: false,
+        error: 'A valid phone number with country code is required (e.g. +254 722 161 957).',
+      });
+    }
+
+    let formattedMessage = '';
+    const companionUrl = 'https://thereset.startwiser.com/companion';
+
+    if (messageType === 'test') {
+      formattedMessage = [
+        `🌿 *THE RESET COMPANION — Notification Test*`,
+        ``,
+        `Hello *${displayName}*!`,
+        ``,
+        `✨ *Your WhatsApp notifications are active!*`,
+        `You are set up to receive gentle reminders for your chosen next steps and weekly reviews.`,
+        ``,
+        `_"Don't start over. Start wiser. Continuity over perfection."_`,
+        ``,
+        `👉 Access your companion anytime:`,
+        `${companionUrl}`,
+      ].join('\n');
+    } else if (messageType === 'help') {
+      formattedMessage = [
+        `🌿 *THE RESET COMPANION — Accountability Support*`,
+        ``,
+        `Hello! I am working through The Reset Companion. For my current action (*"${actionTitle || 'My Next Step'}"*), I am reaching out for a quick check-in:`,
+        ``,
+        `"${note || 'Checking in on my next step. Appreciate your guidance and encouragement!'}"`,
+        ``,
+        `✨ _"Don't start over. Start wiser."_`,
+      ].join('\n');
+    } else {
+      formattedMessage = [
+        `🌿 *THE RESET COMPANION — Daily Focus*`,
+        ``,
+        `Hello *${displayName}*! Here is your chosen next action:`,
+        ``,
+        `🎯 *Next Step:* ${actionTitle || 'Review personal priorities'}`,
+        `📅 *Target Due:* ${dueDate || 'Today'}`,
+        `🌱 *Supporting Goal:* ${goalTitle || 'Focus Priority'}`,
+        ``,
+        `✨ _"Don't start over. Start wiser. Continuity over perfection."_`,
+        ``,
+        `👉 Tap to complete, reschedule, or adjust your step:`,
+        `${companionUrl}`,
+      ].join('\n');
+    }
+
+    const waUrl = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(formattedMessage)}`;
+
+    // Optional: If WhatsApp Cloud API credentials are provided in env, dispatch server-side
+    const waToken = process.env.WHATSAPP_API_TOKEN;
+    const waPhoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+    let apiDispatched = false;
+    let apiError: string | null = null;
+
+    if (waToken && waPhoneId) {
+      try {
+        const fbRes = await fetch(`https://graph.facebook.com/v19.0/${waPhoneId}/messages`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${waToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            messaging_product: 'whatsapp',
+            recipient_type: 'individual',
+            to: cleanPhone,
+            type: 'text',
+            text: { preview_url: true, body: formattedMessage },
+          }),
+        });
+
+        if (fbRes.ok) {
+          apiDispatched = true;
+        } else {
+          const fbErr = await fbRes.json().catch(() => ({}));
+          apiError = (fbErr as any)?.error?.message || fbRes.statusText;
+        }
+      } catch (err: any) {
+        apiError = err?.message || 'Failed to dispatch via WhatsApp Cloud API';
+      }
+    }
+
+    return res.json({
+      success: true,
+      deliveredVia: apiDispatched ? 'whatsapp_cloud_api' : 'direct_link',
+      phone: cleanPhone,
+      waUrl,
+      formattedMessage,
+      apiError,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    console.error('Error handling /api/companion/send-whatsapp:', err);
+    return res.status(500).json({
+      success: false,
+      error: err?.message || 'Server error processing WhatsApp dispatch.',
+    });
+  }
+});
+
+// -------------------------------------------------------------
 // Admin Endpoints (/api/admin/*)
 // -------------------------------------------------------------
 

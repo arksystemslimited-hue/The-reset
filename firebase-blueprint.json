@@ -1,0 +1,212 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile, track, onboarding status and reminder preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "track": { "type": "string", "enum": ["individual", "team"] },
+        "cohort": { "type": "string" },
+        "teamId": { "type": "string" },
+        "onboardingComplete": { "type": "boolean" },
+        "reminderDays": { "type": "string" },
+        "reminderTime": { "type": "string" },
+        "reminderFrequency": { "type": "string" },
+        "emailReminders": { "type": "boolean" },
+        "whatsappReminders": { "type": "boolean" },
+        "whatsappPhone": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId", "email", "onboardingComplete"]
+    },
+    "PersonalGoal": {
+      "title": "PersonalGoal",
+      "description": "90-day personal goal and milestones",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "category": { "type": "string" },
+        "title": { "type": "string" },
+        "whyItMatters": { "type": "string" },
+        "outcome90Days": { "type": "string" },
+        "privacy": { "type": "string", "enum": ["private", "circle", "team"] },
+        "status": { "type": "string", "enum": ["active", "paused", "completed", "archived"] },
+        "progress": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "category", "title", "privacy", "status"]
+    },
+    "PersonalAction": {
+      "title": "PersonalAction",
+      "description": "Daily actions and micro-steps supporting goals",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "goalId": { "type": "string" },
+        "goalTitle": { "type": "string" },
+        "title": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "completedAt": { "type": "string" },
+        "isNextStep": { "type": "boolean" },
+        "size": { "type": "string", "enum": ["standard", "micro", "revised"] },
+        "supportNote": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "title", "completed", "isNextStep"]
+    },
+    "WeeklyReview": {
+      "title": "WeeklyReview",
+      "description": "Weekly reflection and plan prompts",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "weekNumber": { "type": "number" },
+        "intended": { "type": "string" },
+        "completed": { "type": "string" },
+        "proudOf": { "type": "string" },
+        "gotInTheWay": { "type": "string" },
+        "learned": { "type": "string" },
+        "needsToChange": { "type": "string" },
+        "topActions": { "type": "string" },
+        "isDraft": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "weekNumber", "isDraft"]
+    },
+    "WellbeingPlan": {
+      "title": "WellbeingPlan",
+      "description": "Private financial and health well-being planning templates",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["financial", "health"] },
+        "data": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "type"]
+    },
+    "Team": {
+      "title": "Team",
+      "description": "Group cohort workspace for Our Reset",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "cohortCode": { "type": "string" },
+        "cohortName": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "memberIds": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "name", "cohortCode", "ownerId"]
+    },
+    "TeamPriority": {
+      "title": "TeamPriority",
+      "description": "Shared 3-5 team priorities, assignees, milestones and status",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "teamId": { "type": "string" },
+        "title": { "type": "string" },
+        "intendedOutcome": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "supportingMembers": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "milestones": { "type": "string" },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "needs_support", "completed"] },
+        "lastUpdate": { "type": "string" },
+        "nextReviewDate": { "type": "string" }
+      },
+      "required": ["id", "teamId", "title", "ownerName", "status"]
+    },
+    "TeamCharter": {
+      "title": "TeamCharter",
+      "description": "Team Reset Charter document and change log",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "teamId": { "type": "string" },
+        "purpose": { "type": "string" },
+        "sharedPriorities": { "type": "string" },
+        "lessonsLearned": { "type": "string" },
+        "startStopContinue": { "type": "string" },
+        "workingNorms": { "type": "string" },
+        "progressMeasures": { "type": "string" },
+        "reviewSchedule": { "type": "string" },
+        "continuityRecovery": { "type": "string" },
+        "lastModifiedBy": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "version": { "type": "number" }
+      },
+      "required": ["id", "teamId", "purpose", "version"]
+    },
+    "AccountabilityCircle": {
+      "title": "AccountabilityCircle",
+      "description": "Small 5-7 member accountability circle commitments and encouragements",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "teamId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "commitmentText": { "type": "string" },
+        "checkInStatus": { "type": "string" },
+        "encouragements": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "teamId", "userId", "userName", "commitmentText"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Private profile and settings of each registered participant"
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": "PersonalGoal",
+      "description": "Private 90-day goals belonging to the user"
+    },
+    "/users/{userId}/actions/{actionId}": {
+      "schema": "PersonalAction",
+      "description": "Private daily actions and next steps belonging to the user"
+    },
+    "/users/{userId}/reviews/{reviewId}": {
+      "schema": "WeeklyReview",
+      "description": "Private weekly reflections and reviews"
+    },
+    "/users/{userId}/wellbeing/{wellbeingId}": {
+      "schema": "WellbeingPlan",
+      "description": "Private financial and health well-being templates"
+    },
+    "/teams/{teamId}": {
+      "schema": "Team",
+      "description": "Team metadata and cohort membership"
+    },
+    "/teams/{teamId}/priorities/{priorityId}": {
+      "schema": "TeamPriority",
+      "description": "Shared 3-5 team priorities, assignees and status"
+    },
+    "/teams/{teamId}/charter/{charterId}": {
+      "schema": "TeamCharter",
+      "description": "Collaborative Team Reset Charter document"
+    },
+    "/teams/{teamId}/circles/{circleId}": {
+      "schema": "AccountabilityCircle",
+      "description": "Accountability circle voluntary commitments and affirmations"
+    }
+  }
+}

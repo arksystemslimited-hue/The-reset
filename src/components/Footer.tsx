@@ -106,6 +106,12 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick }) => {
               <Mail className="w-4 h-4 text-emerald-300" aria-hidden="true" />
               <span>thereset.startwiser@gmail.com</span>
             </a>
+            <a
+              href="/companion"
+              className="inline-flex items-center gap-1.5 text-stone-300 hover:text-white transition-colors min-h-[36px]"
+            >
+              <span>The Reset Companion</span>
+            </a>
           </div>
 
           <div>

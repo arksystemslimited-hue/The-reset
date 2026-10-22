@@ -3,11 +3,15 @@ import nodemailer from 'nodemailer';
 export interface SendEmailPayload {
   toEmail: string;
   toName?: string;
-  type?: 'registration_confirmation' | 'welcome' | 'test' | 'custom';
+  type?: 'registration_confirmation' | 'welcome' | 'test' | 'companion_reminder' | 'custom';
   subject?: string;
   text?: string;
   html?: string;
   isTest?: boolean;
+  actionTitle?: string;
+  dueDate?: string;
+  goalTitle?: string;
+  category?: string;
 }
 
 const DEFAULT_ORGANIZER_EMAIL = 'thereset.startwiser@gmail.com';
@@ -354,6 +358,133 @@ export function buildWelcomeEmailContent(name: string, isTest = false) {
   return { subject, plainText, html };
 }
 
+export function buildCompanionReminderEmail(params: {
+  toName: string;
+  actionTitle?: string;
+  dueDate?: string;
+  goalTitle?: string;
+  category?: string;
+  isTest?: boolean;
+}) {
+  const firstName = params.toName ? params.toName.split(' ')[0] : 'there';
+  const actionTitle = params.actionTitle || 'Review 90-day focus priorities';
+  const dueDate = params.dueDate || 'Today';
+  const goalTitle = params.goalTitle || 'Personal Growth & Alignment';
+  const category = params.category || 'Focus Priority';
+  const isTest = Boolean(params.isTest);
+
+  const subject = isTest
+    ? `🌿 Test Reminder: Your Next Step on The Reset Companion (${actionTitle})`
+    : `🌿 Next Step: "${actionTitle}" — The Reset Companion`;
+
+  const plainText = [
+    `Dear ${params.toName || 'Participant'},`,
+    ``,
+    isTest
+      ? `This is a test notification confirming your email reminder preferences are active on The Reset Companion.`
+      : `Here is your chosen next action to keep your momentum going on The Reset Companion.`,
+    ``,
+    `------------------------------------------------------------`,
+    `🎯 YOUR NEXT STEP`,
+    `------------------------------------------------------------`,
+    `Action: ${actionTitle}`,
+    `Target Due: ${dueDate}`,
+    `Supporting Goal: ${goalTitle} (${category})`,
+    ``,
+    `"Don't start over. Start wiser. Continuity over perfection."`,
+    ``,
+    `------------------------------------------------------------`,
+    `Open your personal companion dashboard to mark this step complete, reschedule, or break it into an easier micro-step:`,
+    `https://thereset.startwiser.com/companion`,
+    ``,
+    `Remember: If you missed a target, there is zero guilt or punishment. Adjust the date or size of the step, and keep moving forward with kindness.`,
+    ``,
+    `Warm regards,`,
+    `The Reset Companion Team`,
+    `thereset.startwiser@gmail.com`,
+  ].join('\r\n');
+
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${subject}</title>
+</head>
+<body style="margin: 0; padding: 28px 12px; background-color: #FAF8F5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #151817; line-height: 1.65; -webkit-font-smoothing: antialiased;">
+  <div style="max-width: 580px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; border: 1px solid #EAE3D8; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(27, 54, 41, 0.08);">
+    
+    <!-- Top Brand Header -->
+    <div style="background-color: #1B3629; background: linear-gradient(135deg, #13241C 0%, #1B3629 60%, #234837 100%); padding: 32px 24px; text-align: center; color: #ffffff;">
+      <span style="display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #DFCA9B; margin-bottom: 6px;">The Reset Companion</span>
+      <h1 style="margin: 0 0 6px 0; font-size: 22px; font-weight: 700; font-family: Georgia, 'Times New Roman', serif; line-height: 1.3; color: #ffffff;">Your Daily Step &amp; Progress</h1>
+      <p style="margin: 0; font-size: 13px; color: #D1FAE5; font-style: italic;">&ldquo;Don't start over. Start wiser.&rdquo;</p>
+    </div>
+
+    <!-- Body Container -->
+    <div style="padding: 28px 24px;">
+      
+      <p style="font-size: 16px; margin: 0 0 12px 0; font-weight: 700; color: #151817;">
+        Hello ${firstName},
+      </p>
+      <p style="font-size: 14px; color: #363E3B; margin: 0 0 20px 0;">
+        ${
+          isTest
+            ? '✨ <strong>Your reminder is working!</strong> This is a test notification confirming that your email reminder preferences are active and connected.'
+            : 'Here is your chosen next action to help you maintain momentum and gentle accountability today:'
+        }
+      </p>
+
+      <!-- Prominent Next Step Card -->
+      <div style="background-color: #FAF8F5; border: 2px solid #1B3629; border-radius: 16px; padding: 22px 20px; margin-bottom: 24px;">
+        <div style="margin-bottom: 10px;">
+          <span style="display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; background-color: #1B3629; color: #ffffff; padding: 3px 8px; border-radius: 999px;">
+            My Next Step
+          </span>
+          <span style="display: inline-block; font-size: 11px; font-weight: 600; color: #525B56; margin-left: 8px;">
+            Target: <strong>${dueDate}</strong>
+          </span>
+        </div>
+
+        <h2 style="margin: 0 0 12px 0; font-size: 20px; font-weight: 700; font-family: Georgia, serif; color: #151817; line-height: 1.35;">
+          ${actionTitle}
+        </h2>
+
+        <div style="font-size: 13px; color: #525B56; padding-top: 10px; border-top: 1px solid #EAE3D8;">
+          <span style="color: #79837E;">Supports Goal:</span>
+          <strong style="color: #1B3629;"> ${goalTitle}</strong>
+          <span style="font-size: 11px; color: #79837E;"> (${category})</span>
+        </div>
+      </div>
+
+      <!-- Action Button -->
+      <div style="text-align: center; margin-bottom: 24px;">
+        <a href="https://thereset.startwiser.com/companion" style="display: inline-block; background-color: #1B3629; color: #ffffff; text-decoration: none; padding: 13px 28px; border-radius: 12px; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+          Open Companion Dashboard &rarr;
+        </a>
+      </div>
+
+      <!-- Gentle Guidance -->
+      <div style="background-color: #F4EFEB; border-radius: 12px; padding: 14px 16px; margin-bottom: 24px; font-size: 12.5px; color: #4B5551; line-height: 1.55;">
+        <strong style="color: #1B3629;">Need to adjust?</strong>
+        If today feels too full or you encounter friction, you do not need to push through exhaustion. Open the Companion to <em>move the step to another day</em>, <em>make it smaller</em>, or flag for support.
+      </div>
+
+      <div style="border-top: 1px solid #EAE3D8; padding-top: 18px; font-size: 12px; color: #79837E; line-height: 1.5;">
+        You received this notification because email reminders are enabled on your Reset Companion profile.
+        To adjust your reminder frequency, time of day, or channels, update your <a href="https://thereset.startwiser.com/companion#account" style="color: #1B3629; text-decoration: underline;">Account &amp; Privacy settings</a>.
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
+`;
+
+  return { subject, plainText, html };
+}
+
 export async function sendTransactionalEmail(
   payload: SendEmailPayload
 ): Promise<{ success: boolean; messageId?: string; error?: string; portUsed?: number; diagnostics?: any }> {
@@ -364,7 +495,19 @@ export async function sendTransactionalEmail(
   let text = payload.text;
   let html = payload.html;
 
-  if (type === 'registration_confirmation' || type === 'welcome' || !subject || (!html && !text)) {
+  if (type === 'companion_reminder') {
+    const generated = buildCompanionReminderEmail({
+      toName,
+      actionTitle: payload.actionTitle,
+      dueDate: payload.dueDate,
+      goalTitle: payload.goalTitle,
+      category: payload.category,
+      isTest: isTest || Boolean(payload.isTest),
+    });
+    subject = subject || generated.subject;
+    text = text || generated.plainText;
+    html = html || generated.html;
+  } else if (type === 'registration_confirmation' || type === 'welcome' || !subject || (!html && !text)) {
     const generated = buildWelcomeEmailContent(toName, isTest || type === 'test');
     subject = subject || generated.subject;
     text = text || generated.plainText;
