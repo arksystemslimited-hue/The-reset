@@ -21,13 +21,13 @@ export const Hero: React.FC<HeroProps> = ({ onReserveClick, onDiscoverClick, onN
         </div>
 
         {/* Main headline */}
-        <h1 className="font-serif text-[34px] sm:text-[44px] md:text-5xl lg:text-6xl font-bold tracking-tight text-[#151817] leading-[1.12] max-w-4xl mx-auto mb-5 sm:mb-6 text-balance">
-          Turn the year you&apos;ve lived into the vision you need.
+        <h1 className="font-display text-[34px] sm:text-[46px] md:text-5xl lg:text-6xl font-bold tracking-tight text-[#151817] leading-[1.12] max-w-4xl mx-auto mb-5 sm:mb-6 text-balance">
+          Make room for your next chapter.
         </h1>
 
         {/* Supporting text */}
         <p className="text-base sm:text-lg md:text-xl text-[#363E3B] leading-relaxed max-w-2xl mx-auto mb-8 sm:mb-10 text-balance font-normal">
-          A guided reflection, learning, realignment, and accountability experience integrating individual growth with collective team development.
+          Build better habits, find people who share your aspirations, and turn meaningful goals into consistent action.
         </p>
 
         {/* Action Buttons */}
@@ -37,17 +37,17 @@ export const Hero: React.FC<HeroProps> = ({ onReserveClick, onDiscoverClick, onN
             type="button"
             className="w-full sm:w-auto px-8 py-3.5 sm:py-4 bg-[#193B2B] hover:bg-[#13241C] text-white font-semibold text-xs sm:text-sm tracking-[0.14em] uppercase rounded-xl shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2.5 group active:scale-[0.98] cursor-pointer min-h-[48px]"
           >
-            <span>Enter The Companion</span>
+            <span>Start Your Free Reset</span>
             <ArrowRight className="w-4 h-4 text-[#A3E635] transition-transform group-hover:translate-x-1" />
           </button>
 
           <button
-            onClick={onReserveClick}
+            onClick={onNavigateCompanion || onDiscoverClick}
             type="button"
             className="w-full sm:w-auto px-7 py-3.5 sm:py-4 bg-white hover:bg-stone-50 text-[#151817] border border-stone-300 font-semibold text-xs sm:text-sm tracking-[0.10em] uppercase rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-2xs hover:border-stone-400 active:scale-[0.98] min-h-[48px] cursor-pointer"
           >
-            <Compass className="w-4 h-4 text-[#193B2B]" />
-            <span>Reserve Your Spot</span>
+            <Users className="w-4 h-4 text-[#193B2B]" />
+            <span>Explore the Community</span>
           </button>
 
           <button
@@ -55,7 +55,7 @@ export const Hero: React.FC<HeroProps> = ({ onReserveClick, onDiscoverClick, onN
             type="button"
             className="w-full sm:w-auto px-5 py-3.5 sm:py-4 text-stone-600 hover:text-stone-900 font-medium text-xs sm:text-sm tracking-[0.06em] uppercase rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            <span>Learn How It Works</span>
+            <span>How It Works</span>
           </button>
         </div>
 

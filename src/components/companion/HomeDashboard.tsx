@@ -247,37 +247,86 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
       </div>
 
-      {/* Community & Gathering Quick Spotlight */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-white border border-stone-200/90 shadow-2xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <div className="p-3 rounded-2xl bg-[#ECFCCB] text-[#193B2B] shrink-0 border border-[#A3E635]/40">
-            <Calendar className="w-5 h-5 text-[#193B2B]" />
-          </div>
+      {/* Community & Commons Spotlight Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+        {/* Upcoming Gathering Card */}
+        <div className="p-5 sm:p-6 rounded-3xl bg-white border border-stone-200/90 shadow-2xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between mb-3">
               <span className="text-[10px] uppercase font-bold tracking-wider text-[#193B2B] bg-[#ECFCCB] px-2 py-0.5 rounded-md">
-                Next Live Gathering
+                Upcoming Gathering
               </span>
-              <span className="text-xs text-stone-500">Sunday • 18:00 WAT</span>
+              <span className="text-xs text-stone-500 font-medium">Sun, 8 Nov · 18:00 WAT</span>
             </div>
-            <h4 className="font-serif text-base sm:text-lg font-bold text-[#151817] mt-0.5">
+
+            <div className="aspect-video w-full rounded-2xl overflow-hidden mb-3 bg-stone-100">
+              <img
+                src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=800&q=80"
+                alt="Monthly alignment circle"
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
+
+            <h4 className="font-display text-base sm:text-lg font-bold text-[#151817] leading-snug mb-1">
               The Reset Monthly Alignment Circle
             </h4>
-            <p className="text-xs text-stone-600 mt-0.5 max-w-xl">
-              Virtual cohort alignment to celebrate stage breakthroughs and reset off-track micro-actions with peer accountability partners.
+            <p className="text-xs text-stone-600 line-clamp-2">
+              Cohort-wide virtual gathering to celebrate stage breakthroughs and reset off-track micro-actions with peer accountability partners.
             </p>
+          </div>
+
+          <div className="pt-3 border-t border-stone-100 mt-3 flex items-center justify-between">
+            <span className="text-[11px] text-stone-500">Virtual Room (Google Meet)</span>
+            <button
+              onClick={() => onNavigateTab('community')}
+              type="button"
+              className="text-xs font-bold text-[#193B2B] hover:underline flex items-center gap-1 cursor-pointer"
+            >
+              <span>RSVP &amp; Details</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#A3E635]" />
+            </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-stone-100">
-          <button
-            onClick={() => onNavigateTab('community')}
-            type="button"
-            className="w-full md:w-auto px-5 py-2.5 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider transition-all shadow-2xs cursor-pointer flex items-center justify-center gap-1.5"
-          >
-            <span>Explore Community &amp; Events</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#A3E635]" />
-          </button>
+        {/* Featured Commons Resource Recommendation */}
+        <div className="p-5 sm:p-6 rounded-3xl bg-white border border-stone-200/90 shadow-2xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-blue-800 bg-blue-50 px-2 py-0.5 rounded-md">
+                From The Commons
+              </span>
+              <span className="text-xs text-stone-500 font-medium">Recommended for REFLECT</span>
+            </div>
+
+            <div className="aspect-video w-full rounded-2xl overflow-hidden mb-3 bg-stone-100">
+              <img
+                src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80"
+                alt="The Art of Slowing Down"
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
+
+            <h4 className="font-display text-base sm:text-lg font-bold text-[#151817] leading-snug mb-1">
+              The Art of Slowing Down in a Fast World
+            </h4>
+            <p className="text-xs text-stone-600 line-clamp-2">
+              Carl Honoré explains why intentional pace unlocks deeper clarity and emotional stamina during personal resets.
+            </p>
+          </div>
+
+          <div className="pt-3 border-t border-stone-100 mt-3 flex items-center justify-between">
+            <span className="text-[11px] text-stone-500">18 min Video Talk</span>
+            <button
+              onClick={() => onNavigateTab('community')}
+              type="button"
+              className="text-xs font-bold text-[#193B2B] hover:underline flex items-center gap-1 cursor-pointer"
+            >
+              <span>Explore The Commons</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#A3E635]" />
+            </button>
+          </div>
         </div>
       </div>
     </div>

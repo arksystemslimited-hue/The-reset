@@ -207,6 +207,18 @@
     "/teams/{teamId}/circles/{circleId}": {
       "schema": "AccountabilityCircle",
       "description": "Accountability circle voluntary commitments and affirmations"
+    },
+    "/communities/{communityId}": {
+      "schema": "Community",
+      "description": "Interest-based communities, visual covers, visibility and rules"
+    },
+    "/gatherings/{gatheringId}": {
+      "schema": "Gathering",
+      "description": "Virtual and in-person social events, RSVPs, waitlists, and posters"
+    },
+    "/commons_resources/{resourceId}": {
+      "schema": "CommonsResource",
+      "description": "Curated videos, podcasts, books, and tools in The Commons library"
     }
   }
 }

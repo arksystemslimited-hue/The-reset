@@ -9,6 +9,7 @@ import { TakeawaysSection } from './components/TakeawaysSection';
 import { ExpectationSection } from './components/ExpectationSection';
 import { AudienceSection } from './components/AudienceSection';
 import { ExplainerVideo } from './components/ExplainerVideo';
+import { TheCommonsLandingSection } from './components/TheCommonsLandingSection';
 import { DetailsSection } from './components/DetailsSection';
 import { FaqSection } from './components/FaqSection';
 import { RegistrationForm } from './components/RegistrationForm';
@@ -220,7 +221,10 @@ export default function App() {
         {/* 6. Who Is It For? */}
         <AudienceSection />
 
-        {/* 7. Explainer Video */}
+        {/* 7. The Commons: Books, Podcasts, Videos, and Ideas */}
+        <TheCommonsLandingSection onExploreClick={navigateToCompanion} />
+
+        {/* 8. Explainer Video */}
         <ExplainerVideo />
 
         {/* 8. Dates, Duration, and Fee */}

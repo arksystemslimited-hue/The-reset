@@ -70,6 +70,24 @@ service cloud.firestore {
       }
     }
 
+    // Public / Cohort Communities
+    match /communities/{communityId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    // Public / Cohort Gatherings & Events
+    match /gatherings/{gatheringId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    // The Commons Resource Library
+    match /commons_resources/{resourceId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
     // Test connection doc
     match /test/{docId} {
       allow read, write: if true;

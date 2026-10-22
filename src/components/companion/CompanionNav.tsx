@@ -64,7 +64,7 @@ export const CompanionNav: React.FC<CompanionNavProps> = ({
 
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-serif font-bold text-base sm:text-lg text-[#151817] tracking-tight">
+                <span className="font-display font-bold text-base sm:text-lg text-[#151817] tracking-tight">
                   The Reset Companion
                 </span>
                 <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-md bg-[#193B2B] text-[#ECFCCB] tracking-wider">

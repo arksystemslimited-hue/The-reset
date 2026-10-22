@@ -232,19 +232,19 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
         <div className="w-12 h-12 rounded-2xl bg-[#ECFCCB] text-[#1B3629] flex items-center justify-center mx-auto mb-3 border border-[#A3E635]/40">
           <Sparkles className="w-6 h-6 text-[#1B3629]" />
         </div>
-        <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#151817]">
+        <h3 className="font-display text-xl sm:text-2xl font-bold text-[#151817]">
           Ready for your next step?
         </h3>
-        <p className="text-xs sm:text-sm text-stone-600 max-w-md mx-auto mt-1 mb-5">
-          Select or create one simple, realistic action for today. Small, consistent movement creates lasting transformation.
+        <p className="text-xs sm:text-sm text-stone-600 max-w-md mx-auto mt-1 mb-5 font-normal">
+          Choose one small action that moves something important forward.
         </p>
         <button
           onClick={onAddNewAction}
           type="button"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white font-semibold text-xs uppercase tracking-wider transition-all shadow-sm cursor-pointer"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white font-semibold text-xs uppercase tracking-wider transition-all shadow-sm cursor-pointer active:scale-[0.98]"
         >
           <Plus className="w-4 h-4 text-[#A3E635]" />
-          <span>Set My Next Action</span>
+          <span>Choose my next step</span>
         </button>
       </div>
     );

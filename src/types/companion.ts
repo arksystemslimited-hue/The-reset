@@ -189,6 +189,8 @@ export type CommunityCategory =
   | 'Well-Being & Health'
   | 'Financial Freedom';
 
+export type CommunityVisibility = 'open' | 'request' | 'private';
+
 export interface CommunityItem {
   id: string;
   name: string;
@@ -197,8 +199,12 @@ export interface CommunityItem {
   memberCount: number;
   isMember?: boolean;
   createdBy?: string;
+  createdByUserId?: string;
   focusTags: string[];
   meetingCadence?: string;
+  coverImage?: string;
+  visibility?: CommunityVisibility;
+  rules?: string[];
   isProposed?: boolean;
   createdAt: string;
 }
@@ -221,6 +227,7 @@ export type GatheringStatus = 'draft' | 'published' | 'cancelled';
 export interface GatheringItem {
   id: string;
   title: string;
+  shortSummary?: string;
   type: GatheringType;
   date: string; // YYYY-MM-DD
   time: string; // e.g. "18:00 - 19:30"
@@ -228,6 +235,7 @@ export interface GatheringItem {
   location: string; // Physical venue or Zoom / Google Meet room description
   virtualLink?: string;
   description: string;
+  coverImage?: string;
   hostName: string;
   hostRole: string;
   category: CommunityCategory | 'General Cohort';
@@ -249,3 +257,37 @@ export interface GatheringRSVP {
   status: 'confirmed' | 'waitlist' | 'cancelled';
   rsvpAt: string;
 }
+
+export type ResourceType = 'watch' | 'listen' | 'read' | 'explore';
+
+export interface CommonsResourceItem {
+  id: string;
+  title: string;
+  type: ResourceType;
+  sourceUrl: string;
+  authorOrCreator?: string;
+  shortDescription: string;
+  recommendation: string; // Member recommendation note
+  tags: string[];
+  category: CommunityCategory | 'General Growth';
+  communityId?: string; // Optional community association
+  coverImage?: string;
+  submittedByUserId: string;
+  submittedByName: string;
+  savedCount: number;
+  isBookmarked?: boolean;
+  createdAt: string;
+}
+
+export interface CommonsCollection {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  coverImage?: string;
+  resourceIds: string[];
+  createdBy: string;
+  isOfficial?: boolean;
+  itemCount: number;
+}
+
