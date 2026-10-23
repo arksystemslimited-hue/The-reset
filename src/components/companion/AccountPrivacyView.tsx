@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { UserProfileData } from '../../types/companion';
+import React, { useState, useEffect } from 'react';
+import { UserProfileData, ArticleSubmission } from '../../types/companion';
+import { getMemberSubmissions } from '../../services/articleService';
+import { MemberSubmissionModal } from '../MemberSubmissionModal';
 import {
   Bell,
   Shield,
@@ -18,6 +20,9 @@ import {
   ExternalLink,
   Smartphone,
   X,
+  FileText,
+  Plus,
+  Edit3,
 } from 'lucide-react';
 import {
   sendEmailReminder,
@@ -55,6 +60,19 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmWipeOpen, setConfirmWipeOpen] = useState(false);
+
+  // Member Submissions State
+  const [userSubmissions, setUserSubmissions] = useState<ArticleSubmission[]>([]);
+  const [submissionModalOpen, setSubmissionModalOpen] = useState(false);
+  const [activeEditingSub, setActiveEditingSub] = useState<ArticleSubmission | null>(null);
+
+  useEffect(() => {
+    if (profile.userId) {
+      getMemberSubmissions(profile.userId).then((subs) => {
+        setUserSubmissions(subs);
+      }).catch(() => {});
+    }
+  }, [profile.userId]);
 
   // Live Test Dispatch States
   const [sendingTestEmail, setSendingTestEmail] = useState(false);
@@ -697,6 +715,102 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
       </form>
 
       {/* Data Export & Account Wipe Controls */}
+      {/* Member Article Contributions & Submissions */}
+      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-stone-200/90 shadow-2xs space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-[#ECFCCB] text-[#193B2B] flex items-center justify-center">
+              <FileText className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="font-serif text-xl font-bold text-[#151817]">My Article Contributions</h3>
+              <p className="text-xs text-stone-500">
+                Share practical frameworks, reflections, and insights with The Reset community.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveEditingSub(null);
+              setSubmissionModalOpen(true);
+            }}
+            className="px-4 py-2 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+          >
+            <Plus className="w-3.5 h-3.5 text-[#A3E635]" />
+            <span>Write New Article</span>
+          </button>
+        </div>
+
+        {userSubmissions.length === 0 ? (
+          <div className="p-8 text-center bg-stone-50/60 rounded-2xl border border-stone-200/80">
+            <p className="text-xs font-semibold text-stone-700">No article contributions yet</p>
+            <p className="text-xs text-stone-500 mt-1 max-w-md mx-auto">
+              Have an observation, framework, or lesson that helped you reset? Submit an article for editorial review.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {userSubmissions.map((sub) => (
+              <div
+                key={sub.id}
+                className="p-4 rounded-2xl border border-stone-200/90 hover:border-stone-300 transition-colors bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-xs text-stone-500">
+                    <span className="font-semibold text-[#193B2B]">{sub.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono text-[11px]">
+                      {new Date(sub.updatedAt || sub.createdAt).toLocaleDateString('en-GB')}
+                    </span>
+                  </div>
+                  <h4 className="font-bold text-sm text-stone-900">{sub.title}</h4>
+                  <p className="text-xs text-stone-500 line-clamp-1">{sub.summary}</p>
+                  {sub.reviewerNotes && sub.status === 'changes_requested' && (
+                    <div className="text-[11px] text-amber-800 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200/60 mt-1">
+                      <span className="font-bold">Editor Feedback: </span>
+                      <span>{sub.reviewerNotes}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <span
+                    className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
+                      sub.status === 'approved'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : sub.status === 'changes_requested'
+                        ? 'bg-amber-100 text-amber-800'
+                        : sub.status === 'rejected'
+                        ? 'bg-rose-100 text-rose-800'
+                        : 'bg-stone-100 text-stone-600'
+                    }`}
+                  >
+                    {sub.status.replace('_', ' ')}
+                  </span>
+
+                  {(sub.status === 'draft' || sub.status === 'changes_requested') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveEditingSub(sub);
+                        setSubmissionModalOpen(true);
+                      }}
+                      className="px-3 py-1.5 rounded-lg border border-stone-300 hover:bg-stone-50 text-xs font-semibold text-stone-800 flex items-center gap-1 cursor-pointer"
+                    >
+                      <Edit3 className="w-3 h-3 text-[#193B2B]" />
+                      <span>{sub.status === 'changes_requested' ? 'Revise' : 'Edit'}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Data Ownership & Export */}
       <div className="p-6 sm:p-8 rounded-3xl bg-white border border-stone-200/90 shadow-2xs space-y-5">
         <div className="flex items-center gap-2">
           <Shield className="w-4 h-4 text-[#1B3629]" />
@@ -760,6 +874,27 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
             </div>
           </div>
         </div>
+      )}
+      {/* Member Submission Modal */}
+      {submissionModalOpen && (
+        <MemberSubmissionModal
+          submission={activeEditingSub}
+          userId={profile.userId}
+          userName={profile.displayName || 'Member'}
+          userEmail={profile.email}
+          onClose={() => {
+            setSubmissionModalOpen(false);
+            setActiveEditingSub(null);
+          }}
+          onSaved={(saved) => {
+            setUserSubmissions((prev) => {
+              const exists = prev.some((s) => s.id === saved.id);
+              return exists ? prev.map((s) => (s.id === saved.id ? saved : s)) : [saved, ...prev];
+            });
+            setNotice(`Article "${saved.title}" submitted successfully.`);
+            setTimeout(() => setNotice(null), 3500);
+          }}
+        />
       )}
     </div>
   );

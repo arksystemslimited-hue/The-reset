@@ -14,6 +14,7 @@ import {
   getCommunities,
   toggleJoinCommunity,
   createCommunity,
+  isCommunityOwnerOrModerator,
 } from '../../services/communityService';
 import {
   getGatherings,
@@ -24,6 +25,8 @@ import {
 } from '../../services/gatheringService';
 import { OurResetView } from './OurResetView';
 import { TheCommonsView } from './TheCommonsView';
+import { ManageCommunityModal } from '../ManageCommunityModal';
+import { MemberSubmissionModal } from '../MemberSubmissionModal';
 import {
   Users,
   Calendar,
@@ -47,6 +50,8 @@ import {
   UserPlus,
   ExternalLink,
   ChevronRight,
+  Settings,
+  FileText,
 } from 'lucide-react';
 
 interface CommunityViewProps {
@@ -82,6 +87,8 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
   const [communitySearch, setCommunitySearch] = useState('');
   const [createCommunityModalOpen, setCreateCommunityModalOpen] = useState(false);
   const [communityNotice, setCommunityNotice] = useState<string | null>(null);
+  const [managingCommunity, setManagingCommunity] = useState<CommunityItem | null>(null);
+  const [articleSubmissionOpen, setArticleSubmissionOpen] = useState(false);
 
   // Create Community Form State
   const [commName, setCommName] = useState('');
@@ -286,7 +293,16 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setArticleSubmissionOpen(true)}
+            type="button"
+            className="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-800 text-xs font-semibold uppercase tracking-wider transition-all shadow-2xs cursor-pointer flex items-center gap-1.5 active:scale-[0.98]"
+          >
+            <FileText className="w-4 h-4 text-[#193B2B]" />
+            <span>Write an Article</span>
+          </button>
+
           {subSection === 'communities' && (
             <button
               onClick={() => setCreateCommunityModalOpen(true)}
@@ -478,27 +494,40 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                       <span>{item.memberCount} members</span>
                     </span>
 
-                    <button
-                      onClick={() => handleToggleJoin(item.id)}
-                      type="button"
-                      className={`px-4 py-2 rounded-xl text-xs font-semibold tracking-wider uppercase transition-all cursor-pointer flex items-center gap-1.5 ${
-                        item.isMember
-                          ? 'bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100'
-                          : 'bg-[#193B2B] hover:bg-[#13241C] text-white shadow-2xs'
-                      }`}
-                    >
-                      {item.isMember ? (
-                        <>
-                          <UserCheck className="w-3.5 h-3.5 text-emerald-700" />
-                          <span>Joined</span>
-                        </>
-                      ) : (
-                        <>
-                          <Plus className="w-3.5 h-3.5 text-[#A3E635]" />
-                          <span>Join Circle</span>
-                        </>
+                    <div className="flex items-center gap-2">
+                      {isCommunityOwnerOrModerator(item, userId) && (
+                        <button
+                          type="button"
+                          onClick={() => setManagingCommunity(item)}
+                          className="p-2 rounded-xl border border-stone-200 text-stone-600 hover:text-[#193B2B] hover:bg-stone-50 transition-colors cursor-pointer"
+                          title="Manage Circle"
+                        >
+                          <Settings className="w-3.5 h-3.5" />
+                        </button>
                       )}
-                    </button>
+
+                      <button
+                        onClick={() => handleToggleJoin(item.id)}
+                        type="button"
+                        className={`px-4 py-2 rounded-xl text-xs font-semibold tracking-wider uppercase transition-all cursor-pointer flex items-center gap-1.5 ${
+                          item.isMember
+                            ? 'bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100'
+                            : 'bg-[#193B2B] hover:bg-[#13241C] text-white shadow-2xs'
+                        }`}
+                      >
+                        {item.isMember ? (
+                          <>
+                            <UserCheck className="w-3.5 h-3.5 text-emerald-700" />
+                            <span>Joined</span>
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="w-3.5 h-3.5 text-[#A3E635]" />
+                            <span>Join Circle</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1194,6 +1223,39 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
             </div>
           </form>
         </div>
+      )}
+      {/* Manage Community Modal */}
+      {managingCommunity && (
+        <ManageCommunityModal
+          community={managingCommunity}
+          userId={userId}
+          onClose={() => setManagingCommunity(null)}
+          onUpdated={(updated) => {
+            setCommunities((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+            setCommunityNotice(`Updated "${updated.name}" successfully.`);
+            setTimeout(() => setCommunityNotice(null), 3500);
+          }}
+          onArchived={(id) => {
+            setCommunities((prev) => prev.filter((c) => c.id !== id));
+            setCommunityNotice('Circle archived successfully.');
+            setTimeout(() => setCommunityNotice(null), 3500);
+          }}
+        />
+      )}
+
+      {/* Member Article Submission Modal */}
+      {articleSubmissionOpen && (
+        <MemberSubmissionModal
+          submission={null}
+          userId={userId}
+          userName={profile.displayName || 'Member'}
+          userEmail={profile.email}
+          onClose={() => setArticleSubmissionOpen(false)}
+          onSaved={(sub) => {
+            setCommunityNotice(`Article "${sub.title}" submitted for editorial review!`);
+            setTimeout(() => setCommunityNotice(null), 4000);
+          }}
+        />
       )}
     </div>
   );

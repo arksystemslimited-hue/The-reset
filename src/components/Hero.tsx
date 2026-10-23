@@ -6,9 +6,15 @@ interface HeroProps {
   onReserveClick: () => void;
   onDiscoverClick: () => void;
   onNavigateCompanion?: () => void;
+  onNavigatePage?: (path: string) => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({ onReserveClick, onDiscoverClick, onNavigateCompanion }) => {
+export const Hero: React.FC<HeroProps> = ({
+  onReserveClick,
+  onDiscoverClick,
+  onNavigateCompanion,
+  onNavigatePage,
+}) => {
   return (
     <section className="pt-10 sm:pt-16 pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto text-center">
@@ -42,7 +48,10 @@ export const Hero: React.FC<HeroProps> = ({ onReserveClick, onDiscoverClick, onN
           </button>
 
           <button
-            onClick={onNavigateCompanion || onDiscoverClick}
+            onClick={() => {
+              if (onNavigatePage) onNavigatePage('/community');
+              else if (onNavigateCompanion) onNavigateCompanion();
+            }}
             type="button"
             className="w-full sm:w-auto px-7 py-3.5 sm:py-4 bg-white hover:bg-stone-50 text-[#151817] border border-stone-300 font-semibold text-xs sm:text-sm tracking-[0.10em] uppercase rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-2xs hover:border-stone-400 active:scale-[0.98] min-h-[48px] cursor-pointer"
           >
@@ -51,7 +60,10 @@ export const Hero: React.FC<HeroProps> = ({ onReserveClick, onDiscoverClick, onN
           </button>
 
           <button
-            onClick={onDiscoverClick}
+            onClick={() => {
+              if (onNavigatePage) onNavigatePage('/programme');
+              else onDiscoverClick();
+            }}
             type="button"
             className="w-full sm:w-auto px-5 py-3.5 sm:py-4 text-stone-600 hover:text-stone-900 font-medium text-xs sm:text-sm tracking-[0.06em] uppercase rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
           >

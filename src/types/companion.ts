@@ -206,6 +206,8 @@ export interface CommunityItem {
   visibility?: CommunityVisibility;
   rules?: string[];
   isProposed?: boolean;
+  moderatorIds?: string[];
+  status?: 'active' | 'archived';
   createdAt: string;
 }
 
@@ -290,4 +292,70 @@ export interface CommonsCollection {
   isOfficial?: boolean;
   itemCount: number;
 }
+
+export type ArticleStatus = 'draft' | 'published' | 'archived';
+
+export interface ArticleItem {
+  id: string;
+  slug: string;
+  title: string;
+  metaTitle: string;
+  metaDescription: string;
+  summary: string;
+  category: 'Reflection' | 'Habits' | 'Financial Well-Being' | 'Health & Vitality' | 'Planning' | 'Community' | 'Leadership';
+  readingTimeMinutes: number;
+  publishedDate: string;
+  updatedDate: string;
+  author: {
+    name: string;
+    role: string;
+    avatarUrl?: string;
+    uid?: string;
+  };
+  keywords: string[];
+  keyTakeaways: string[];
+  contentSections: {
+    heading: string;
+    subheading?: string;
+    paragraphs: string[];
+    callout?: string;
+    listItems?: string[];
+  }[];
+  markdownContent?: string;
+  status: ArticleStatus;
+  relatedSlugs?: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type SubmissionStatus = 'draft' | 'pending_review' | 'changes_requested' | 'approved' | 'rejected';
+
+export interface ArticleSubmission {
+  id: string;
+  userId: string;
+  authorName: string;
+  authorEmail: string;
+  title: string;
+  summary: string;
+  category: string;
+  content: string; // full markdown or essay body
+  keyTakeaways: string[];
+  status: SubmissionStatus;
+  reviewerNotes?: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  publishedArticleSlug?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminAuditLogEntry {
+  id: string;
+  action: string;
+  actorEmail: string;
+  targetId: string;
+  details: string;
+  timestamp: string;
+}
+
 

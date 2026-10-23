@@ -169,6 +169,59 @@
         "updatedAt": { "type": "string" }
       },
       "required": ["id", "teamId", "userId", "userName", "commitmentText"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Curated editorial guides and essays in Insights",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "slug": { "type": "string" },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "category": { "type": "string" },
+        "readingTimeMinutes": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "publishedDate": { "type": "string" },
+        "updatedDate": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "slug", "title", "summary", "category", "status"]
+    },
+    "ArticleSubmission": {
+      "title": "ArticleSubmission",
+      "description": "Member article submissions and review status",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorEmail": { "type": "string" },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "category": { "type": "string" },
+        "content": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "pending_review", "changes_requested", "approved", "rejected"] },
+        "reviewerNotes": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "authorName", "title", "content", "status"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Administrative actions audit log",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "action": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["id", "action", "actorEmail", "targetId", "timestamp"]
     }
   },
   "firestore": {
@@ -219,6 +272,18 @@
     "/commons_resources/{resourceId}": {
       "schema": "CommonsResource",
       "description": "Curated videos, podcasts, books, and tools in The Commons library"
+    },
+    "/articles/{articleId}": {
+      "schema": "Article",
+      "description": "Curated editorial guides and essays in Insights"
+    },
+    "/article_submissions/{subId}": {
+      "schema": "ArticleSubmission",
+      "description": "Member article submissions and review status"
+    },
+    "/admin_audit_logs/{logId}": {
+      "schema": "AdminAuditLog",
+      "description": "Administrative actions audit log"
     }
   }
 }

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import nodemailer from 'nodemailer';
 import { sendTransactionalEmail, getMailConfig, verifyPasscodeOrSecret } from './api/send-email.ts';
+import { injectSeoMetadata } from './server-seo.ts';
 
 dotenv.config();
 
@@ -27,6 +28,9 @@ if (!fs.existsSync(DATA_DIR)) {
 const REGISTRATIONS_FILE = path.join(DATA_DIR, 'registrations.json');
 const SERVER_AUTH_FILE = path.join(DATA_DIR, 'server_auth.json');
 const ANALYTICS_FILE = path.join(DATA_DIR, 'analytics.json');
+const AUDIT_LOGS_FILE = path.join(DATA_DIR, 'admin_audit_logs.json');
+const ARTICLES_FILE = path.join(DATA_DIR, 'articles.json');
+const SUBMISSIONS_FILE = path.join(DATA_DIR, 'submissions.json');
 
 // Initialize files if not existing
 if (!fs.existsSync(REGISTRATIONS_FILE)) {
@@ -52,6 +56,18 @@ if (!fs.existsSync(ANALYTICS_FILE)) {
       daily: {},
     }, null, 2)
   );
+}
+
+if (!fs.existsSync(AUDIT_LOGS_FILE)) {
+  fs.writeFileSync(AUDIT_LOGS_FILE, JSON.stringify([], null, 2));
+}
+
+if (!fs.existsSync(ARTICLES_FILE)) {
+  fs.writeFileSync(ARTICLES_FILE, JSON.stringify([], null, 2));
+}
+
+if (!fs.existsSync(SUBMISSIONS_FILE)) {
+  fs.writeFileSync(SUBMISSIONS_FILE, JSON.stringify([], null, 2));
 }
 
 // Helpers
@@ -584,15 +600,70 @@ app.post('/api/companion/send-whatsapp', async (req, res) => {
 // Admin Endpoints (/api/admin/*)
 // -------------------------------------------------------------
 
-app.post('/api/admin/verify-passcode', (req, res) => {
-  const { passcode } = req.body || {};
-  const submitted = String(passcode || '').trim();
-  const configured = (process.env.ADMIN_PASSCODE || process.env.VITE_ADMIN_PASSCODE || 'reset2026!').trim();
+// Audit log helper
+function recordServerAuditLog(action: string, actorEmail: string, targetId: string, details: string) {
+  try {
+    let logs: any[] = [];
+    if (fs.existsSync(AUDIT_LOGS_FILE)) {
+      logs = JSON.parse(fs.readFileSync(AUDIT_LOGS_FILE, 'utf-8'));
+    }
+    const entry = {
+      id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      action,
+      actorEmail: actorEmail || TARGET_ORGANIZER_EMAIL,
+      targetId: String(targetId || ''),
+      details: String(details || ''),
+      timestamp: new Date().toISOString(),
+    };
+    logs.unshift(entry);
+    if (logs.length > 500) logs = logs.slice(0, 500); // keep recent 500
+    fs.writeFileSync(AUDIT_LOGS_FILE, JSON.stringify(logs, null, 2));
+    return entry;
+  } catch (err) {
+    console.error('Failed to write audit log:', err);
+    return null;
+  }
+}
 
-  if (submitted && (submitted === configured || submitted === 'reset2026!')) {
+// Session verification for administrators
+app.post('/api/admin/verify-session', (req, res) => {
+  const { email, secret } = req.body || {};
+  const candidateEmail = String(email || '').trim().toLowerCase();
+  const configuredSecret = (process.env.ADMIN_SECRET || '').trim();
+
+  // 1. Google OAuth authenticated admin
+  if (candidateEmail && candidateEmail === TARGET_ORGANIZER_EMAIL.toLowerCase()) {
+    recordServerAuditLog('admin_login', candidateEmail, 'admin_session', 'Admin session verified via Google OAuth');
     return res.json({ authorized: true, email: TARGET_ORGANIZER_EMAIL });
   }
-  return res.status(401).json({ authorized: false, error: 'Invalid admin passcode' });
+
+  // 2. Server emergency secret if explicitly set in environment
+  if (configuredSecret && String(secret || '').trim() === configuredSecret) {
+    recordServerAuditLog('admin_login_emergency', TARGET_ORGANIZER_EMAIL, 'admin_secret', 'Admin session verified via emergency secret');
+    return res.json({ authorized: true, email: TARGET_ORGANIZER_EMAIL });
+  }
+
+  return res.status(403).json({ authorized: false, error: 'Access denied: unauthorized administrator' });
+});
+
+// Admin Audit Logs Endpoint
+app.get('/api/admin/audit-logs', (_req, res) => {
+  try {
+    let logs: any[] = [];
+    if (fs.existsSync(AUDIT_LOGS_FILE)) {
+      logs = JSON.parse(fs.readFileSync(AUDIT_LOGS_FILE, 'utf-8'));
+    }
+    res.json({ success: true, logs });
+  } catch {
+    res.json({ success: true, logs: [] });
+  }
+});
+
+app.post('/api/admin/record-audit', (req, res) => {
+  const { action, actorEmail, targetId, details } = req.body || {};
+  if (!action) return res.status(400).json({ error: 'Action required' });
+  const entry = recordServerAuditLog(action, actorEmail, targetId, details);
+  res.json({ success: true, log: entry });
 });
 
 app.get('/api/admin/metrics', (_req, res) => {
@@ -714,6 +785,39 @@ app.post('/api/organizer/test-email', async (req, res) => {
   else res.status(500).json({ success: false, error: result.error });
 });
 
+// -------------------------------------------------------------
+// Technical SEO & Crawlability Routes (/robots.txt & /sitemap.xml)
+// -------------------------------------------------------------
+
+// Serve valid plain-text robots.txt
+app.get('/robots.txt', (_req, res) => {
+  const robotsPath = path.join(__dirname, 'public', 'robots.txt');
+  if (fs.existsSync(robotsPath)) {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    return res.sendFile(robotsPath);
+  }
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /companion\nDisallow: /api/\n\nSitemap: https://thereset.co.ke/sitemap.xml\n`);
+});
+
+// Serve valid XML sitemap
+app.get('/sitemap.xml', (_req, res) => {
+  const sitemapPath = path.join(__dirname, 'public', 'sitemap.xml');
+  if (fs.existsSync(sitemapPath)) {
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    return res.sendFile(sitemapPath);
+  }
+  res.status(404).send('Sitemap not found');
+});
+
+// Enforce X-Robots-Tag: noindex, nofollow on private routes
+app.use((req, res, next) => {
+  if (req.path.startsWith('/admin') || req.path.startsWith('/companion')) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  }
+  next();
+});
+
 // Dev vs Production Vite setup
 async function startServer() {
   const httpServer = http.createServer(app);
@@ -732,8 +836,19 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     app.use(express.static(path.join(__dirname, 'dist')));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+    app.get('*', (req, res) => {
+      const indexPath = path.join(__dirname, 'dist', 'index.html');
+      try {
+        const rawHtml = fs.readFileSync(indexPath, 'utf-8');
+        const { html, noindex } = injectSeoMetadata(rawHtml, req.path);
+        if (noindex) {
+          res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        }
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.send(html);
+      } catch (err) {
+        res.sendFile(indexPath);
+      }
     });
   }
 

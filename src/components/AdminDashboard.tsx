@@ -13,12 +13,35 @@ import {
   ArrowLeft,
   Loader2,
   RefreshCw,
-  Smartphone,
-  Globe,
+  FileText,
+  Plus,
+  Edit3,
+  Trash2,
+  Archive,
+  Check,
+  X,
+  MessageSquare,
+  ShieldCheck,
+  Compass,
+  Filter,
+  ExternalLink,
+  Clock,
+  AlertTriangle,
 } from 'lucide-react';
 import { User } from 'firebase/auth';
-import { googleSignIn, logout } from '../services/firebaseAuth';
-import { ProductionDomainGuideModal } from './ProductionDomainGuideModal';
+import { logout } from '../services/firebaseAuth';
+import { ArticleItem, ArticleSubmission, AdminAuditLogEntry, CommunityItem } from '../types/companion';
+import {
+  getAllArticles,
+  getMemberSubmissions,
+  reviewSubmission,
+  deleteArticle,
+  saveArticle,
+  getAuditLogs,
+} from '../services/articleService';
+import { getCommunities, archiveCommunity } from '../services/communityService';
+import { ArticleEditorModal } from './ArticleEditorModal';
+import { ManageCommunityModal } from './ManageCommunityModal';
 
 interface AdminDashboardProps {
   currentUser: User | null;
@@ -49,14 +72,16 @@ interface Registration {
 
 const AUTHORIZED_ADMIN_EMAIL = 'thereset.startwiser@gmail.com';
 
+type DashboardTab = 'overview' | 'articles' | 'submissions' | 'communities' | 'audit_logs';
+
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   currentUser,
   onNavigateHome,
   onAuthSuccess,
   onAuthLogout,
 }) => {
-  // Explicit check: Verify currently signed-in Firebase user's email matches 'thereset.startwiser@gmail.com'
-  // or verified admin passcode session in sessionStorage / localStorage
+  const currentAdminEmail = currentUser?.email || AUTHORIZED_ADMIN_EMAIL;
+
   const isAuthorizedAdmin = Boolean(
     (currentUser && currentUser.email && currentUser.email.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase()) ||
     (typeof window !== 'undefined' && (
@@ -65,660 +90,970 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     ))
   );
 
-  // If not strictly authorized, immediately redirect to home page
   useEffect(() => {
     if (!isAuthorizedAdmin) {
       onNavigateHome();
     }
   }, [isAuthorizedAdmin, onNavigateHome]);
 
-  // Prevent rendering any dashboard content if not authorized
   if (!isAuthorizedAdmin) {
     return null;
   }
 
+  const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState<string>('');
-  const [isSigningIn, setIsSigningIn] = useState<boolean>(false);
 
-  // Test email state
+  // CMS State
+  const [articles, setArticles] = useState<ArticleItem[]>([]);
+  const [articleFilter, setArticleFilter] = useState<'all' | 'published' | 'draft' | 'archived'>('all');
+  const [articleSearch, setArticleSearch] = useState('');
+  const [editingArticle, setEditingArticle] = useState<ArticleItem | null>(null);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+
+  // Submissions State
+  const [submissions, setSubmissions] = useState<ArticleSubmission[]>([]);
+  const [reviewModalSub, setReviewModalSub] = useState<ArticleSubmission | null>(null);
+  const [reviewerNoteInput, setReviewerNoteInput] = useState('');
+  const [isReviewing, setIsReviewing] = useState(false);
+
+  // Communities State
+  const [communities, setCommunities] = useState<CommunityItem[]>([]);
+  const [editingCommunity, setEditingCommunity] = useState<CommunityItem | null>(null);
+
+  // Audit Logs State
+  const [auditLogs, setAuditLogs] = useState<AdminAuditLogEntry[]>([]);
+
+  // Test Email State
   const [testEmail, setTestEmail] = useState(AUTHORIZED_ADMIN_EMAIL);
   const [isSendingTest, setIsSendingTest] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; msg: string } | null>(null);
-
-  const [showDomainGuide, setShowDomainGuide] = useState(false);
-
-  const fetchData = async () => {
-    setIsLoading(true);
-    let loadedRegistrations: Registration[] = [];
-    let loadedMetrics: Metrics | null = null;
-
-    try {
-      const [metricsRes, regRes] = await Promise.all([
-        fetch('/api/admin/metrics').catch(() => null),
-        fetch('/api/admin/registrations').catch(() => null),
-      ]);
-
-      if (metricsRes && metricsRes.ok) {
-        loadedMetrics = await metricsRes.json().catch(() => null);
-      }
-
-      if (regRes && regRes.ok) {
-        const regData = await regRes.json().catch(() => null);
-        loadedRegistrations = regData?.registrations || [];
-      }
-    } catch (err) {
-      console.warn('API fetch notice:', err);
-    }
-
-    // Resilient fallback for static host deployments (e.g. Vercel)
-    if (loadedRegistrations.length === 0) {
-      try {
-        const local = JSON.parse(localStorage.getItem('the_reset_registrations') || '[]');
-        if (Array.isArray(local) && local.length > 0) {
-          loadedRegistrations = local
-            .map((item: any, idx: number) => ({
-              id: item.id || `local_${idx}`,
-              name: item.name || '',
-              email: item.email || '',
-              phone: item.phone || '',
-              createdAt: item.timestamp || item.createdAt || new Date().toISOString(),
-              emailDispatched: !!item.emailDispatched,
-            }))
-            .reverse();
-        }
-      } catch {}
-    }
-
-    if (!loadedMetrics) {
-      const localViews = parseInt(localStorage.getItem('the_reset_views') || '1', 10);
-      const regCount = loadedRegistrations.length;
-      const totalViews = Math.max(localViews, regCount);
-      const conversionRate = totalViews > 0 ? Number(((regCount / totalViews) * 100).toFixed(1)) : 0;
-      loadedMetrics = {
-        totalViews,
-        totalRegistrations: regCount,
-        conversionRate,
-        estimatedRevenue: regCount * 1000,
-        emailConnected: true,
-        organizerEmail: AUTHORIZED_ADMIN_EMAIL,
-        savedAt: null,
-        lastRegistration: loadedRegistrations[0]?.createdAt || null,
-      };
-    }
-
-    setRegistrations(loadedRegistrations);
-    setMetrics(loadedMetrics);
-    setIsLoading(false);
-  };
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchData();
+    loadAllDashboardData();
   }, []);
 
-  const handleExportCSV = () => {
-    if (registrations.length === 0) {
-      alert('No registrations available to export.');
-      return;
-    }
-    let csv = 'ID,Name,Email,WhatsApp/Phone,Registered At,Email Dispatched\r\n';
-    registrations.forEach((item) => {
-      csv += `"${item.id}","${(item.name || '').replace(/"/g, '""')}","${(item.email || '').replace(/"/g, '""')}","${(item.phone || '').replace(/"/g, '""')}","${item.createdAt || ''}","${item.emailDispatched ? 'Yes' : 'No'}"\r\n`;
-    });
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', 'the_reset_registrations.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
-  const handleReSyncToken = async () => {
-    setIsSigningIn(true);
+  const loadAllDashboardData = async () => {
+    setIsLoading(true);
     try {
-      const res = await googleSignIn();
-      if (res) {
-        onAuthSuccess(res.user, res.accessToken);
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('thereset_gmail_token', res.accessToken);
+      // 1. Load registrations & metrics
+      let loadedRegistrations: Registration[] = [];
+      let loadedMetrics: Metrics | null = null;
+      try {
+        const [metricsRes, regRes] = await Promise.all([
+          fetch('/api/admin/metrics').catch(() => null),
+          fetch('/api/admin/registrations').catch(() => null),
+        ]);
+        if (metricsRes?.ok) loadedMetrics = await metricsRes.json().catch(() => null);
+        if (regRes?.ok) {
+          const regData = await regRes.json().catch(() => null);
+          loadedRegistrations = regData?.registrations || [];
         }
+      } catch {}
+
+      if (loadedRegistrations.length === 0) {
         try {
-          await fetch('/api/admin/store-token', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              accessToken: res.accessToken,
-              email: res.user.email,
-            }),
-          });
+          const local = JSON.parse(localStorage.getItem('the_reset_registrations') || '[]');
+          if (Array.isArray(local) && local.length > 0) {
+            loadedRegistrations = local
+              .map((item: any, idx: number) => ({
+                id: item.id || `local_${idx}`,
+                name: item.name || '',
+                email: item.email || '',
+                phone: item.phone || '',
+                createdAt: item.timestamp || item.createdAt || new Date().toISOString(),
+                emailDispatched: !!item.emailDispatched,
+              }))
+              .reverse();
+          }
         } catch {}
-        await fetchData();
       }
-    } catch (err) {
-      console.error('Token re-sync error:', err);
+
+      if (!loadedMetrics) {
+        const localViews = parseInt(localStorage.getItem('the_reset_views') || '1', 10);
+        const regCount = loadedRegistrations.length;
+        const totalViews = Math.max(localViews, regCount);
+        const conversionRate = totalViews > 0 ? Number(((regCount / totalViews) * 100).toFixed(1)) : 0;
+        loadedMetrics = {
+          totalViews,
+          totalRegistrations: regCount,
+          conversionRate,
+          estimatedRevenue: regCount * 1000,
+          emailConnected: true,
+          organizerEmail: AUTHORIZED_ADMIN_EMAIL,
+          savedAt: null,
+          lastRegistration: loadedRegistrations[0]?.createdAt || null,
+        };
+      }
+      setMetrics(loadedMetrics);
+      setRegistrations(loadedRegistrations);
+
+      // 2. Load articles, submissions, communities, audit logs
+      const [artList, subList, commList, logList] = await Promise.all([
+        getAllArticles(),
+        getMemberSubmissions(),
+        getCommunities(),
+        getAuditLogs(),
+      ]);
+      setArticles(artList);
+      setSubmissions(subList);
+      setCommunities(commList);
+      setAuditLogs(logList);
     } finally {
-      setIsSigningIn(false);
+      setIsLoading(false);
     }
   };
 
   const handleLogout = async () => {
-    try {
-      if (typeof window !== 'undefined') {
-        sessionStorage.removeItem('thereset_admin_authenticated');
-        localStorage.removeItem('thereset_admin_authenticated');
-      }
-      await logout();
-      onAuthLogout();
-      onNavigateHome();
-    } catch (err) {
-      console.error('Logout error:', err);
+    if (typeof window !== 'undefined') {
+      sessionStorage.removeItem('thereset_admin_authenticated');
+      sessionStorage.removeItem('thereset_admin_email');
+      localStorage.removeItem('thereset_admin_authenticated');
     }
+    await logout();
+    onAuthLogout();
+    onNavigateHome();
   };
 
-  const handleSendTest = async (e: React.FormEvent) => {
+  const handleExportCsv = () => {
+    window.location.href = '/api/admin/export-csv';
+  };
+
+  const handleSendTestEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!testEmail) return;
-
     setIsSendingTest(true);
     setTestResult(null);
+
     try {
-      const savedPasscode =
-        sessionStorage.getItem('thereset_admin_passcode') ||
-        localStorage.getItem('thereset_admin_passcode') ||
-        'reset2026!';
-
-      const res = await fetch('/api/send-email', {
+      const res = await fetch('/api/admin/test-email', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-admin-passcode': savedPasscode,
-        },
-        body: JSON.stringify({
-          toEmail: testEmail.trim(),
-          toName: 'Reset Admin Test',
-          type: 'registration_confirmation',
-          isTest: true,
-        }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ toEmail: testEmail }),
       });
-
-      let data: any = null;
-      const rawText = await res.text().catch(() => '');
-      try {
-        data = JSON.parse(rawText);
-      } catch {
-        data = {
-          success: false,
-          error:
-            rawText.trim() ||
-            `Server returned HTTP ${res.status} ${res.statusText}. Please verify Vercel environment variables.`,
-        };
-      }
-
-      if (res.ok && data?.success) {
-        setTestResult({
-          success: true,
-          msg: `Transactional welcome email dispatched successfully via Port ${data.portUsed || 465} to ${testEmail}! (Message ID: ${data.messageId || 'delivered'})`,
-        });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setTestResult({ success: true, msg: `Test dispatched to ${testEmail}` });
       } else {
-        setTestResult({
-          success: false,
-          msg: data?.error || 'Failed to dispatch email from server.',
-        });
+        setTestResult({ success: false, msg: data.error || 'Failed to dispatch test email.' });
       }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Network error sending test email';
-      setTestResult({ success: false, msg });
+    } catch {
+      setTestResult({ success: false, msg: 'Network error communicating with email server.' });
     } finally {
       setIsSendingTest(false);
     }
   };
 
-  const filteredRegistrations = registrations.filter((reg) => {
-    const q = searchTerm.toLowerCase();
-    return (
-      reg.name.toLowerCase().includes(q) ||
-      reg.email.toLowerCase().includes(q) ||
-      reg.phone.toLowerCase().includes(q)
-    );
+  // CMS Article Handlers
+  const handleToggleArticlePublish = async (art: ArticleItem) => {
+    const nextStatus = art.status === 'published' ? 'draft' : 'published';
+    const updated = await saveArticle({ ...art, status: nextStatus }, currentAdminEmail);
+    setArticles((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
+    setActionNotice(`Article "${updated.title}" is now ${nextStatus}.`);
+    setTimeout(() => setActionNotice(null), 3000);
+  };
+
+  const handleDeleteArticleDirect = async (id: string) => {
+    if (window.confirm('Are you sure you want to delete this article? This action cannot be undone.')) {
+      await deleteArticle(id, currentAdminEmail);
+      setArticles((prev) => prev.filter((a) => a.id !== id));
+      setActionNotice('Article removed from system.');
+      setTimeout(() => setActionNotice(null), 3000);
+    }
+  };
+
+  // Submissions Review Handlers
+  const handleReviewDecision = async (decision: 'approved' | 'changes_requested' | 'rejected') => {
+    if (!reviewModalSub) return;
+    setIsReviewing(true);
+    try {
+      const updated = await reviewSubmission(
+        reviewModalSub.id,
+        decision,
+        reviewerNoteInput,
+        currentAdminEmail
+      );
+      if (updated) {
+        setSubmissions((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+        // If approved, refresh articles list to reflect newly published piece
+        if (decision === 'approved') {
+          const fresh = await getAllArticles();
+          setArticles(fresh);
+        }
+        setActionNotice(`Submission marked as ${decision.replace('_', ' ')}.`);
+        setTimeout(() => setActionNotice(null), 3500);
+        setReviewModalSub(null);
+        setReviewerNoteInput('');
+      }
+    } finally {
+      setIsReviewing(false);
+    }
+  };
+
+  // Filtered lists
+  const filteredRegistrations = registrations.filter(
+    (r) =>
+      r.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      r.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      r.phone.includes(searchTerm)
+  );
+
+  const filteredArticles = articles.filter((a) => {
+    const matchesFilter = articleFilter === 'all' || a.status === articleFilter;
+    const matchesSearch =
+      a.title.toLowerCase().includes(articleSearch.toLowerCase()) ||
+      a.category.toLowerCase().includes(articleSearch.toLowerCase()) ||
+      a.slug.toLowerCase().includes(articleSearch.toLowerCase());
+    return matchesFilter && matchesSearch;
   });
 
-  return (
-    <div className="min-h-screen bg-[#FAF8F5] text-stone-900 pb-16">
-      {/* Admin Header */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <span className="font-serif text-xl font-bold tracking-tight text-[#151817]">
-              The Reset
-            </span>
-            <span className="text-xs uppercase tracking-wider bg-[#1B3629]/10 text-[#1B3629] font-bold px-2 py-0.5 rounded">
-              Admin Portal
-            </span>
-          </div>
+  const pendingSubmissionsCount = submissions.filter((s) => s.status === 'pending_review').length;
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <button
-              onClick={() => setShowDomainGuide(true)}
-              className="px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#1B3629]/30 bg-emerald-50 hover:bg-emerald-100 text-[#1B3629] transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
-              title="Firebase Authorized Domains & Vercel Email Setup"
-            >
-              <Globe className="w-3.5 h-3.5 text-emerald-700" />
-              <span className="hidden sm:inline">Domain &amp; Setup Guide</span>
-              <span className="sm:hidden">Domain Guide</span>
-            </button>
-            <span className="hidden lg:inline-block text-xs text-stone-500 font-mono">
-              {currentUser?.email}
-            </span>
+  return (
+    <div className="min-h-screen bg-[#FAF9F6] text-stone-900 pb-20">
+      {/* Top Bar */}
+      <header className="bg-[#193B2B] text-white border-b border-emerald-950 sticky top-0 z-30 shadow-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
             <button
               onClick={onNavigateHome}
-              className="px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg border border-stone-300 hover:bg-stone-50 transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="p-1.5 rounded-lg text-emerald-200 hover:text-white hover:bg-emerald-900/60 transition-colors cursor-pointer"
+              title="Return to public website"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">View Live Site</span>
+              <ArrowLeft className="w-5 h-5" />
             </button>
+            <div className="flex items-center gap-2">
+              <span className="font-display font-bold text-lg tracking-tight">The Reset</span>
+              <span className="text-[10px] font-semibold tracking-wider uppercase bg-[#A3E635] text-[#193B2B] px-2 py-0.5 rounded font-mono">
+                Admin CMS
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline-block text-xs text-emerald-200/80 font-mono">
+              {currentAdminEmail}
+            </span>
             <button
               onClick={handleLogout}
-              className="px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 bg-emerald-900/60 hover:bg-emerald-800 text-xs font-semibold rounded-lg text-emerald-100 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out</span>
+              <span>Log Out</span>
             </button>
           </div>
+        </div>
+
+        {/* Tab Navigation */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto text-xs font-semibold border-t border-emerald-900/50">
+          <button
+            onClick={() => setActiveTab('overview')}
+            className={`py-3 px-4 border-b-2 transition-all whitespace-nowrap cursor-pointer ${
+              activeTab === 'overview'
+                ? 'border-[#A3E635] text-white font-bold'
+                : 'border-transparent text-emerald-200/70 hover:text-white'
+            }`}
+          >
+            Overview &amp; Registrations
+          </button>
+          <button
+            onClick={() => setActiveTab('articles')}
+            className={`py-3 px-4 border-b-2 transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'articles'
+                ? 'border-[#A3E635] text-white font-bold'
+                : 'border-transparent text-emerald-200/70 hover:text-white'
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Editorial CMS ({articles.length})</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('submissions')}
+            className={`py-3 px-4 border-b-2 transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'submissions'
+                ? 'border-[#A3E635] text-white font-bold'
+                : 'border-transparent text-emerald-200/70 hover:text-white'
+            }`}
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span>Submissions Queue</span>
+            {pendingSubmissionsCount > 0 && (
+              <span className="ml-1 bg-[#A3E635] text-[#193B2B] text-[10px] font-bold px-1.5 py-0.2 rounded-full font-mono">
+                {pendingSubmissionsCount}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab('communities')}
+            className={`py-3 px-4 border-b-2 transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'communities'
+                ? 'border-[#A3E635] text-white font-bold'
+                : 'border-transparent text-emerald-200/70 hover:text-white'
+            }`}
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>Circles &amp; Groups ({communities.length})</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('audit_logs')}
+            className={`py-3 px-4 border-b-2 transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'audit_logs'
+                ? 'border-[#A3E635] text-white font-bold'
+                : 'border-transparent text-emerald-200/70 hover:text-white'
+            }`}
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>Security &amp; Audit Logs</span>
+          </button>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
-        {/* Header title & refresh button */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900">
-              Analytics &amp; Registrations
-            </h1>
-            <p className="text-xs sm:text-sm text-stone-500 mt-1">
-              Live funnel performance and participant roster for The Reset.
-            </p>
-          </div>
-          <button
-            onClick={fetchData}
-            disabled={isLoading}
-            className="self-start sm:self-auto px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-50 flex items-center gap-1.5 text-stone-700 shadow-2xs cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-            <span>Refresh Data</span>
-          </button>
-        </div>
-
-        {/* Analytics KPI Metric Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {/* Page Views */}
-          <div className="p-4 sm:p-5 rounded-xl bg-white border border-stone-200 shadow-2xs">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs uppercase font-bold text-stone-500 tracking-wider">
-                Page Views
-              </span>
-              <div className="p-2 rounded-lg bg-stone-100 text-stone-600">
-                <Eye className="w-4 h-4" />
-              </div>
-            </div>
-            <p className="text-2xl sm:text-3xl font-serif font-bold text-stone-900">
-              {metrics ? metrics.totalViews.toLocaleString() : '...'}
-            </p>
-            <p className="text-[11px] text-stone-500 mt-1">Landing page visits</p>
-          </div>
-
-          {/* Total Registrations */}
-          <div className="p-4 sm:p-5 rounded-xl bg-white border border-stone-200 shadow-2xs">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs uppercase font-bold text-stone-500 tracking-wider">
-                Registrations
-              </span>
-              <div className="p-2 rounded-lg bg-[#1B3629]/10 text-[#1B3629]">
-                <Users className="w-4 h-4" />
-              </div>
-            </div>
-            <p className="text-2xl sm:text-3xl font-serif font-bold text-[#1B3629]">
-              {metrics ? metrics.totalRegistrations.toLocaleString() : '...'}
-            </p>
-            <p className="text-[11px] text-stone-500 mt-1">Reserved participant spots</p>
-          </div>
-
-          {/* Conversion Rate */}
-          <div className="p-4 sm:p-5 rounded-xl bg-white border border-stone-200 shadow-2xs">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs uppercase font-bold text-stone-500 tracking-wider">
-                Conversion Rate
-              </span>
-              <div className="p-2 rounded-lg bg-emerald-50 text-emerald-700">
-                <TrendingUp className="w-4 h-4" />
-              </div>
-            </div>
-            <p className="text-2xl sm:text-3xl font-serif font-bold text-stone-900">
-              {metrics ? `${metrics.conversionRate}%` : '...'}
-            </p>
-            <p className="text-[11px] text-stone-500 mt-1">Visitors who registered</p>
-          </div>
-
-          {/* Potential Revenue */}
-          <div className="p-4 sm:p-5 rounded-xl bg-white border border-stone-200 shadow-2xs">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs uppercase font-bold text-stone-500 tracking-wider">
-                Pipeline Value
-              </span>
-              <div className="p-2 rounded-lg bg-amber-50 text-amber-800">
-                <Banknote className="w-4 h-4" />
-              </div>
-            </div>
-            <p className="text-2xl sm:text-3xl font-serif font-bold text-stone-900">
-              {metrics ? `KSh ${metrics.estimatedRevenue.toLocaleString()}` : '...'}
-            </p>
-            <p className="text-[11px] text-stone-500 mt-1">KSh 1,000 / participant</p>
+      {/* Global Action Notification Toast */}
+      {actionNotice && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+          <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl text-xs font-semibold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>{actionNotice}</span>
           </div>
         </div>
+      )}
 
-        {/* Attendee Management Section */}
-        <div className="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden">
-          <div className="p-5 sm:p-6 border-b border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="font-serif text-lg sm:text-xl font-bold text-stone-900">
-                Registered Participants ({registrations.length})
-              </h2>
-              <p className="text-xs text-stone-500 mt-0.5">
-                Full list of attendees who completed registration.
-              </p>
+      {/* Main Container */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        {/* ========================================================= */}
+        {/* TAB 1: OVERVIEW & REGISTRATIONS                           */}
+        {/* ========================================================= */}
+        {activeTab === 'overview' && (
+          <div className="space-y-8">
+            {/* KPI Cards */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-1">
+                  Total Registrations
+                </span>
+                <p className="font-display text-3xl font-bold text-stone-900 tabular-nums">
+                  {metrics?.totalRegistrations ?? 0}
+                </p>
+                <span className="text-xs text-stone-500 mt-1 block">Paid Participant Entries</span>
+              </div>
+              <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-1">
+                  Estimated Revenue
+                </span>
+                <p className="font-display text-3xl font-bold text-[#193B2B] tabular-nums">
+                  KSh {metrics?.estimatedRevenue?.toLocaleString() ?? 0}
+                </p>
+                <span className="text-xs text-stone-500 mt-1 block">Based on KSh 1,000 / spot</span>
+              </div>
+              <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-1">
+                  Conversion Rate
+                </span>
+                <p className="font-display text-3xl font-bold text-stone-900 tabular-nums">
+                  {metrics?.conversionRate ?? 0}%
+                </p>
+                <span className="text-xs text-stone-500 mt-1 block">{metrics?.totalViews ?? 0} total visitors</span>
+              </div>
+              <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-1">
+                  Active Content
+                </span>
+                <p className="font-display text-3xl font-bold text-stone-900 tabular-nums">
+                  {articles.filter((a) => a.status === 'published').length}
+                </p>
+                <span className="text-xs text-stone-500 mt-1 block">Published Insights Articles</span>
+              </div>
             </div>
 
-            <div className="flex items-center gap-3">
-              {/* Search */}
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
-                <input
-                  type="text"
-                  placeholder="Search name, email, phone..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-stone-300 focus:outline-none focus:border-[#1B3629] w-48 sm:w-60"
-                />
+            {/* Registration Table Container */}
+            <div className="bg-white rounded-2xl border border-stone-200 p-6 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-display text-lg font-bold text-stone-900">
+                    Participant Registrations
+                  </h3>
+                  <p className="text-xs text-stone-500">
+                    Showing {filteredRegistrations.length} of {registrations.length} total participants
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+                    <input
+                      type="text"
+                      placeholder="Search name, email, phone..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-stone-300 w-48 sm:w-64 focus:outline-none focus:border-[#193B2B]"
+                    />
+                  </div>
+                  <button
+                    onClick={handleExportCsv}
+                    className="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Export CSV</span>
+                  </button>
+                </div>
               </div>
 
-              {/* Export CSV */}
-              <button
-                type="button"
-                onClick={handleExportCSV}
-                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1B3629] hover:bg-[#13241C] text-white flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer active:scale-[0.98]"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Export CSV</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-stone-700">
-              <thead className="bg-[#FAF8F5] text-stone-500 font-semibold uppercase tracking-wider border-b border-stone-200">
-                <tr>
-                  <th className="py-3 px-4 sm:px-6">Participant</th>
-                  <th className="py-3 px-4">Contact</th>
-                  <th className="py-3 px-4">WhatsApp / Phone</th>
-                  <th className="py-3 px-4">Date Registered</th>
-                  <th className="py-3 px-4 sm:px-6 text-right">Welcome Email</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-stone-100">
-                {filteredRegistrations.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="py-8 text-center text-stone-400">
-                      {searchTerm ? 'No participants found matching your search.' : 'No registrations recorded yet.'}
-                    </td>
-                  </tr>
-                ) : (
-                  filteredRegistrations.map((item) => (
-                    <tr key={item.id} className="hover:bg-stone-50/80 transition-colors">
-                      <td className="py-3.5 px-4 sm:px-6 font-semibold text-stone-900">
-                        {item.name}
-                      </td>
-                      <td className="py-3.5 px-4 font-mono text-[11px] text-stone-600">
-                        <a href={`mailto:${item.email}`} className="hover:underline">
-                          {item.email}
-                        </a>
-                      </td>
-                      <td className="py-3.5 px-4 font-mono text-[11px] text-stone-600">
-                        <a
-                          href={`https://wa.me/${item.phone.replace(/[^0-9]/g, '')}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="hover:underline text-emerald-800 font-medium"
-                        >
-                          {item.phone}
-                        </a>
-                      </td>
-                      <td className="py-3.5 px-4 text-stone-500 text-[11px]">
-                        {new Date(item.createdAt).toLocaleDateString('en-GB', {
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </td>
-                      <td className="py-3.5 px-4 sm:px-6 text-right">
-                        {item.emailDispatched ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                            Dispatched
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center text-[11px] text-stone-500 bg-stone-100 px-2 py-0.5 rounded-full">
-                            Pending
-                          </span>
-                        )}
-                      </td>
+              {/* Table */}
+              <div className="overflow-x-auto border border-stone-200 rounded-xl">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-[#FAF9F6] text-stone-600 font-semibold uppercase tracking-wider text-[10px] border-b border-stone-200">
+                    <tr>
+                      <th className="py-3 px-4">Participant</th>
+                      <th className="py-3 px-4">Email</th>
+                      <th className="py-3 px-4">WhatsApp / Phone</th>
+                      <th className="py-3 px-4">Registration Date</th>
+                      <th className="py-3 px-4 text-center">Status</th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Email Dispatcher Health & Testing */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Status box */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-bold text-stone-900 flex items-center gap-2">
-                <Mail className="w-4 h-4 text-[#1B3629]" />
-                <span>24/7 Automated Dispatcher</span>
-              </h3>
-              {metrics?.emailConnected ? (
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  Active
-                </span>
-              ) : (
-                <span className="text-xs font-semibold text-amber-800 bg-amber-50 px-2 py-1 rounded-full border border-amber-200">
-                  Setup Required
-                </span>
-              )}
-            </div>
-
-            <p className="text-xs text-stone-600 leading-relaxed">
-              Welcome emails and M-Pesa payment instructions are sent automatically from{' '}
-              <strong className="text-stone-900">{AUTHORIZED_ADMIN_EMAIL}</strong> to each participant upon registration.
-            </p>
-
-            <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs text-stone-700 space-y-1.5 font-mono text-[11px]">
-              <p>Sender Account: <span className="font-semibold text-stone-900">{AUTHORIZED_ADMIN_EMAIL}</span></p>
-              <p>Vercel Status: {metrics?.emailConnected ? (
-                <span className="text-emerald-700 font-semibold font-sans">Active &amp; Ready</span>
-              ) : (
-                <span className="text-amber-700 font-semibold font-sans">Awaiting GMAIL_APP_PASSWORD</span>
-              )}</p>
-            </div>
-
-            {!metrics?.emailConnected && (
-              <div className="p-3 rounded-lg bg-amber-50/80 border border-amber-200 text-xs text-amber-900 space-y-1.5 leading-relaxed">
-                <p className="font-bold text-amber-950">How to activate 24/7 emails on Vercel:</p>
-                <ol className="list-decimal list-inside space-y-1 text-[11px]">
-                  <li>Generate a 16-character code at <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer" className="underline font-semibold">myaccount.google.com/apppasswords</a></li>
-                  <li>In Vercel &gt; Project Settings &gt; Environment Variables, add:
-                    <div className="mt-1 font-mono bg-white p-1 rounded border border-amber-200 text-[10px] space-y-0.5">
-                      <div>GMAIL_USER = {AUTHORIZED_ADMIN_EMAIL}</div>
-                      <div>GMAIL_APP_PASSWORD = [your-16-char-code]</div>
-                    </div>
-                  </li>
-                  <li>Redeploy your Vercel project to activate.</li>
-                </ol>
+                  </thead>
+                  <tbody className="divide-y divide-stone-100">
+                    {filteredRegistrations.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="py-8 text-center text-stone-400">
+                          No registrations found matching your query.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredRegistrations.map((reg) => (
+                        <tr key={reg.id} className="hover:bg-stone-50/70 transition-colors">
+                          <td className="py-3 px-4 font-semibold text-stone-900">{reg.name}</td>
+                          <td className="py-3 px-4 text-stone-600 font-mono text-[11px]">{reg.email}</td>
+                          <td className="py-3 px-4 text-stone-600 font-mono text-[11px]">{reg.phone || '—'}</td>
+                          <td className="py-3 px-4 text-stone-500 font-mono text-[11px]">
+                            {new Date(reg.createdAt).toLocaleDateString('en-GB', {
+                              day: '2-digit',
+                              month: 'short',
+                              year: 'numeric',
+                            })}
+                          </td>
+                          <td className="py-3 px-4 text-center">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                              <span>Confirmed</span>
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
               </div>
-            )}
-
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={() => setShowDomainGuide(true)}
-                className="w-full py-2 px-3 text-xs font-semibold rounded-lg border border-stone-300 hover:bg-stone-50 text-stone-700 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <Globe className="w-3.5 h-3.5 text-[#1B3629]" />
-                <span>Production Domain &amp; Setup Guide</span>
-              </button>
             </div>
-          </div>
 
-          {/* Test Sender */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-4">
-            <h3 className="font-serif text-lg font-bold text-stone-900 flex items-center gap-2">
-              <Send className="w-4 h-4 text-[#1B3629]" />
-              <span>Verify Live Email Sending</span>
-            </h3>
-            <p className="text-xs text-stone-600">
-              Send a sample welcome email directly from the server to any address to verify formatting and deliverability.
-            </p>
-
-            <form onSubmit={handleSendTest} className="space-y-3">
-              <div>
-                <label className="block text-[11px] uppercase font-bold text-stone-600 mb-1">
-                  Recipient Email
-                </label>
+            {/* Email Test Card */}
+            <div className="bg-white rounded-2xl border border-stone-200 p-6 shadow-xs">
+              <h3 className="font-display text-base font-bold text-stone-900 mb-1">
+                SMTP Dispatch Diagnostics
+              </h3>
+              <p className="text-xs text-stone-500 mb-4">
+                Test outbound email delivery directly through the server&apos;s configured Gmail SMTP credentials.
+              </p>
+              <form onSubmit={handleSendTestEmail} className="flex flex-col sm:flex-row gap-3">
                 <input
                   type="email"
                   required
                   value={testEmail}
                   onChange={(e) => setTestEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-xs rounded-lg border border-stone-300 focus:outline-none focus:border-[#1B3629]"
+                  placeholder="recipient@example.com"
+                  className="px-4 py-2 text-xs rounded-lg border border-stone-300 flex-1 focus:outline-none focus:border-[#193B2B]"
                 />
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSendingTest}
-                className="w-full py-2.5 px-4 bg-[#1B3629] hover:bg-[#13241C] text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-60 cursor-pointer"
-              >
-                {isSendingTest ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Dispatching message...</span>
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-3.5 h-3.5" />
-                    <span>Send Test Email</span>
-                  </>
-                )}
-              </button>
-
+                <button
+                  type="submit"
+                  disabled={isSendingTest}
+                  className="px-5 py-2 bg-[#193B2B] text-white text-xs font-semibold rounded-lg hover:bg-[#13241C] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {isSendingTest ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5 text-[#A3E635]" />}
+                  <span>Dispatch Test Email</span>
+                </button>
+              </form>
               {testResult && (
-                <div
-                  className={`p-3 rounded-lg text-xs leading-relaxed ${
-                    testResult.success
-                      ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
-                      : 'bg-rose-50 text-rose-900 border border-rose-200'
+                <p className={`text-xs mt-3 ${testResult.success ? 'text-emerald-700' : 'text-rose-700'}`}>
+                  {testResult.msg}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* TAB 2: EDITORIAL CMS (ARTICLES)                           */}
+        {/* ========================================================= */}
+        {activeTab === 'articles' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+              <div>
+                <h3 className="font-display text-xl font-bold text-stone-900">
+                  Editorial Articles Management
+                </h3>
+                <p className="text-xs text-stone-500">
+                  Draft, edit, preview, and publish curated guides directly to The Reset public Insights section.
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  setEditingArticle(null);
+                  setIsEditorOpen(true);
+                }}
+                className="px-4 py-2.5 bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs flex items-center gap-2 cursor-pointer"
+              >
+                <Plus className="w-4 h-4 text-[#A3E635]" />
+                <span>Compose New Article</span>
+              </button>
+            </div>
+
+            {/* Filter & Search Bar */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-1 bg-stone-200/80 p-1 rounded-xl text-xs font-semibold w-full sm:w-auto">
+                <button
+                  onClick={() => setArticleFilter('all')}
+                  className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                    articleFilter === 'all' ? 'bg-white text-stone-900 shadow-2xs font-bold' : 'text-stone-600 hover:text-stone-900'
                   }`}
                 >
-                  {testResult.msg}
-                </div>
-              )}
-            </form>
+                  All ({articles.length})
+                </button>
+                <button
+                  onClick={() => setArticleFilter('published')}
+                  className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                    articleFilter === 'published' ? 'bg-white text-stone-900 shadow-2xs font-bold' : 'text-stone-600 hover:text-stone-900'
+                  }`}
+                >
+                  Published ({articles.filter((a) => a.status === 'published').length})
+                </button>
+                <button
+                  onClick={() => setArticleFilter('draft')}
+                  className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                    articleFilter === 'draft' ? 'bg-white text-stone-900 shadow-2xs font-bold' : 'text-stone-600 hover:text-stone-900'
+                  }`}
+                >
+                  Drafts ({articles.filter((a) => a.status === 'draft').length})
+                </button>
+                <button
+                  onClick={() => setArticleFilter('archived')}
+                  className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                    articleFilter === 'archived' ? 'bg-white text-stone-900 shadow-2xs font-bold' : 'text-stone-600 hover:text-stone-900'
+                  }`}
+                >
+                  Archived ({articles.filter((a) => a.status === 'archived').length})
+                </button>
+              </div>
 
-            <div className="pt-2 border-t border-stone-100">
-              <details className="text-[11px] text-stone-600 group cursor-pointer">
-                <summary className="font-semibold text-stone-700 hover:text-[#1B3629] flex items-center justify-between">
-                  <span>API Endpoint Reference: POST /api/send-email</span>
-                  <span className="text-stone-400 group-open:rotate-180 transition-transform">▼</span>
-                </summary>
-                <div className="mt-2.5 p-3 rounded-lg bg-stone-50 border border-stone-200 font-mono text-[10px] space-y-1.5 overflow-x-auto text-stone-800">
-                  <p className="font-semibold text-stone-900"># Send transactional email via curl:</p>
-                  <p className="text-stone-700">
-                    curl -X POST https://your-domain.com/api/send-email \<br />
-                    &nbsp;&nbsp;-H "Content-Type: application/json" \<br />
-                    &nbsp;&nbsp;-H "x-admin-passcode: YOUR_PASSCODE" \<br />
-                    &nbsp;&nbsp;-d '&#123;"toEmail": "user@example.com", "toName": "Jane Doe", "type": "registration_confirmation"&#125;'
-                  </p>
-                </div>
-              </details>
+              <div className="relative w-full sm:w-72">
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+                <input
+                  type="text"
+                  placeholder="Search articles by title or category..."
+                  value={articleSearch}
+                  onChange={(e) => setArticleSearch(e.target.value)}
+                  className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-[#193B2B]"
+                />
+              </div>
+            </div>
+
+            {/* Articles Table */}
+            <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#FAF9F6] text-stone-600 font-semibold uppercase tracking-wider text-[10px] border-b border-stone-200">
+                  <tr>
+                    <th className="py-3 px-4">Title &amp; Excerpt</th>
+                    <th className="py-3 px-4">Category</th>
+                    <th className="py-3 px-4">Read Time</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4">Updated</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {filteredArticles.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-10 text-center text-stone-400">
+                        No articles match the current filter.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredArticles.map((art) => (
+                      <tr key={art.id} className="hover:bg-stone-50/70 transition-colors">
+                        <td className="py-3.5 px-4 max-w-sm">
+                          <p className="font-bold text-stone-900 text-sm">{art.title}</p>
+                          <p className="text-stone-500 text-[11px] truncate mt-0.5">{art.summary}</p>
+                          <p className="font-mono text-[10px] text-stone-400 mt-1">/insights/{art.slug}</p>
+                        </td>
+                        <td className="py-3.5 px-4 text-stone-600 font-medium">
+                          {art.category}
+                        </td>
+                        <td className="py-3.5 px-4 text-stone-500 tabular-nums">
+                          {art.readingTimeMinutes} min
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
+                              art.status === 'published'
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : art.status === 'draft'
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-stone-100 text-stone-600'
+                            }`}
+                          >
+                            {art.status}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-stone-500 font-mono text-[11px]">
+                          {art.updatedDate || art.publishedDate}
+                        </td>
+                        <td className="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
+                          <button
+                            onClick={() => {
+                              setEditingArticle(art);
+                              setIsEditorOpen(true);
+                            }}
+                            className="p-1.5 text-stone-600 hover:text-[#193B2B] hover:bg-stone-100 rounded-md transition-colors cursor-pointer"
+                            title="Edit article"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleToggleArticlePublish(art)}
+                            className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                              art.status === 'published'
+                                ? 'text-amber-600 hover:bg-amber-50'
+                                : 'text-emerald-700 hover:bg-emerald-50'
+                            }`}
+                            title={art.status === 'published' ? 'Unpublish to draft' : 'Publish to live site'}
+                          >
+                            {art.status === 'published' ? <Archive className="w-3.5 h-3.5" /> : <Check className="w-3.5 h-3.5" />}
+                          </button>
+                          <button
+                            onClick={() => handleDeleteArticleDirect(art.id)}
+                            className="p-1.5 text-stone-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer"
+                            title="Delete article"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* Manual M-Pesa Paybill & Verification Card */}
-        <div className="mt-8 bg-white rounded-2xl border border-stone-200 shadow-2xs p-5 sm:p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200 pb-4">
-            <div>
-              <h3 className="font-serif text-lg font-bold text-stone-900 flex items-center gap-2">
-                <Banknote className="w-5 h-5 text-[#1B3629]" />
-                <span>M-Pesa Payment Details (Manual Paybill Workflow)</span>
+        {/* ========================================================= */}
+        {/* TAB 3: SUBMISSIONS QUEUE (MODERATION)                     */}
+        {/* ========================================================= */}
+        {activeTab === 'submissions' && (
+          <div className="space-y-6">
+            <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+              <h3 className="font-display text-xl font-bold text-stone-900">
+                Member Article Submissions Queue
               </h3>
-              <p className="text-xs text-stone-500 mt-0.5">
-                Participants receive these instructions automatically upon registration and in their confirmation email.
+              <p className="text-xs text-stone-500">
+                Review, approve, request revisions, or decline member contributions. Approved articles automatically publish to The Reset Insights.
               </p>
             </div>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 self-start sm:self-auto">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-              Manual Workflow Active
-            </span>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200">
-              <span className="text-[10px] uppercase font-bold text-stone-500 block">Business Paybill</span>
-              <span className="font-mono text-base font-bold text-stone-900">542542</span>
-            </div>
-            <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200">
-              <span className="text-[10px] uppercase font-bold text-stone-500 block">Account Number</span>
-              <span className="font-mono text-base font-bold text-stone-900">02407742106150</span>
-            </div>
-            <div className="p-3.5 rounded-xl bg-stone-50 border border-stone-200">
-              <span className="text-[10px] uppercase font-bold text-stone-500 block">Investment Amount</span>
-              <span className="font-mono text-base font-bold text-emerald-800">KSh 1,000</span>
-            </div>
-          </div>
+            <div className="grid grid-cols-1 gap-4">
+              {submissions.length === 0 ? (
+                <div className="bg-white p-12 text-center rounded-2xl border border-stone-200">
+                  <MessageSquare className="w-10 h-10 text-stone-300 mx-auto mb-2" />
+                  <p className="text-sm font-semibold text-stone-700">No member submissions currently in queue</p>
+                  <p className="text-xs text-stone-500 mt-1">
+                    When participants submit articles through My Reset, they will appear here for editorial review.
+                  </p>
+                </div>
+              ) : (
+                submissions.map((sub) => (
+                  <div
+                    key={sub.id}
+                    className="bg-white p-6 rounded-2xl border border-stone-200 shadow-xs hover:border-stone-300 transition-all space-y-4"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-3">
+                      <div>
+                        <div className="flex items-center gap-2 text-xs text-stone-500 mb-1">
+                          <span className="font-semibold text-[#193B2B]">{sub.category}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>Submitted by <strong>{sub.authorName}</strong> ({sub.authorEmail})</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-mono text-[11px]">
+                            {new Date(sub.createdAt).toLocaleDateString('en-GB')}
+                          </span>
+                        </div>
+                        <h4 className="font-display text-lg font-bold text-stone-900">{sub.title}</h4>
+                      </div>
+                      <span
+                        className={`inline-block px-2.5 py-1 rounded text-[11px] font-semibold uppercase tracking-wider shrink-0 ${
+                          sub.status === 'approved'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : sub.status === 'changes_requested'
+                            ? 'bg-amber-100 text-amber-800'
+                            : sub.status === 'rejected'
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-blue-100 text-blue-800'
+                        }`}
+                      >
+                        {sub.status.replace('_', ' ')}
+                      </span>
+                    </div>
 
-          <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-stone-200 text-xs text-stone-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <p className="font-semibold text-stone-900">Official WhatsApp Verification Line:</p>
-              <p className="text-stone-600 mt-0.5">Participants forward their M-Pesa confirmation SMS to <span className="font-bold text-stone-900">+254 722 161 957</span> to unlock their workbook.</p>
+                    <p className="text-xs text-stone-600 leading-relaxed font-serif italic">
+                      &ldquo;{sub.summary}&rdquo;
+                    </p>
+
+                    {/* Preview Content Snip */}
+                    <div className="p-4 bg-stone-50 rounded-xl text-xs text-stone-700 max-h-40 overflow-y-auto leading-relaxed border border-stone-200/60 font-mono">
+                      {sub.content}
+                    </div>
+
+                    {sub.reviewerNotes && (
+                      <div className="p-3 bg-amber-50/70 rounded-lg text-xs text-amber-900 border border-amber-200/60">
+                        <span className="font-bold">Editor Notes: </span>
+                        <span>{sub.reviewerNotes}</span>
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-end gap-2 pt-2">
+                      <button
+                        onClick={() => {
+                          setReviewModalSub(sub);
+                          setReviewerNoteInput(sub.reviewerNotes || '');
+                        }}
+                        className="px-4 py-2 bg-[#193B2B] text-white text-xs font-semibold rounded-lg hover:bg-[#13241C] transition-colors cursor-pointer flex items-center gap-1.5"
+                      >
+                        <Edit3 className="w-3.5 h-3.5 text-[#A3E635]" />
+                        <span>Review &amp; Moderate</span>
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
-            <a
-              href="https://wa.me/254722161957"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-semibold transition-colors shrink-0"
-            >
-              <span>Open WhatsApp</span>
-            </a>
           </div>
-        </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* TAB 4: CIRCLES & GROUPS OVERSIGHT                         */}
+        {/* ========================================================= */}
+        {activeTab === 'communities' && (
+          <div className="space-y-6">
+            <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+              <h3 className="font-display text-xl font-bold text-stone-900">
+                Community Circles &amp; Groups Oversight
+              </h3>
+              <p className="text-xs text-stone-500">
+                Oversee curated and user-proposed accountability circles, manage guidelines, and monitor memberships.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {communities.map((comm) => (
+                <div
+                  key={comm.id}
+                  className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs space-y-3 flex flex-col justify-between"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs text-stone-500">
+                      <span className="font-semibold text-[#193B2B]">{comm.category}</span>
+                      <span className="font-mono text-[11px]">{comm.memberCount} members</span>
+                    </div>
+                    <h4 className="font-display text-base font-bold text-stone-900">{comm.name}</h4>
+                    <p className="text-xs text-stone-600 line-clamp-2 leading-relaxed">{comm.description}</p>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {(comm.focusTags || []).map((t) => (
+                        <span key={t} className="text-[10px] bg-stone-100 text-stone-600 px-2 py-0.5 rounded font-medium">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
+                    <span className="text-stone-400 capitalize text-[11px]">Visibility: {comm.visibility || 'open'}</span>
+                    <button
+                      onClick={() => setEditingCommunity(comm)}
+                      className="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>Manage Circle</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* TAB 5: SECURITY & AUDIT LOGS                              */}
+        {/* ========================================================= */}
+        {activeTab === 'audit_logs' && (
+          <div className="space-y-6">
+            <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+              <h3 className="font-display text-xl font-bold text-stone-900">
+                Administrative Audit Log
+              </h3>
+              <p className="text-xs text-stone-500">
+                Immutable record of administrative actions, content releases, and circle mutations. Access tokens and credentials are never logged.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#FAF9F6] text-stone-600 font-semibold uppercase tracking-wider text-[10px] border-b border-stone-200">
+                  <tr>
+                    <th className="py-3 px-4">Timestamp</th>
+                    <th className="py-3 px-4">Action</th>
+                    <th className="py-3 px-4">Actor</th>
+                    <th className="py-3 px-4">Target ID</th>
+                    <th className="py-3 px-4">Details</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {auditLogs.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="py-8 text-center text-stone-400">
+                        No audit logs recorded yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    auditLogs.map((log) => (
+                      <tr key={log.id} className="hover:bg-stone-50/70 transition-colors">
+                        <td className="py-3 px-4 font-mono text-[11px] text-stone-500 whitespace-nowrap">
+                          {new Date(log.timestamp).toLocaleString()}
+                        </td>
+                        <td className="py-3 px-4 font-bold text-stone-900 font-mono text-[11px]">
+                          {log.action}
+                        </td>
+                        <td className="py-3 px-4 font-mono text-[11px] text-stone-600">
+                          {log.actorEmail}
+                        </td>
+                        <td className="py-3 px-4 font-mono text-[11px] text-stone-500">
+                          {log.targetId}
+                        </td>
+                        <td className="py-3 px-4 text-stone-700 max-w-md truncate">
+                          {log.details}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </main>
 
-      {/* Production Domain & Setup Guide Modal */}
-      <ProductionDomainGuideModal
-        isOpen={showDomainGuide}
-        onClose={() => setShowDomainGuide(false)}
-      />
+      {/* Article Editor Modal */}
+      {isEditorOpen && (
+        <ArticleEditorModal
+          article={editingArticle}
+          actorEmail={currentAdminEmail}
+          onClose={() => {
+            setIsEditorOpen(false);
+            setEditingArticle(null);
+          }}
+          onSaved={(saved) => {
+            setArticles((prev) => {
+              const exists = prev.some((a) => a.id === saved.id);
+              return exists ? prev.map((a) => (a.id === saved.id ? saved : a)) : [saved, ...prev];
+            });
+            setActionNotice(`Saved article "${saved.title}".`);
+            setTimeout(() => setActionNotice(null), 3000);
+          }}
+          onDeleted={(id) => {
+            setArticles((prev) => prev.filter((a) => a.id !== id));
+          }}
+        />
+      )}
+
+      {/* Circle Manager Modal */}
+      {editingCommunity && (
+        <ManageCommunityModal
+          community={editingCommunity}
+          userId="admin_override"
+          onClose={() => setEditingCommunity(null)}
+          onUpdated={(updated) => {
+            setCommunities((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+            setActionNotice(`Updated circle "${updated.name}".`);
+            setTimeout(() => setActionNotice(null), 3000);
+          }}
+          onArchived={(id) => {
+            setCommunities((prev) => prev.filter((c) => c.id !== id));
+          }}
+        />
+      )}
+
+      {/* Submissions Review Decision Modal */}
+      {reviewModalSub && (
+        <div className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-stone-200 p-6 shadow-2xl w-full max-w-lg space-y-4">
+            <div className="flex items-center justify-between border-b border-stone-200 pb-3">
+              <h3 className="font-display text-lg font-bold text-stone-900">
+                Moderate Article Submission
+              </h3>
+              <button
+                onClick={() => setReviewModalSub(null)}
+                className="p-1.5 text-stone-400 hover:text-stone-700 rounded-lg cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <p className="text-xs text-stone-500">Reviewing Article:</p>
+              <p className="font-bold text-stone-900 text-sm mt-0.5">{reviewModalSub.title}</p>
+              <p className="text-xs text-stone-600 mt-1">Author: {reviewModalSub.authorName} ({reviewModalSub.authorEmail})</p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1">
+                Editorial Reviewer Feedback Note (Visible to Author)
+              </label>
+              <textarea
+                rows={4}
+                value={reviewerNoteInput}
+                onChange={(e) => setReviewerNoteInput(e.target.value)}
+                placeholder="Constructive feedback or changes requested before publishing..."
+                className="w-full p-3 rounded-lg border border-stone-300 text-xs focus:outline-none focus:border-[#193B2B]"
+              />
+            </div>
+
+            <div className="pt-2 flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => handleReviewDecision('rejected')}
+                disabled={isReviewing}
+                className="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold rounded-lg cursor-pointer"
+              >
+                Decline
+              </button>
+              <button
+                type="button"
+                onClick={() => handleReviewDecision('changes_requested')}
+                disabled={isReviewing}
+                className="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold rounded-lg cursor-pointer"
+              >
+                Request Changes
+              </button>
+              <button
+                type="button"
+                onClick={() => handleReviewDecision('approved')}
+                disabled={isReviewing}
+                className="px-4 py-1.5 bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-bold tracking-wider uppercase rounded-lg cursor-pointer flex items-center gap-1.5"
+              >
+                <Check className="w-3.5 h-3.5 text-[#A3E635]" />
+                <span>Approve &amp; Publish</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

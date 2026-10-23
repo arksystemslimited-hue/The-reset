@@ -233,3 +233,72 @@ export async function createCommunity(
 
   return newCommunity;
 }
+
+export function isCommunityOwnerOrModerator(community: CommunityItem, userId: string): boolean {
+  if (!userId || !community) return false;
+  if (community.createdByUserId === userId) return true;
+  if (community.moderatorIds && community.moderatorIds.includes(userId)) return true;
+  return false;
+}
+
+export async function updateCommunity(
+  communityId: string,
+  updates: Partial<CommunityItem>,
+  actorUserId: string
+): Promise<CommunityItem | null> {
+  const all = await getCommunities();
+  const target = all.find((c) => c.id === communityId);
+  if (!target) return null;
+
+  // Authorization check
+  const isAuthorized = isCommunityOwnerOrModerator(target, actorUserId) || target.createdByUserId === actorUserId;
+  if (!isAuthorized) {
+    throw new Error('Unauthorized: Only community owners or moderators can update community settings.');
+  }
+
+  const updated: CommunityItem = {
+    ...target,
+    ...updates,
+  };
+
+  const updatedAll = all.map((c) => (c.id === communityId ? updated : c));
+  localStorage.setItem(LOCAL_COMMUNITIES_KEY, JSON.stringify(updatedAll));
+
+  try {
+    const docRef = doc(db, 'communities', communityId);
+    await setDoc(docRef, updated, { merge: true });
+  } catch (err) {
+    console.warn('Firestore community update sync:', err);
+  }
+
+  return updated;
+}
+
+export async function archiveCommunity(communityId: string, actorUserId: string): Promise<boolean> {
+  const all = await getCommunities();
+  const target = all.find((c) => c.id === communityId);
+  if (!target) return false;
+
+  const isAuthorized = isCommunityOwnerOrModerator(target, actorUserId) || target.createdByUserId === actorUserId;
+  if (!isAuthorized) {
+    throw new Error('Unauthorized: Only community owners or administrators can archive a community.');
+  }
+
+  const updated: CommunityItem = {
+    ...target,
+    status: 'archived',
+  };
+
+  const updatedAll = all.map((c) => (c.id === communityId ? updated : c));
+  localStorage.setItem(LOCAL_COMMUNITIES_KEY, JSON.stringify(updatedAll));
+
+  try {
+    const docRef = doc(db, 'communities', communityId);
+    await setDoc(docRef, updated, { merge: true });
+  } catch (err) {
+    console.warn('Firestore community archive sync:', err);
+  }
+
+  return true;
+}
+

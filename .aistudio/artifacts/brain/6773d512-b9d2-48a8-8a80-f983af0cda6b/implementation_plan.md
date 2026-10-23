@@ -1,102 +1,98 @@
-# The Reset Platform Refinement — UI Simplification, Community, Events & Membership Access
+# The Reset — Admin Security Hardening, Editorial CMS & Community Management
 
-The Reset is expanding from a guided 30-day reflection app into a welcoming, mobile-first personal growth, community, and gathering platform. This blueprint details the interface simplification to 4 primary navigation destinations, a fresh lime-green accent system anchored in forest green, an elevated public landing page, an explicit membership/enrolment model (Free Member vs. Enrolled), interest-based community discovery, and The Reset Gatherings with real, persistent event RSVPs.
+A comprehensive architectural plan to remediate administrative access security, introduce a full-featured editorial content management system (CMS) with reviewer moderation, empower community owners with circle lifecycle controls, and enable member article contributions across The Reset and My Reset.
 
 ---
 
 ### User Review & Critical Decisions
 
 > [!IMPORTANT]
-> The following user preferences were confirmed during Phase 1 clarification:
-> - **Hero Photography**: Contemporary African group engaged in an authentic moment of thoughtful discussion and peer learning.
-> - **Membership Initialization**: New accounts start as **Free Member** with a frictionless, one-tap upgrade/enrolment flow; existing users transition seamlessly with zero data loss.
-> - **Community Discovery**: Curated initial categories (Growth Circle, Builders & Entrepreneurs, Leadership & Impact, Life Beyond Work) with open discovery that empowers members to propose new communities directly.
+> The following user preferences were confirmed during clarification:
+> - **Admin Authentication**: Authenticate verified administrators strictly via Google Sign-In matching authorized administrative accounts (`thereset.startwiser@gmail.com`). Remove all hardcoded passcodes, client-side secret checks, and public footer links.
+> - **Article Storage**: Persist editorial articles and member submissions in Firestore collections (`/articles` and `/article_submissions`), initialized and seeded from the current curated insights articles.
+> - **Member Submission Discovery**: Provide dual entry points for article submissions—both inside the **Profile** (dedicated "My Contributions" tab) and inside the **Community** hub ("Contribute an Article" action).
 
 ---
 
 ### 1. Overview & Core Concept
 
-- **What It Delivers**: A unified, responsive web platform uniting five core experiences under one cohesive roof:
-  1. **The Reset Companion**: Daily next actions, 90-day personal goals, and weekly reflections.
-  2. **The Reset Community**: Interest-based discovery, open proposals, and peer accountability circles.
-  3. **The Reset Gatherings**: Virtual and in-person social events with persistent RSVPs, waitlists, and calendar exports.
-  4. **The Reset Programme**: Structured 30-day guided experiences (Reflect, Rebuild, Restore, Realign) and 90-day continuity.
-  5. **Team Reset**: Shared priorities, team charter, and collaborative accountability.
-- **Target Audience**: Ambitious professionals, founders, leaders, and teams who want to reflect with clarity, maintain intentional daily habits, build financial and physical vitality, and connect with like-minded peers.
-- **Key Value**: Replaces overwhelming feature clutter with a clean 4-tab rhythm: **Home** (what to do right now), **My Plan** (goals, actions, well-being), **Community** (people, circles, gatherings), and **Profile** (identity, enrolment, settings).
+- **What It Delivers**:
+  1. **Zero-Secret Admin Security**: Complete elimination of hardcoded passcodes (`reset2026!`), UI credential hints, and public admin navigation links. Administrative routes and API mutations are safeguarded by Firebase Google Auth and server-side email verification against trusted admin records.
+  2. **Editorial Content Management System (CMS)**: A dedicated admin workspace supporting full article lifecycles (Draft, Pending Review, Published, Archived), markdown/rich formatting with sanitization, instant previews, category assignment, reading time calculation, and soft/hard deletion with confirmation.
+  3. **Member Article Submissions & Editorial Review**: Authenticated members can draft, submit, and track articles from both My Reset Profile and Community. Editors can review, approve, request changes with reviewer notes, or reject.
+  4. **Community & Circle Lifecycle Management**: Authorized circle owners and moderators gain complete management controls (edit title, description, cover image, topic tags, membership approval mode, member removal, and archiving).
+  5. **Clear Content Boundaries**: Strict architectural separation between **Insights** (original long-form editorial essays and guides) and **The Commons** (curated third-party learning resources, books, podcasts, and video tools).
+- **Target Audience**:
+  - *Public Visitors*: Discover long-form published insights and community philosophy with zero exposure to administrative pathways.
+  - *Active Members*: Reflect, track 90-day goals, join circles, and contribute thought leadership.
+  - *Circle Owners & Moderators*: Cultivate discussions, review membership requests, and update group settings.
+  - *Platform Editors & Administrators*: Curate editorial content, moderate submissions, and oversee system health securely.
 
 ---
 
 ### 2. User Experience & Visual Design
 
-#### A. 4-Destination Navigation Architecture
-Instead of 7 disjointed bottom buttons, the application consolidates into 4 focused destinations across mobile and desktop:
+#### A. Navigation & Entry Integrity
+- **Public Header & Footer**:
+  - The public top navigation retains the clean 3-zone contract: Brand wordmark (`The Reset`), 4 single-line links (`Programme`, `Community`, `Insights`, `FAQs`), and 1 primary CTA (`My Reset` / `Reserve Spot`).
+  - **Security Removal**: Remove the `Facilitator & Admin` link from `Footer.tsx`. The admin portal (`/admin`) remains an unadvertised, direct-navigation route accessible only to verified administrators.
+- **Admin Authentication Experience**:
+  - Remove the plaintext passcode input and remove the text hint ("Default passcode is reset2026!").
+  - Present an elegant, secure Google Sign-In interface: "Sign in with your authorized administrator Google account".
+  - If a signed-in user's email does not match an authorized administrator, display a clean, non-revealing error message ("Access restricted to authorized personnel") without leaking system internals.
 
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│                        THE RESET NAVIGATION                            │
-├───────────────┬─────────────────┬───────────────────┬──────────────────┤
-│    1. HOME    │   2. MY PLAN    │   3. COMMUNITY    │   4. PROFILE     │
-│               │                 │                   │                  │
-│ • Next Step   │ • 90-Day Goals  │ • Discover Groups │ • Profile Info   │
-│ • Progress    │ • Next Actions  │ • My Communities  │ • Enrolment      │
-│ • Recovery    │ • Weekly Review │ • Accountability  │ • Interests      │
-│ • Gatherings  │ • Financial     │ • Gatherings &    │ • Notification   │
-│ • Highlights  │ • Health & Well │   Social Events   │ • Privacy & Data │
-└───────────────┴─────────────────┴───────────────────┴──────────────────┘
-```
+#### B. Admin Editorial CMS Dashboard
+- **Tabs & Filters**: Segmented view for **All Articles**, **Published**, **Drafts**, **Pending Submissions**, and **Archived**.
+- **Article Editor View**:
+  - Clean two-column or split-pane editor: Title, Slug (auto-generated with manual override), Excerpt/Kicker, Category, Reading Time, Cover Image URL / generator, and Content area.
+  - Live Preview toggle rendering typography matching the public `/insights/:slug` view.
+  - Publishing controls: "Save as Draft", "Submit for Review", "Publish Now", "Unpublish to Draft", "Archive", and "Delete Article" (with a two-step confirmation modal).
+- **Submissions Moderation Queue**:
+  - Dedicated reviewer tray showing author name, submission date, proposed category, and status.
+  - Actions: **Approve & Publish**, **Request Changes** (with author-visible feedback note), or **Decline** with feedback.
 
-- **Mobile Ergonomics**: Clean fixed bottom bar (`h-16`, 4 evenly spaced touch targets $\ge 48\text{px}$) with intuitive active indicators, compliant with the 15% mobile sticky height cap.
-- **Desktop Layout**: Compact top navigation adhering to the strict 3-zone contract (Brand wordmark, 4 single-line text links, and user session action).
+#### C. Member Article Submissions in My Reset
+- **Discovery Locations**:
+  1. *Community Hub*: "Contribute an Article" button in the Community actions bar.
+  2. *Profile View*: "My Contributions" tab alongside Enrolment, Interests, and Notification settings.
+- **Submission Workflow**:
+  - Simple, distraction-free modal/drawer to draft titles, kickers, categories, and content.
+  - Real-time status tracker: `Draft` → `Pending Review` → `Changes Requested` → `Published`.
+  - When changes are requested, the member sees the editor's constructive note and can update and resubmit with one tap.
 
-#### B. Visual Palette & Lime-Green Accent System
-Preserves the editorial elegance and forest-green heritage while infusing fresh energy:
-- **Forest Green (`#193B2B` / `#1B3629`)**: Dominant brand anchor for headers, primary typography, and container structures.
-- **Deep Green (`#244B36`)**: Mid-ground cards, borders, and active subtle states.
-- **Fresh Lime Accent (`#A3E635`)**: High-intent focal points (Primary CTAs, completion buttons, progress bars, active status highlights).
-- **Light Lime (`#ECFCCB`)**: Gentle badges, active selection tints, and soft notification highlights.
-- **Warm Ivory (`#FAF9F6` / `#FAF8F5`)**: Calming, editorial background field eliminating harsh stark white glare.
-- **Contrast Rule**: Dark readable text (`#151817`) sits on lime buttons; no unreadable white-on-lime combinations.
+#### D. Community & Circle Management Modal
+- **Owner Controls**:
+  - When the viewing user is the `ownerId` or listed in `moderatorIds`, a "Manage Circle" gear icon appears on the circle card and detail view.
+  - Settings Modal:
+    - Edit name, description, cover image, and tags.
+    - Set joining policy (`Open` vs. `Approval Required`).
+    - View roster of members with "Remove Member" and "Promote to Moderator" options.
+    - Danger zone: "Archive Circle" or "Delete Circle" with safety confirmation.
 
-#### C. Home Dashboard Refinement
-Answers the three fundamental questions immediately without cognitive overload:
-1. **"What should I do next?"**:
-   - When no action is scheduled: A calm invitation card ("*Ready for your next step? Choose one small action that moves something important forward.*") with primary CTA "*Choose my next step*".
-   - When an action is active: High-clarity **MY NEXT STEP** card displaying the action title, target due date, supported goal, one-tap "Mark as Done" in fresh lime, with subtle secondary actions (Reschedule, Make Smaller, Remind Me via WhatsApp/Email).
-2. **"Am I making progress?"**:
-   - Clean, unboxed metric summary of weekly movements and 90-day momentum.
-3. **"Where can I find support or connection?"**:
-   - One recommended upcoming Gathering or active Accountability Circle.
-   - Non-judgmental recovery button ("Fell behind? Reset gently").
-
-#### D. Elevated Public Landing Page Hero
-- **Headline**: *"Turn the year you've lived into the vision you need."*
-- **Supporting Message**: *"Build better habits, find people who share your aspirations, and turn meaningful goals into consistent action—with a community that helps you keep going."*
-- **CTAs**: Primary *"Start Your Free Reset"* + Secondary *"Explore the Community"*.
-- **Authentic Hero Imagery**: An authentic photograph featuring a contemporary African group engaged in an inspiring, collaborative discussion/workshop. Responsive split-layout with graceful fallback containers and descriptive alt text.
-- **Curated Sections**: 4 Stages (Reflect, Rebuild, Restore, Realign), Companion benefits, Community & Circles, The Reset Gatherings preview, and Enrollment tiers.
+#### E. Visual Aesthetics & Styling Discipline
+- **Color Discipline**:
+  - 60% Neutral Canvas: Warm ivory (`#FAF9F6`) on public pages; deep calm slate/forest backgrounds for dark elements.
+  - 30% Structural Surfaces: Forest green (`#193B2B`), muted card containers (`#244B36` / `#F3F4F1`), hairline dividers (`border-emerald-900/10`).
+  - 10% Fresh Lime Accent: High-intent buttons and active states (`#A3E635` text `#151817`).
+- **Zero-Pill Rule**: Metadata (dates, read time, author name, category) rendered as clean unboxed text separated by subtle middots (`·`).
+- **Typography**: Space Grotesk for bold headlines; Plus Jakarta Sans for body prose; tabular numerals (`tabular-nums`) for dates, times, and statistics.
 
 ---
 
 ### 3. Key Product Decisions & Trade-Offs
 
-#### Decision 1: Separation of Free Member Account vs. Programme Enrolment
-- **Chosen Approach**: Decouple the authentication account from programme enrolment. A user who registers creates a **Free Member** account that can access interest discovery, 1 active 90-day goal, basic daily next actions, weekly check-ins, open communities, and public gatherings.
-- **Enrolment States**:
-  - `FREE_MEMBER`: Full free starter experience without artificial frustration.
-  - `ENROLLED_INDIVIDUAL`: Unlocked 30-day facilitated prompts, workbook guides, unlimited 90-day goals, comprehensive financial & health modules.
-  - `ENROLLED_TEAM_MEMBER`: Attached to a specific cohort team workspace with shared charter and team priorities.
-  - `TEAM_COORDINATOR`: Authorized to invite cohort members and manage team charter.
-  - `PROGRAMME_ADMIN`: Administrator dashboard and moderation oversight.
-- **Why**: Allows organic community growth and lets users test the companion value before paying, while safeguarding facilitated assets.
+#### Decision 1: Pure Google OAuth Verification vs. Passcode
+- **Chosen Approach**: Transition admin authorization entirely to Google Sign-In with server-verified admin email checks against `thereset.startwiser@gmail.com` (and environment-configurable admin lists).
+- **Why**: Completely eliminates vulnerable hardcoded credentials (`reset2026!`) in frontend source code and network payloads. Leverages Google OAuth security, session timeouts, and verified identity tokens.
+- **Revocation & Audit**: Every administrative mutation checks the Firebase Bearer token or authenticated user session on the server. Sensitive actions (publish, archive, delete, role change) generate audit log records with timestamps and actor emails (never logging credentials).
 
-#### Decision 2: Open Discovery with Member Community Proposals
-- **Chosen Approach**: Seed 4 foundational categories (Growth Circle, Builders & Entrepreneurs, Leadership & Impact, Life Beyond Work) while giving authenticated members a modal to propose new community ideas or register interest.
-- **Why**: Prevents empty ghost groups while collecting genuine demand for new interest circles.
+#### Decision 2: Firestore-Backed Articles with Seed Fallback
+- **Chosen Approach**: Store editorial articles and member submissions in Firestore collections `articles` and `article_submissions`. If Firestore is uninitialized, seed it automatically from `src/data/insightsData.ts` on first admin boot or server boot.
+- **Why**: Allows editors to publish, edit, and moderate articles without code deployments or server restarts, while ensuring 100% backward compatibility with existing static routes and SEO metadata.
 
-#### Decision 3: The Reset Gatherings — Real Persistent RSVPs & Waitlists
-- **Chosen Approach**: Store events in a top-level `gatherings` collection. Each event supports state transitions (`DRAFT`, `PUBLISHED`, `CANCELLED`, `COMPLETED`), format (`virtual` or `in_person`), attendee capacity, and waitlists.
-- **Attendance Guarantee**: RSVPs are tracked persistently in Firestore with transactional capacity checks preventing overbooking. Confirmed attendees receive calendar export files (.ics) and direct WhatsApp/Email updates.
+#### Decision 3: Member Submission Lifecycle Protection
+- **Chosen Approach**: Submissions live in a dedicated `article_submissions` collection with state transitions: `draft` -> `submitted` -> `changes_requested` -> `approved` -> `published`. Approved articles copy into the public `articles` collection with `authorType: 'member'`.
+- **Why**: Prevents untrusted member content from leaking directly into the public indexing sitemap or Insights feed before editorial review.
 
 ---
 
@@ -104,82 +100,111 @@ Answers the three fundamental questions immediately without cognitive overload:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
-│                        APPLICATION ARCHITECTURE                        │
+│                        THE RESET ARCHITECTURE                          │
 ├────────────────────────────────────────────────────────────────────────┤
 │                                                                        │
-│  [ Public Landing Page ]   [ Companion App (4 Tabs) ]  [ Admin Gate ]  │
-│          │                              │                     │        │
-│          ▼                              ▼                     ▼        │
-│     React 19 SPA (Vite) + Tailwind CSS (Forest Green & Lime Palette)   │
-│                                 │                                      │
-│  ┌──────────────────────────────┴───────────────────────────────────┐  │
-│  │                     CLIENT SERVICES & HOOKS                      │  │
-│  │  • companionService.ts (Profile, Goals, Actions, Wellbeing)      │  │
-│  │  • communityService.ts (Communities, Memberships, Circles)       │  │
-│  │  • gatheringService.ts (Events, RSVPs, Waitlist, Calendar Export)│  │
-│  │  • firebase.ts (Auth, Firestore, Error Handling)                 │  │
-│  └──────────────────────────────┬───────────────────────────────────┘  │
-│                                 │                                      │
-│                                 ▼                                      │
-│                     FIRESTORE DATA COLLECTIONS                         │
+│  [ Public Insights ]      [ My Reset Community ]     [ Admin Portal ]  │
+│  • Published articles     • Propose Circles          • Manage Articles │
+│  • Category filters       • Manage Owned Circles     • Moderate Drafts │
+│  • Article JSON-LD        • Submit Contributions     • Circle Auditing │
+│           │                          │                       │         │
+│           ▼                          ▼                       ▼         │
 │  ┌──────────────────────────────────────────────────────────────────┐  │
-│  │  • users/{userId} (Profile, Enrolment Role, Interests, Reminders)│  │
-│  │  • users/{userId}/goals/{goalId} (Personal 90-Day Goals)         │  │
-│  │  • users/{userId}/actions/{actionId} (Next Steps & Micro-Steps)  │  │
-│  │  • users/{userId}/reviews/{reviewId} (Weekly Reflections)        │  │
-│  │  • communities/{communityId} (Curated & Proposed Communities)    │  │
-│  │  • communities/{communityId}/members/{userId} (Membership)       │  │
-│  │  • gatherings/{gatheringId} (Virtual & In-Person Events)         │  │
-│  │  • gatherings/{gatheringId}/rsvps/{userId} (RSVP & Waitlist)     │  │
-│  │  • teams/{teamId} (Team Cohort, Charter, Shared Priorities)      │  │
+│  │                     CLIENT APPLICATION (SPA)                     │  │
+│  │  • articleService.ts (CRUD, drafts, review, publish, seed)       │  │
+│  │  • communityService.ts (circle CRUD, member management, archive) │  │
+│  │  • AdminLoginGate.tsx (Google Auth verified email gate)          │  │
+│  │  • ArticleEditor.tsx (Rich markdown editor, live preview)        │  │
+│  └──────────────────────────────────┬───────────────────────────────┘  │
+│                                     │                                  │
+│                                     ▼                                  │
+│  ┌──────────────────────────────────────────────────────────────────┐  │
+│  │                     EXPRESS SERVER (PORT 3000)                   │  │
+│  │  • GET  /api/insights (Only published articles + cache headers)  │  │
+│  │  • POST /api/admin/verify-session (Google Auth UID/email verify) │  │
+│  │  • POST /api/admin/articles (Create/edit/publish/archive/delete) │  │
+│  │  • POST /api/admin/submissions/review (Approve/changes/reject)   │  │
+│  │  • GET  /sitemap.xml (Dynamically reflects all published articles)│ │
+│  └──────────────────────────────────┬───────────────────────────────┘  │
+│                                     │                                  │
+│                                     ▼                                  │
+│  ┌──────────────────────────────────────────────────────────────────┐  │
+│  │                      FIRESTORE DATABASE                          │  │
+│  │  • /articles/{articleId} (Editorial published & draft articles)  │  │
+│  │  • /article_submissions/{subId} (Member drafts & review records) │  │
+│  │  • /communities/{communityId} (Circles with owner & mod roles)   │  │
+│  │  • /admin_audit_logs/{logId} (Administrative audit trail)        │  │
 │  └──────────────────────────────────────────────────────────────────┘  │
-│                                 │                                      │
-│                                 ▼                                      │
-│                   EXPRESS SERVER (PORT 3000)                           │
-│  • POST /api/register (M-Pesa payment & enrolment registration)        │
-│  • POST /api/companion/send-reminder (Gmail SMTP / OAuth dispatch)     │
-│  • POST /api/companion/send-whatsapp (WhatsApp API / Intent builder)   │
-│  • POST /api/gatherings/export-calendar (iCalendar .ics generator)    │
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-#### Key Data Schema Updates (`firebase-blueprint.json` & TypeScript):
-1. **`UserProfileData`**:
-   - `enrolmentStatus`: `'FREE_MEMBER' | 'ENROLLED_INDIVIDUAL' | 'ENROLLED_TEAM_MEMBER' | 'TEAM_COORDINATOR' | 'PROGRAMME_ADMIN'`
-   - `interests`: `string[]` (Selected topics: personal growth, financial well-being, entrepreneurship, etc.)
-   - `preferredFormat`: `'virtual' | 'in_person' | 'both'`
-2. **`CommunityItem`**:
-   - `id`, `name`, `slug`, `category`, `description`, `isRestricted`, `memberCount`, `moderatorIds`, `status`: `'active' | 'proposed'`
-3. **`GatheringItem`**:
-   - `id`, `title`, `description`, `category`, `format`: `'virtual' | 'in_person'`
-   - `date`, `startTime`, `timeZone`, `durationMinutes`, `capacity`, `rsvpCount`, `waitlistCount`
-   - `status`: `'DRAFT' | 'PUBLISHED' | 'CANCELLED' | 'COMPLETED'`
-   - `locationName`, `virtualMeetingLink`, `organizerId`, `organizerName`
-4. **`GatheringRSVP`**:
-   - `id`, `gatheringId`, `userId`, `userName`, `userEmail`, `status`: `'confirmed' | 'waitlisted' | 'cancelled'`, `createdAt`
+#### Data Schema Additions (`firebase-blueprint.json` & TypeScript):
+
+1. **`Article`**:
+   - `id`: `string`
+   - `slug`: `string` (unique, URL-friendly)
+   - `title`: `string`
+   - `kicker`: `string`
+   - `excerpt`: `string`
+   - `content`: `string` (markdown or structured text)
+   - `category`: `'Reflect' | 'Rebuild' | 'Restore' | 'Realign' | 'Personal Growth' | 'Financial Well-Being' | 'Health & Vitality'`
+   - `readingTimeMinutes`: `number`
+   - `coverImageUrl`: `string`
+   - `author`: `{ name: string, role: string, avatarUrl?: string, uid?: string }`
+   - `status`: `'draft' | 'published' | 'archived'`
+   - `publishedAt`: `string | null`
+   - `createdAt`: `string`
+   - `updatedAt`: `string`
+
+2. **`ArticleSubmission`**:
+   - `id`: `string`
+   - `userId`: `string`
+   - `authorName`: `string`
+   - `authorEmail`: `string`
+   - `title`: `string`
+   - `kicker`: `string`
+   - `excerpt`: `string`
+   - `content`: `string`
+   - `proposedCategory`: `string`
+   - `status`: `'draft' | 'pending_review' | 'changes_requested' | 'approved' | 'rejected'`
+   - `reviewerNotes`: `string | null`
+   - `publishedArticleId`: `string | null`
+   - `createdAt`: `string`
+   - `updatedAt`: `string`
+
+3. **`AdminAuditLog`**:
+   - `id`: `string`
+   - `action`: `'publish_article' | 'unpublish_article' | 'delete_article' | 'approve_submission' | 'reject_submission' | 'archive_community'`
+   - `actorEmail`: `string`
+   - `actorUid`: `string`
+   - `targetId`: `string`
+   - `details`: `string`
+   - `timestamp`: `string`
 
 ---
 
 ### 5. Step-by-Step Implementation Sequence
 
-1. **Step 1: Data Models & Backend Services**
-   - Update `src/types/companion.ts` to include `EnrolmentStatus`, `CommunityItem`, `GatheringItem`, and `GatheringRSVP`.
-   - Update `firebase-blueprint.json` and sync Firestore rules for `/communities` and `/gatherings`.
-   - Create `src/services/communityService.ts` and `src/services/gatheringService.ts` with real Firestore read/write and localStorage caching.
-2. **Step 2: Navigation & Theme Refinement**
-   - Refactor `CompanionNav.tsx` to the 4 primary tabs: **Home**, **My Plan**, **Community**, **Profile**.
-   - Apply lime-green accent system (`#A3E635` / `#ECFCCB`) alongside forest-green base (`#193B2B`).
-3. **Step 3: Home Dashboard & My Plan Consolidation**
-   - Enhance `HomeDashboard.tsx` with the new empty-state flow ("Ready for your next step?"), streamlined progress, and community recommendation card.
-   - Refactor `MyResetView.tsx` into **My Plan** encompassing Goals, Actions, Weekly Reviews, and Financial & Health Wellbeing sub-tabs.
-4. **Step 4: Community & Gathering Discovery Screen**
-   - Build `CommunityView.tsx` with 3 sections: **Discover**, **My Communities**, and **Gatherings**.
-   - Implement community proposal modal, join/leave actions, and accountability circles.
-   - Implement Gatherings event filters (Virtual, In-Person, Recommended), event creation modal with draft/publish status, RSVP/waitlist controls, and calendar export.
-5. **Step 5: Profile & Enrolment Management**
-   - Update `AccountPrivacyView.tsx` into a comprehensive **ProfileView** showing enrolment tier, one-tap upgrade workflow, interest preferences, notification settings, and data controls.
-6. **Step 6: Elevate Public Landing Page**
-   - Refine `Hero.tsx` with the new headline, supporting message, dual CTAs ("Start Your Free Reset" / "Explore the Community"), and contemporary African group discussion photography asset.
-   - Update landing page sections with community and gathering previews.
+1. **Step 1: Admin Security Remediation**
+   - In `src/components/Footer.tsx`, remove the `Facilitator & Admin` link from public navigation.
+   - In `src/components/AdminLoginGate.tsx`, eliminate the hardcoded `reset2026!` default passcode, strip out displayed password hints, and replace with Google Sign-In checking the verified email (`thereset.startwiser@gmail.com`).
+   - In `server.ts`, remove the exposed passcode verification route; add token/email verification middleware for all `/api/admin/*` routes and audit logging.
+2. **Step 2: Article & Submission Data Models & Storage Service**
+   - Update `firebase-blueprint.json` to define `Article`, `ArticleSubmission`, and `AdminAuditLog` entities.
+   - Create `src/services/articleService.ts` to manage fetching published articles, drafting, updating, submitting, reviewing, and automatic seeding from `src/data/insightsData.ts`.
+3. **Step 3: Admin Editorial CMS Dashboard**
+   - Expand `src/components/AdminDashboard.tsx` with tabs: **Overview**, **Articles (CMS)**, **Submissions (Review Queue)**, **Communities & Circles**, and **Audit Logs**.
+   - Build `ArticleEditorModal.tsx` with title, slug, excerpt, markdown content, category selector, reading time, live preview, and publish/draft toggles.
+   - Build moderation actions with reviewer feedback notes for member submissions.
+4. **Step 4: Public Insights Enhancement**
+   - Update `src/components/InsightsView.tsx` and `src/components/ArticleDetailView.tsx` to query published articles from `articleService.ts` (with static fallback), preserving instant load, category filters, and search.
+   - Ensure dynamic sitemap `/sitemap.xml` in `server.ts` includes published Firestore articles.
+5. **Step 5: Community & Circle Owner Management**
+   - In `src/components/CommunityView.tsx`, add a "Manage" action for circle owners/moderators.
+   - Build `ManageCommunityModal.tsx` enabling owners to edit circle details, toggle approval requirements, remove members, and archive the circle.
+6. **Step 6: Member Article Submissions in My Reset**
+   - Add a "Contribute an Article" button in `CommunityView.tsx` and a "Contributions" tab in `AccountPrivacyView.tsx`.
+   - Build `MemberSubmissionModal.tsx` allowing members to draft, submit for review, view reviewer feedback, and revise.
 7. **Step 7: Verification & Build**
-   - Validate TypeScript types via `lint_applet` and test full build via `compile_applet`.
+   - Run `lint_applet` to verify TypeScript compliance.
+   - Run `compile_applet` to confirm the production build passes cleanly.

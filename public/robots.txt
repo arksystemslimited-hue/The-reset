@@ -1,0 +1,24 @@
+# Robots.txt for The Reset (https://thereset.co.ke)
+# Technical SEO: Allow search engine & AI answer engine discovery while protecting private portals
+
+User-agent: *
+Allow: /
+Allow: /programme
+Allow: /community
+Allow: /insights
+Allow: /insights/*
+Allow: /faq
+Allow: /favicon*
+Allow: /the-reset*
+Allow: /brand*
+
+# Protect private member areas, admin portal, and internal API routes
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /companion
+Disallow: /companion/*
+Disallow: /api/
+Disallow: /data/
+
+# Canonical XML Sitemap
+Sitemap: https://thereset.co.ke/sitemap.xml

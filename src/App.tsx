@@ -20,39 +20,46 @@ import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { CompanionApp } from './components/companion/CompanionApp';
 
+// SEO Dedicated Public Pages
+import { ProgrammePage } from './components/ProgrammePage';
+import { CommunityPage } from './components/CommunityPage';
+import { InsightsPage } from './components/InsightsPage';
+import { ArticleDetailPage } from './components/ArticleDetailPage';
+import { FaqPage } from './components/FaqPage';
+import { INSIGHTS_ARTICLES } from './data/insightsData';
+import { updatePageSeo } from './utils/seo';
+
 export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [currentPath, setCurrentPath] = useState<string>(() => {
+    if (typeof window === 'undefined') return '/';
+    return window.location.pathname || '/';
+  });
 
-  // Route state supporting /admin and #admin
-  const checkIsAdminPath = () => {
-    return (
-      window.location.pathname.startsWith('/admin') ||
-      window.location.hash.startsWith('#admin')
-    );
-  };
-
-  // Route state supporting /companion and #companion
-  const checkIsCompanionPath = () => {
-    return (
-      window.location.pathname.startsWith('/companion') ||
-      window.location.hash.startsWith('#companion')
-    );
-  };
-
-  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(checkIsAdminPath());
-  const [isCompanionRoute, setIsCompanionRoute] = useState<boolean>(checkIsCompanionPath());
-
+  // Track location changes (pushState, popState, hashchange)
   useEffect(() => {
     const handleLocationChange = () => {
-      setIsAdminRoute(checkIsAdminPath());
-      setIsCompanionRoute(checkIsCompanionPath());
+      const pathname = window.location.pathname || '/';
+      const hash = window.location.hash || '';
+
+      // Normalize hash fallbacks
+      if (hash.startsWith('#admin')) {
+        setCurrentPath('/admin');
+      } else if (hash.startsWith('#companion')) {
+        setCurrentPath('/companion');
+      } else {
+        setCurrentPath(pathname);
+      }
+
+      // Track GA4 page view
       if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
         (window as any).gtag('event', 'page_view', {
-          page_path: window.location.pathname + window.location.search + window.location.hash,
+          page_path: pathname + window.location.search + hash,
           page_title: document.title,
         });
       }
     };
+
     window.addEventListener('popstate', handleLocationChange);
     window.addEventListener('hashchange', handleLocationChange);
     return () => {
@@ -61,9 +68,36 @@ export default function App() {
     };
   }, []);
 
+  // Update SEO metadata and enforce noindex for private routes
   useEffect(() => {
-    // Record page view for public visitors once per session
-    if (!isAdminRoute && !isCompanionRoute) {
+    if (currentPath.startsWith('/admin')) {
+      updatePageSeo({
+        title: 'Admin Portal | The Reset',
+        description: 'Internal administration dashboard for The Reset.',
+        canonicalUrl: 'https://thereset.co.ke/admin',
+        noindex: true,
+      });
+    } else if (currentPath.startsWith('/companion')) {
+      updatePageSeo({
+        title: 'My Reset | Personal Workspace',
+        description: 'Private personal growth workspace, daily focus, and community accountability.',
+        canonicalUrl: 'https://thereset.co.ke/companion',
+        noindex: true,
+      });
+    } else if (currentPath === '/') {
+      updatePageSeo({
+        title: 'The Reset | Personal Growth, Well-Being & Community',
+        description:
+          'The Reset helps you reflect, build better habits, strengthen your well-being and work towards meaningful goals through guided experiences, practical resources and a supportive community.',
+        canonicalUrl: 'https://thereset.co.ke/',
+        noindex: false,
+      });
+    }
+  }, [currentPath]);
+
+  // Record public page views
+  useEffect(() => {
+    if (!currentPath.startsWith('/admin') && !currentPath.startsWith('/companion')) {
       const sessionKey = 'thereset_view_recorded';
       if (!sessionStorage.getItem(sessionKey)) {
         sessionStorage.setItem(sessionKey, 'true');
@@ -72,99 +106,84 @@ export default function App() {
         fetch('/api/analytics/view', { method: 'POST' }).catch(() => {});
       }
     }
-  }, [isAdminRoute, isCompanionRoute]);
+  }, [currentPath]);
 
+  // Auth state listener
   useEffect(() => {
-    // Listen for auth state
     const unsubscribe = initAuth(
-      (user) => {
-        setCurrentUser(user);
-      },
-      () => {
-        setCurrentUser(null);
-      }
+      (user) => setCurrentUser(user),
+      () => setCurrentUser(null)
     );
-
     return () => {
-      if (typeof unsubscribe === 'function') {
-        unsubscribe();
-      }
+      if (typeof unsubscribe === 'function') unsubscribe();
     };
   }, []);
 
-  const handleScrollToRegister = () => {
-    const el = document.getElementById('register');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-      setTimeout(() => {
-        const input = document.getElementById('full-name');
-        if (input) input.focus();
-      }, 500);
+  // Navigation helpers
+  const navigateTo = (path: string, scroll = true) => {
+    window.history.pushState({}, '', path);
+    setCurrentPath(path);
+    if (scroll) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  };
-
-  const handleScrollToAbout = () => {
-    const el = document.getElementById('about');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const navigateToHome = () => {
-    window.history.pushState({}, '', '/');
-    setIsAdminRoute(false);
-    setIsCompanionRoute(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
       (window as any).gtag('event', 'page_view', {
-        page_path: '/',
+        page_path: path,
         page_title: document.title,
       });
     }
   };
 
-  const navigateToCompanion = () => {
-    window.history.pushState({}, '', '/companion');
-    setIsCompanionRoute(true);
-    setIsAdminRoute(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
-      (window as any).gtag('event', 'page_view', {
-        page_path: '/companion',
-        page_title: 'The Reset Companion',
-      });
+  const handleScrollToRegister = () => {
+    if (currentPath !== '/') {
+      navigateTo('/');
+      setTimeout(() => {
+        const el = document.getElementById('register');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    } else {
+      const el = document.getElementById('register');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+        setTimeout(() => {
+          const input = document.getElementById('full-name');
+          if (input) input.focus();
+        }, 500);
+      }
     }
   };
 
-  const handleAuthSuccess = (user: User) => {
-    setCurrentUser(user);
+  const handleScrollToAbout = () => {
+    if (currentPath !== '/') {
+      navigateTo('/');
+      setTimeout(() => {
+        const el = document.getElementById('about');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    } else {
+      const el = document.getElementById('about');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
-  const handleAuthLogout = () => {
-    setCurrentUser(null);
-  };
-
-  // Render The Reset Companion route if active
-  if (isCompanionRoute) {
-    return <CompanionApp onBackToPublic={navigateToHome} />;
+  // ROUTE 1: PRIVATE COMPANION WORKSPACE (/companion)
+  if (currentPath.startsWith('/companion')) {
+    return <CompanionApp onBackToPublic={() => navigateTo('/')} />;
   }
 
-  // Render private /admin route if active
-  if (isAdminRoute) {
+  // ROUTE 2: PRIVATE ADMIN DASHBOARD (/admin)
+  if (currentPath.startsWith('/admin')) {
     const isAuthorized =
       Boolean(currentUser?.email?.toLowerCase() === 'thereset.startwiser@gmail.com') ||
-      (typeof window !== 'undefined' && (
-        sessionStorage.getItem('thereset_admin_authenticated') === 'true' ||
-        localStorage.getItem('thereset_admin_authenticated') === 'true'
-      ));
+      (typeof window !== 'undefined' &&
+        (sessionStorage.getItem('thereset_admin_authenticated') === 'true' ||
+          localStorage.getItem('thereset_admin_authenticated') === 'true'));
 
     if (!isAuthorized) {
       return (
         <AdminLoginGate
-          onSuccess={(user) => {
-            handleAuthSuccess(user);
-          }}
-          onCancel={navigateToHome}
+          onSuccess={(user) => setCurrentUser(user)}
+          onCancel={() => navigateTo('/')}
         />
       );
     }
@@ -178,23 +197,161 @@ export default function App() {
             uid: 'admin_passcode_session',
           } as unknown as User)
         }
-        onNavigateHome={navigateToHome}
-        onAuthSuccess={handleAuthSuccess}
-        onAuthLogout={handleAuthLogout}
+        onNavigateHome={() => navigateTo('/')}
+        onAuthSuccess={(user) => setCurrentUser(user)}
+        onAuthLogout={() => setCurrentUser(null)}
       />
     );
   }
 
-  // Public Landing Page: THE RESET — Q4 EDITION
+  // ROUTE 3: DEDICATED ARTICLE READER (/insights/:slug)
+  if (currentPath.startsWith('/insights/')) {
+    const slug = currentPath.replace('/insights/', '').replace(/\/$/, '');
+    let article: any = INSIGHTS_ARTICLES.find((a) => a.slug === slug);
+
+    if (!article && typeof window !== 'undefined') {
+      try {
+        const local = JSON.parse(localStorage.getItem('the_reset_editorial_articles_v1') || '[]');
+        article = local.find((a: any) => a.slug === slug && a.status === 'published');
+      } catch {}
+    }
+
+    if (article) {
+      return (
+        <div className="min-h-screen bg-[#FAF9F6] text-[#151817] flex flex-col font-sans selection:bg-[#193B2B] selection:text-white">
+          <ScrollProgressBar />
+          <Header
+            currentPath={currentPath}
+            onScrollToRegister={handleScrollToRegister}
+            onNavigateCompanion={() => navigateTo('/companion')}
+            onNavigatePage={(p) => navigateTo(p)}
+          />
+          <main className="flex-1">
+            <ArticleDetailPage
+              article={article}
+              onNavigateHome={() => navigateTo('/')}
+              onNavigateInsights={() => navigateTo('/insights')}
+              onSelectArticle={(s) => navigateTo(`/insights/${s}`)}
+              onNavigateRegister={handleScrollToRegister}
+            />
+          </main>
+          <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
+          <FloatingWhatsApp />
+        </div>
+      );
+    }
+  }
+
+  // ROUTE 4: INSIGHTS DIRECTORY (/insights)
+  if (currentPath === '/insights' || currentPath === '/insights/') {
+    return (
+      <div className="min-h-screen bg-[#FAF9F6] text-[#151817] flex flex-col font-sans selection:bg-[#193B2B] selection:text-white">
+        <ScrollProgressBar />
+        <Header
+          currentPath={currentPath}
+          onScrollToRegister={handleScrollToRegister}
+          onNavigateCompanion={() => navigateTo('/companion')}
+          onNavigatePage={(p) => navigateTo(p)}
+        />
+        <main className="flex-1">
+          <InsightsPage
+            onNavigateHome={() => navigateTo('/')}
+            onSelectArticle={(s) => navigateTo(`/insights/${s}`)}
+            onNavigatePage={(p) => navigateTo(p)}
+          />
+        </main>
+        <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
+        <FloatingWhatsApp />
+      </div>
+    );
+  }
+
+  // ROUTE 5: GUIDED PROGRAMME (/programme)
+  if (currentPath === '/programme' || currentPath === '/programme/') {
+    return (
+      <div className="min-h-screen bg-[#FAF9F6] text-[#151817] flex flex-col font-sans selection:bg-[#193B2B] selection:text-white">
+        <ScrollProgressBar />
+        <Header
+          currentPath={currentPath}
+          onScrollToRegister={handleScrollToRegister}
+          onNavigateCompanion={() => navigateTo('/companion')}
+          onNavigatePage={(p) => navigateTo(p)}
+        />
+        <main className="flex-1">
+          <ProgrammePage
+            onNavigateHome={() => navigateTo('/')}
+            onNavigateRegister={handleScrollToRegister}
+            onNavigateCompanion={() => navigateTo('/companion')}
+            onNavigatePage={(p) => navigateTo(p)}
+          />
+        </main>
+        <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
+        <FloatingWhatsApp />
+      </div>
+    );
+  }
+
+  // ROUTE 6: COMMUNITY & CIRCLES (/community)
+  if (currentPath === '/community' || currentPath === '/community/') {
+    return (
+      <div className="min-h-screen bg-[#FAF9F6] text-[#151817] flex flex-col font-sans selection:bg-[#193B2B] selection:text-white">
+        <ScrollProgressBar />
+        <Header
+          currentPath={currentPath}
+          onScrollToRegister={handleScrollToRegister}
+          onNavigateCompanion={() => navigateTo('/companion')}
+          onNavigatePage={(p) => navigateTo(p)}
+        />
+        <main className="flex-1">
+          <CommunityPage
+            onNavigateHome={() => navigateTo('/')}
+            onNavigateCompanion={() => navigateTo('/companion')}
+            onNavigateRegister={handleScrollToRegister}
+            onNavigatePage={(p) => navigateTo(p)}
+          />
+        </main>
+        <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
+        <FloatingWhatsApp />
+      </div>
+    );
+  }
+
+  // ROUTE 7: FREQUENTLY ASKED QUESTIONS (/faq)
+  if (currentPath === '/faq' || currentPath === '/faq/') {
+    return (
+      <div className="min-h-screen bg-[#FAF9F6] text-[#151817] flex flex-col font-sans selection:bg-[#193B2B] selection:text-white">
+        <ScrollProgressBar />
+        <Header
+          currentPath={currentPath}
+          onScrollToRegister={handleScrollToRegister}
+          onNavigateCompanion={() => navigateTo('/companion')}
+          onNavigatePage={(p) => navigateTo(p)}
+        />
+        <main className="flex-1">
+          <FaqPage
+            onNavigateHome={() => navigateTo('/')}
+            onNavigateRegister={handleScrollToRegister}
+            onNavigatePage={(p) => navigateTo(p)}
+          />
+        </main>
+        <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
+        <FloatingWhatsApp />
+      </div>
+    );
+  }
+
+  // ROUTE 8: HOMEPAGE (/)
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#151817] flex flex-col font-sans selection:bg-[#1B3629] selection:text-white">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#151817] flex flex-col font-sans selection:bg-[#193B2B] selection:text-white">
       {/* Scroll Progress Indicator */}
       <ScrollProgressBar />
 
       {/* Navigation / Header */}
       <Header
+        currentPath={currentPath}
         onScrollToRegister={handleScrollToRegister}
-        onNavigateCompanion={navigateToCompanion}
+        onNavigateCompanion={() => navigateTo('/companion')}
+        onNavigatePage={(p) => navigateTo(p)}
       />
 
       {/* Main Content */}
@@ -203,7 +360,8 @@ export default function App() {
         <Hero
           onReserveClick={handleScrollToRegister}
           onDiscoverClick={handleScrollToAbout}
-          onNavigateCompanion={navigateToCompanion}
+          onNavigateCompanion={() => navigateTo('/companion')}
+          onNavigatePage={(p) => navigateTo(p)}
         />
 
         {/* 2. Why The Reset? */}
@@ -222,23 +380,23 @@ export default function App() {
         <AudienceSection />
 
         {/* 7. The Commons: Books, Podcasts, Videos, and Ideas */}
-        <TheCommonsLandingSection onExploreClick={navigateToCompanion} />
+        <TheCommonsLandingSection onExploreClick={() => navigateTo('/companion')} />
 
         {/* 8. Explainer Video */}
         <ExplainerVideo />
 
-        {/* 8. Dates, Duration, and Fee */}
+        {/* 9. Dates, Duration, and Fee */}
         <DetailsSection onReserveClick={handleScrollToRegister} />
 
-        {/* 9. FAQs */}
+        {/* 10. FAQs */}
         <FaqSection />
 
-        {/* 10. Simple Registration & Payment Confirmation */}
+        {/* 11. Simple Registration & Payment Confirmation */}
         <RegistrationForm />
       </main>
 
       {/* Public Footer */}
-      <Footer onReserveClick={handleScrollToRegister} />
+      <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
 
       {/* Floating WhatsApp Contact */}
       <FloatingWhatsApp />

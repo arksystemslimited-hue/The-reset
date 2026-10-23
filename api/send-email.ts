@@ -46,14 +46,10 @@ export function getMailConfig() {
 export function verifyPasscodeOrSecret(provided?: string | null): boolean {
   if (!provided) return false;
   const clean = String(provided).trim();
-  const configuredPasscode = (
-    process.env.ADMIN_PASSCODE ||
-    process.env.VITE_ADMIN_PASSCODE ||
-    'reset2026!'
-  ).trim();
+  const configuredPasscode = (process.env.ADMIN_PASSCODE || process.env.ADMIN_SECRET || '').trim();
   const configuredSecret = (process.env.EMAIL_API_SECRET || '').trim();
 
-  if (clean === configuredPasscode || clean === 'reset2026!') {
+  if (configuredPasscode && clean === configuredPasscode) {
     return true;
   }
   if (configuredSecret && clean === configuredSecret) {
