@@ -1,7 +1,22 @@
 import React, { useState } from 'react';
-import { UserProfileData, ProgrammeTrack, GoalCategory } from '../../types/companion';
-import { saveUserProfile, savePersonalGoal, savePersonalAction, saveTeam } from '../../services/companionService';
-import { Compass, Users, Check, ArrowRight, Sparkles } from 'lucide-react';
+import { UserProfileData, GoalCategory } from '../../types/companion';
+import { saveUserProfile, savePersonalGoal, savePersonalAction } from '../../services/companionService';
+import {
+  Sparkles,
+  ArrowRight,
+  Check,
+  Compass,
+  Users,
+  UserCheck,
+  Target,
+  Heart,
+  TrendingUp,
+  Brain,
+  Briefcase,
+  Moon,
+  ChevronRight,
+  X,
+} from 'lucide-react';
 
 interface CompanionOnboardingModalProps {
   userId: string;
@@ -17,48 +32,68 @@ export const CompanionOnboardingModal: React.FC<CompanionOnboardingModalProps> =
   onComplete,
 }) => {
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [track, setTrack] = useState<ProgrammeTrack>('individual');
-  const [cohortCode, setCohortCode] = useState('RESET-Q4-ALPHA');
-  const [teamName, setTeamName] = useState('Founding Cohort Alpha');
 
-  // Step 2
-  const [category, setCategory] = useState<GoalCategory>('Personal growth');
-  const [goalTitle, setGoalTitle] = useState('Establish an intentional morning reflection & priority habit');
-  const [outcome90Days, setOutcome90Days] = useState('Consistent 20-minute daily clarity routine without morning phone distractions');
+  // Step 1: Focus Area
+  const focusAreas = [
+    { id: 'Personal growth', label: 'Personal Growth & Clarity', icon: Brain, desc: 'Reflection, habits, and mindset' },
+    { id: 'Financial well-being', label: 'Financial Well-being', icon: TrendingUp, desc: 'Budgeting, buffers, and clarity' },
+    { id: 'Health and well-being', label: 'Health & Vitality', icon: Heart, desc: 'Movement, nutrition, and energy' },
+    { id: 'Work or education', label: 'Work & Purpose', icon: Briefcase, desc: 'Career projects, focus, and craft' },
+    { id: 'Relationships and family', label: 'Relationships & Connection', icon: Users, desc: 'Family, friends, and presence' },
+    { id: 'Rest & Restoration', label: 'Rest & Restoration', icon: Moon, desc: 'Sleep rhythms and stress reduction' },
+  ];
+  const [selectedFocus, setSelectedFocus] = useState<string>('Personal growth');
 
-  // Step 3
-  const [actionTitle, setActionTitle] = useState('Audit morning schedule and prepare journal space tonight');
-  const [dueDate, setDueDate] = useState(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
-    return d.toISOString().split('T')[0];
-  });
+  // Step 2: What meaningful progress looks like
+  const visionTemplates = [
+    'Daily consistency and 20 minutes of undisturbed morning clarity.',
+    'Clear financial peace of mind with a 3-month reserve buffer.',
+    'Restful 7-8 hours of sleep and high daily physical vitality.',
+    'Calm, focused execution on my key project without chronic burnout.',
+  ];
+  const [progressVision, setProgressVision] = useState(visionTemplates[0]);
+
+  // Step 3: Preferred working mode
+  const workingModes = [
+    {
+      id: 'independent',
+      title: 'Independent & Self-Paced',
+      desc: 'Quiet personal reflection, private tracking, and self-directed rhythm.',
+      icon: Compass,
+    },
+    {
+      id: 'partner',
+      title: 'With an Accountability Partner',
+      desc: 'Paired weekly check-in with a peer for encouragement and steady continuity.',
+      icon: UserCheck,
+    },
+    {
+      id: 'community',
+      title: 'With a Community Circle',
+      desc: 'Engaged in shared cohort gatherings, open discussions, and circle sessions.',
+      icon: Users,
+    },
+  ];
+  const [selectedMode, setSelectedMode] = useState<'independent' | 'partner' | 'community'>('independent');
 
   const [saving, setSaving] = useState(false);
 
-  const categories: GoalCategory[] = [
-    'Personal growth',
-    'Financial well-being',
-    'Health and well-being',
-    'Work or education',
-    'Relationships and family',
-    'Community or leadership',
-    'Other',
-  ];
-
-  const handleFinish = async () => {
+  const completeWithData = async (isSkipped = false) => {
     setSaving(true);
     try {
       const now = new Date().toISOString();
-      const teamId = track === 'team' ? cohortCode.toLowerCase().replace(/[^a-z0-9]/g, '-') : undefined;
+      const chosenFocus = isSkipped ? 'Personal growth' : selectedFocus;
+      const chosenVision = isSkipped
+        ? 'Consistent daily clarity and intentional progress on priorities.'
+        : progressVision;
+      const chosenMode = isSkipped ? 'independent' : selectedMode;
 
       const profile: UserProfileData = {
         userId,
         email,
         displayName: displayName || email.split('@')[0],
-        track,
+        track: chosenMode === 'community' ? 'team' : 'individual',
         cohort: 'Q4 Edition — November 2026',
-        teamId,
         onboardingComplete: true,
         reminderDays: ['Mon', 'Wed', 'Fri'],
         reminderTime: '08:30',
@@ -71,29 +106,23 @@ export const CompanionOnboardingModal: React.FC<CompanionOnboardingModalProps> =
 
       await saveUserProfile(profile);
 
-      // If team track, create or register team
-      if (track === 'team' && teamId) {
-        await saveTeam({
-          id: teamId,
-          name: teamName || 'Team Cohort',
-          cohortCode,
-          cohortName: 'Q4 Edition — November 2026',
-          ownerId: userId,
-          memberNames: [profile.displayName],
-          createdAt: now,
-          updatedAt: now,
-        });
-      }
-
-      // Create first goal
+      // Create an initial anchor goal
       const goalId = 'goal-' + Date.now();
+      const mappedCategory = (
+        chosenFocus === 'Rest & Restoration' ? 'Health and well-being' : chosenFocus
+      ) as GoalCategory;
+
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const dueDate = tomorrow.toISOString().split('T')[0];
+
       await savePersonalGoal(userId, {
         id: goalId,
         userId,
-        category,
-        title: goalTitle,
-        whyItMatters: 'To cultivate clarity and intentional action.',
-        outcome90Days,
+        category: mappedCategory,
+        title: `Cultivate ${chosenFocus.toLowerCase()}`,
+        whyItMatters: 'To make intentional room for consistent growth.',
+        outcome90Days: chosenVision,
         milestones: [
           { id: 'm1', title: '30-Day Checkpoint: Routine locked in', dueDate, completed: false },
           { id: 'm2', title: '60-Day Checkpoint: Mid-point assessment', dueDate, completed: false },
@@ -106,18 +135,18 @@ export const CompanionOnboardingModal: React.FC<CompanionOnboardingModalProps> =
         updatedAt: now,
       });
 
-      // Create first action as "My Next Step"
+      // Create flagship first next step
       const actionId = 'act-' + Date.now();
       await savePersonalAction(userId, {
         id: actionId,
         userId,
         goalId,
-        goalTitle,
-        title: actionTitle,
+        goalTitle: `Cultivate ${chosenFocus.toLowerCase()}`,
+        title: `Review priorities and dedicate 15 minutes to ${chosenFocus.toLowerCase()}`,
         dueDate,
         completed: false,
         isNextStep: true,
-        size: 'standard',
+        size: 'micro',
         createdAt: now,
         updatedAt: now,
       });
@@ -125,273 +154,242 @@ export const CompanionOnboardingModal: React.FC<CompanionOnboardingModalProps> =
       onComplete(profile);
     } catch (err) {
       console.error('Onboarding save error:', err);
-      alert('Could not save onboarding profile. Please check your connection and retry.');
+      // Fallback in case of network issue
+      onComplete({
+        userId,
+        email,
+        displayName: displayName || email.split('@')[0],
+        track: 'individual',
+        cohort: 'Q4 Edition — November 2026',
+        onboardingComplete: true,
+        reminderDays: ['Mon', 'Wed', 'Fri'],
+        reminderTime: '08:30',
+        reminderFrequency: 'weekdays',
+        emailReminders: true,
+        whatsappReminders: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div className="w-full max-w-xl bg-[#FAF8F5] rounded-3xl border border-stone-200/90 shadow-2xl p-6 sm:p-9 text-[#151817]">
-        {/* Progress Dots */}
-        <div className="flex items-center justify-between mb-6 border-b border-stone-200 pb-4">
-          <div className="flex items-center gap-2">
-            <span className="p-1 rounded-md bg-[#1B3629] text-white">
-              <Sparkles className="w-4 h-4" />
-            </span>
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#1B3629]">
-              The Reset Onboarding
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="w-full max-w-xl bg-[#FAF9F6] rounded-3xl border border-stone-200/90 shadow-2xl p-6 sm:p-8 text-[#151817]">
+        {/* Header & Step Indicator */}
+        <div className="flex items-center justify-between mb-5 border-b border-stone-200 pb-3">
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/the-reset-symbol.png"
+              alt="The Reset symbol"
+              className="w-6 h-6 object-contain"
+            />
+            <span className="text-xs font-bold uppercase tracking-wider text-[#193B2B]">
+              Welcome to The Reset
             </span>
           </div>
-          <span className="text-xs font-medium text-stone-500">Step {step} of 3</span>
+
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-semibold text-stone-500">
+              Step {step} of 3
+            </span>
+            <button
+              type="button"
+              onClick={() => completeWithData(true)}
+              disabled={saving}
+              className="text-xs font-medium text-stone-400 hover:text-stone-700 underline cursor-pointer"
+            >
+              Skip setup
+            </button>
+          </div>
         </div>
 
-        {/* STEP 1: TRACK SELECTION */}
+        {/* STEP 1: Focus Area */}
         {step === 1 && (
-          <div>
-            <h3 className="font-serif text-2xl sm:text-3xl font-bold mb-2">
-              Welcome, {displayName || 'Friend'}
-            </h3>
-            <p className="text-sm text-stone-600 mb-6 font-normal">
-              How are you experiencing The Reset? Choose your primary enrollment track.
-            </p>
-
-            <div className="space-y-3 mb-6">
-              <label
-                onClick={() => setTrack('individual')}
-                className={`flex items-start gap-3.5 p-4 rounded-2xl border transition-all cursor-pointer ${
-                  track === 'individual'
-                    ? 'border-[#1B3629] bg-white shadow-xs'
-                    : 'border-stone-200 bg-stone-50/60 hover:bg-stone-50'
-                }`}
-              >
-                <div
-                  className={`w-5 h-5 rounded-full border flex items-center justify-center mt-0.5 ${
-                    track === 'individual' ? 'border-[#1B3629] bg-[#1B3629] text-white' : 'border-stone-300'
-                  }`}
-                >
-                  {track === 'individual' && <Check className="w-3 h-3" />}
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <Compass className="w-4 h-4 text-[#1B3629]" />
-                    <p className="font-semibold text-sm">Individual Track</p>
-                  </div>
-                  <p className="text-xs text-stone-600 mt-1">
-                    Focused on private reflection, individual 90-day intentions, and personal well-being.
-                  </p>
-                </div>
-              </label>
-
-              <label
-                onClick={() => setTrack('team')}
-                className={`flex items-start gap-3.5 p-4 rounded-2xl border transition-all cursor-pointer ${
-                  track === 'team'
-                    ? 'border-[#1B3629] bg-white shadow-xs'
-                    : 'border-stone-200 bg-stone-50/60 hover:bg-stone-50'
-                }`}
-              >
-                <div
-                  className={`w-5 h-5 rounded-full border flex items-center justify-center mt-0.5 ${
-                    track === 'team' ? 'border-[#1B3629] bg-[#1B3629] text-white' : 'border-stone-300'
-                  }`}
-                >
-                  {track === 'team' && <Check className="w-3 h-3" />}
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <Users className="w-4 h-4 text-[#1B3629]" />
-                    <p className="font-semibold text-sm">Team Cohort Track</p>
-                  </div>
-                  <p className="text-xs text-stone-600 mt-1">
-                    Participate with your organization or circle in shared 90-day priorities and charter alignment.
-                  </p>
-                </div>
-              </label>
+          <div className="space-y-4">
+            <div>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#151817]">
+                Where would you like to begin?
+              </h3>
+              <p className="text-xs sm:text-sm text-stone-600 mt-1 font-normal">
+                Choose the primary focus area for your upcoming reset. You can add more anytime.
+              </p>
             </div>
 
-            {track === 'team' && (
-              <div className="p-4 rounded-2xl bg-white border border-stone-200/90 mb-6 space-y-3">
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
-                    Team or Cohort Code
-                  </label>
-                  <input
-                    type="text"
-                    value={cohortCode}
-                    onChange={(e) => setCohortCode(e.target.value)}
-                    placeholder="e.g. RESET-Q4-ALPHA"
-                    className="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-[#FAF8F5] text-sm font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
-                    Team Name
-                  </label>
-                  <input
-                    type="text"
-                    value={teamName}
-                    onChange={(e) => setTeamName(e.target.value)}
-                    placeholder="e.g. Leadership Team Alpha"
-                    className="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-[#FAF8F5] text-sm"
-                  />
-                </div>
-              </div>
-            )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+              {focusAreas.map((item) => {
+                const Icon = item.icon;
+                const isSelected = selectedFocus === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSelectedFocus(item.id)}
+                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
+                      isSelected
+                        ? 'border-[#193B2B] bg-white ring-2 ring-[#193B2B]/15 shadow-2xs'
+                        : 'border-stone-200 bg-white/60 hover:bg-white hover:border-stone-300'
+                    }`}
+                  >
+                    <div
+                      className={`p-2 rounded-xl shrink-0 ${
+                        isSelected ? 'bg-[#193B2B] text-[#ECFCCB]' : 'bg-stone-100 text-stone-600'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="font-bold text-xs sm:text-sm text-stone-900">{item.label}</p>
+                      <p className="text-[11px] text-stone-500 leading-snug mt-0.5">{item.desc}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
 
-            <button
-              onClick={() => setStep(2)}
-              className="w-full py-3.5 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white font-semibold text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-2"
-            >
-              <span>Next: Set First 90-Day Goal</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="pt-4 flex items-center justify-between border-t border-stone-200/80">
+              <span className="text-xs text-stone-400">Step 1 of 3</span>
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="px-6 py-3 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all shadow-sm active:scale-[0.98]"
+              >
+                <span>Continue</span>
+                <ChevronRight className="w-4 h-4 text-[#A3E635]" />
+              </button>
+            </div>
           </div>
         )}
 
-        {/* STEP 2: FIRST 90-DAY GOAL */}
+        {/* STEP 2: Meaningful Progress */}
         {step === 2 && (
-          <div>
-            <h3 className="font-serif text-2xl sm:text-3xl font-bold mb-2">
-              Define Your Anchor Goal
-            </h3>
-            <p className="text-sm text-stone-600 mb-5 font-normal">
-              Begin with one primary priority for the upcoming 90 days. Keep it clear, grounded, and realistic.
-            </p>
-
-            <div className="space-y-4 mb-6">
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1.5">
-                  Priority Area
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {categories.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setCategory(c)}
-                      className={`px-3 py-2 rounded-xl text-xs font-medium text-left border transition-all ${
-                        category === c
-                          ? 'border-[#1B3629] bg-[#1B3629] text-white font-semibold'
-                          : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300'
-                      }`}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
-                  What do you want to achieve?
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={goalTitle}
-                  onChange={(e) => setGoalTitle(e.target.value)}
-                  placeholder="e.g. Establish a consistent savings habit or daily rest rhythm"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
-                  What would success look like after 90 days?
-                </label>
-                <textarea
-                  rows={2}
-                  value={outcome90Days}
-                  onChange={(e) => setOutcome90Days(e.target.value)}
-                  placeholder="Describe the tangible outcome in 1-2 sentences"
-                  className="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
-                />
-              </div>
+          <div className="space-y-4">
+            <div>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#151817]">
+                What does meaningful progress look like?
+              </h3>
+              <p className="text-xs sm:text-sm text-stone-600 mt-1 font-normal">
+                Define the tangible feeling or outcome you want to experience in the next 90 days.
+              </p>
             </div>
 
-            <div className="flex gap-3">
+            <div className="space-y-2 pt-1">
+              {visionTemplates.map((template) => {
+                const isSelected = progressVision === template;
+                return (
+                  <button
+                    key={template}
+                    type="button"
+                    onClick={() => setProgressVision(template)}
+                    className={`w-full p-3 rounded-xl border text-left text-xs font-medium transition-all cursor-pointer flex items-center justify-between ${
+                      isSelected
+                        ? 'border-[#193B2B] bg-white text-stone-900 shadow-2xs font-semibold'
+                        : 'border-stone-200 bg-white/50 text-stone-700 hover:bg-white'
+                    }`}
+                  >
+                    <span>{template}</span>
+                    {isSelected && <Check className="w-4 h-4 text-[#193B2B] shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
+                Or personalize in your own words
+              </label>
+              <textarea
+                rows={2}
+                value={progressVision}
+                onChange={(e) => setProgressVision(e.target.value)}
+                placeholder="Describe your 90-day progress picture..."
+                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#193B2B]"
+              />
+            </div>
+
+            <div className="pt-4 flex items-center justify-between border-t border-stone-200/80">
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider"
+                className="px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-stone-700 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:bg-stone-50"
               >
                 Back
               </button>
               <button
                 type="button"
                 onClick={() => setStep(3)}
-                className="w-2/3 py-3 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2"
+                className="px-6 py-3 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all shadow-sm active:scale-[0.98]"
               >
-                <span>Next: Choose Your Next Step</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Continue</span>
+                <ChevronRight className="w-4 h-4 text-[#A3E635]" />
               </button>
             </div>
           </div>
         )}
 
-        {/* STEP 3: FIRST NEXT STEP */}
+        {/* STEP 3: Working Mode */}
         {step === 3 && (
-          <div>
-            <h3 className="font-serif text-2xl sm:text-3xl font-bold mb-2">
-              Choose Your Next Step
-            </h3>
-            <p className="text-sm text-stone-600 mb-5 font-normal">
-              The flagship principle of The Reset: one clear, manageable action you can take to make tangible progress.
-            </p>
-
-            <div className="space-y-4 mb-6">
-              <div className="p-4 rounded-2xl bg-white border border-stone-200">
-                <span className="text-[10px] uppercase font-semibold tracking-wider text-[#2F5D47]">
-                  Supports Anchor Goal
-                </span>
-                <p className="text-sm font-bold text-[#151817] mt-0.5">{goalTitle}</p>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
-                  Immediate Next Action
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={actionTitle}
-                  onChange={(e) => setActionTitle(e.target.value)}
-                  placeholder="e.g. Schedule 15 minutes to review monthly expenses"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600 mb-1">
-                  Target Due Date
-                </label>
-                <input
-                  type="date"
-                  value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-sm"
-                />
-              </div>
+          <div className="space-y-4">
+            <div>
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#151817]">
+                How do you prefer to move forward?
+              </h3>
+              <p className="text-xs sm:text-sm text-stone-600 mt-1 font-normal">
+                Choose your working style. You can adjust this whenever you like.
+              </p>
             </div>
 
-            <div className="flex gap-3">
+            <div className="space-y-2.5 pt-1">
+              {workingModes.map((mode) => {
+                const Icon = mode.icon;
+                const isSelected = selectedMode === mode.id;
+                return (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    onClick={() => setSelectedMode(mode.id as any)}
+                    className={`w-full p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
+                      isSelected
+                        ? 'border-[#193B2B] bg-white ring-2 ring-[#193B2B]/15 shadow-2xs'
+                        : 'border-stone-200 bg-white/60 hover:bg-white hover:border-stone-300'
+                    }`}
+                  >
+                    <div
+                      className={`p-2 rounded-xl shrink-0 ${
+                        isSelected ? 'bg-[#193B2B] text-[#ECFCCB]' : 'bg-stone-100 text-stone-600'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-bold text-xs sm:text-sm text-stone-900">{mode.title}</p>
+                      <p className="text-[11px] text-stone-500 leading-snug mt-0.5">{mode.desc}</p>
+                    </div>
+                    {isSelected && <Check className="w-4 h-4 text-[#193B2B] shrink-0 mt-1" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="pt-4 flex items-center justify-between border-t border-stone-200/80">
               <button
                 type="button"
                 onClick={() => setStep(2)}
                 disabled={saving}
-                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider"
+                className="px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-stone-700 text-xs font-semibold uppercase tracking-wider cursor-pointer hover:bg-stone-50"
               >
                 Back
               </button>
               <button
                 type="button"
-                onClick={handleFinish}
+                onClick={() => completeWithData(false)}
                 disabled={saving}
-                className="w-2/3 py-3 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
+                className="px-6 py-3 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all shadow-md active:scale-[0.98] disabled:opacity-50"
               >
-                {saving ? <span>Launching Companion...</span> : <span>Enter Companion</span>}
+                <span>{saving ? 'Saving...' : 'Enter My Reset'}</span>
+                <ArrowRight className="w-4 h-4 text-[#A3E635]" />
               </button>
             </div>
           </div>

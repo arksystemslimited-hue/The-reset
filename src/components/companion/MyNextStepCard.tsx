@@ -228,20 +228,23 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
 
   if (!action) {
     return (
-      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-stone-200/90 shadow-xs text-center">
-        <div className="w-12 h-12 rounded-2xl bg-[#ECFCCB] text-[#1B3629] flex items-center justify-center mx-auto mb-3 border border-[#A3E635]/40">
-          <Sparkles className="w-6 h-6 text-[#1B3629]" />
+      <div className="p-7 sm:p-9 rounded-3xl bg-white border border-stone-200/90 shadow-xs text-center">
+        <div className="w-12 h-12 rounded-2xl bg-[#ECFCCB] text-[#193B2B] flex items-center justify-center mx-auto mb-3 border border-[#A3E635]/40">
+          <Sparkles className="w-6 h-6 text-[#193B2B]" />
         </div>
+        <span className="text-[10px] uppercase font-bold tracking-widest text-[#193B2B] bg-[#ECFCCB]/80 px-2.5 py-0.5 rounded-md inline-block mb-2">
+          Daily Intention
+        </span>
         <h3 className="font-display text-xl sm:text-2xl font-bold text-[#151817]">
-          Ready for your next step?
+          What matters most today?
         </h3>
         <p className="text-xs sm:text-sm text-stone-600 max-w-md mx-auto mt-1 mb-5 font-normal">
-          Choose one small action that moves something important forward.
+          Choose one meaningful action. You don&apos;t have to do everything today.
         </p>
         <button
           onClick={onAddNewAction}
           type="button"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white font-semibold text-xs uppercase tracking-wider transition-all shadow-sm cursor-pointer active:scale-[0.98]"
+          className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white font-semibold text-xs uppercase tracking-wider transition-all shadow-sm cursor-pointer active:scale-[0.98]"
         >
           <Plus className="w-4 h-4 text-[#A3E635]" />
           <span>Choose my next step</span>
@@ -253,8 +256,8 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
   return (
     <>
       {celebrationMessage && (
-        <div className="mb-4 p-3.5 rounded-2xl bg-[#1B3629] text-white text-xs sm:text-sm flex items-center gap-2.5 shadow-md animate-in slide-in-from-top-2">
-          <Sparkles className="w-4 h-4 text-[#D4AF37] shrink-0" />
+        <div className="mb-4 p-3.5 rounded-2xl bg-[#193B2B] text-white text-xs sm:text-sm flex items-center gap-2.5 shadow-md animate-in slide-in-from-top-2">
+          <Sparkles className="w-4 h-4 text-[#A3E635] shrink-0" />
           <span className="font-medium">{celebrationMessage}</span>
         </div>
       )}
@@ -262,28 +265,32 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
       {/* Main Focus Card */}
       <section
         aria-labelledby="next-step-title"
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-white to-[#FAF8F5] border-2 border-[#1B3629]/15 shadow-md p-6 sm:p-8 transition-all hover:border-[#1B3629]/30"
+        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-white to-[#FAF8F5] border-2 border-[#193B2B]/20 shadow-md p-6 sm:p-8 transition-all hover:border-[#193B2B]/35"
       >
         {/* Subtle decorative glow */}
-        <div className="absolute top-0 right-0 w-36 h-36 bg-[#1B3629]/5 rounded-bl-full pointer-events-none" />
+        <div className="absolute top-0 right-0 w-36 h-36 bg-[#193B2B]/5 rounded-bl-full pointer-events-none" />
 
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-[#1B3629] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em]">
-              My Next Step
+            <span className="px-3 py-1 rounded-full bg-[#193B2B] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em]">
+              What matters most today
             </span>
             {action.size === 'micro' && (
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#1B3629] text-[10px] font-semibold">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#193B2B] text-[10px] font-semibold">
                 Micro-step
               </span>
             )}
           </div>
 
           <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-600 bg-stone-100/80 px-3 py-1 rounded-full">
-            <Calendar className="w-3.5 h-3.5 text-[#1B3629]" />
+            <Calendar className="w-3.5 h-3.5 text-[#193B2B]" />
             <span className="tabular-nums">{formatDue(action.dueDate)}</span>
           </div>
         </div>
+
+        <p className="text-xs text-stone-500 mb-3 font-normal">
+          Choose one meaningful action. You don&apos;t have to do everything today.
+        </p>
 
         {/* Action Title */}
         <h3
@@ -312,9 +319,9 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
           <button
             onClick={() => setConfirmDoneOpen(true)}
             type="button"
-            className="px-6 py-3.5 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+            className="px-6 py-3.5 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
           >
-            <CheckCircle2 className="w-4 h-4 text-[#D4AF37]" />
+            <CheckCircle2 className="w-4 h-4 text-[#A3E635]" />
             <span>Mark as Done</span>
           </button>
 

@@ -53,19 +53,28 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-200">
       {/* Welcome & Stage Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-stone-200/90 pb-5">
         <div>
-          <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-[#1B3629]">
-            The Reset Companion • {profile.track === 'team' ? 'Team Cohort' : 'Individual Track'}
-          </span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#151817]">
-            Hello, {profile.displayName || 'Friend'}
+          <div className="flex items-center gap-2 mb-1.5">
+            <span className="text-[11px] font-bold tracking-[0.18em] uppercase text-[#193B2B]">
+              My Reset
+            </span>
+            <span className="text-stone-300">•</span>
+            <span className="text-[11px] text-stone-500 font-medium">
+              Hello, {profile.displayName || 'Friend'}
+            </span>
+          </div>
+          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-[#151817] tracking-tight">
+            Your growth, in motion.
           </h2>
+          <p className="text-xs sm:text-sm text-stone-600 mt-1 font-normal">
+            Small steps. Clear priorities. A life that moves forward.
+          </p>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="px-3 py-1.5 rounded-full bg-[#FAF8F5] border border-stone-200 text-xs font-semibold text-stone-700 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
-            <span>Stage 1: REFLECT & REBUILD</span>
+        <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+          <div className="px-3.5 py-1.5 rounded-full bg-white border border-stone-200/90 text-xs font-semibold text-stone-700 flex items-center gap-2 shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-[#193B2B] animate-pulse"></span>
+            <span className="text-[11px] uppercase tracking-wider text-stone-800">Stage 1: REFLECT &amp; REBUILD</span>
           </div>
         </div>
       </div>

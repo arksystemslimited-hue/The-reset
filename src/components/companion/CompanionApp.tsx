@@ -434,8 +434,8 @@ export const CompanionApp: React.FC<CompanionAppProps> = ({ onBackToPublic }) =>
   if (authLoading) {
     return (
       <div className="min-h-screen bg-[#FAF8F5] flex flex-col items-center justify-center p-4">
-        <Loader2 className="w-8 h-8 text-[#1B3629] animate-spin mb-3" />
-        <p className="font-serif text-lg font-bold text-[#151817]">The Reset Companion</p>
+        <Loader2 className="w-8 h-8 text-[#193B2B] animate-spin mb-3" />
+        <p className="font-display text-lg font-bold text-[#151817]">The Reset</p>
         <p className="text-xs text-stone-500">Checking authenticated session...</p>
       </div>
     );
@@ -444,7 +444,7 @@ export const CompanionApp: React.FC<CompanionAppProps> = ({ onBackToPublic }) =>
   // GATE: NOT SIGNED IN
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-[#FAF8F5] flex flex-col justify-between p-4 sm:p-8 selection:bg-[#1B3629] selection:text-white">
+      <div className="min-h-screen bg-[#FAF8F5] flex flex-col justify-between p-4 sm:p-8 selection:bg-[#193B2B] selection:text-white">
         {/* Top return */}
         <div className="max-w-md mx-auto w-full pt-4">
           <button
@@ -459,37 +459,41 @@ export const CompanionApp: React.FC<CompanionAppProps> = ({ onBackToPublic }) =>
         {/* Auth Gate Card */}
         <div className="max-w-md mx-auto w-full my-auto py-8">
           <div className="p-8 sm:p-10 rounded-3xl bg-white border border-stone-200/90 shadow-xl text-center space-y-5">
-            <div className="w-14 h-14 rounded-2xl bg-[#FAF8F5] text-[#1B3629] border border-stone-200 flex items-center justify-center mx-auto shadow-2xs">
-              <Compass className="w-7 h-7" />
+            <div className="w-14 h-14 rounded-2xl bg-[#FAF8F5] border border-stone-200 flex items-center justify-center mx-auto shadow-2xs p-2">
+              <img
+                src="/the-reset-symbol.png"
+                alt="The Reset symbol"
+                className="w-10 h-10 object-contain"
+              />
             </div>
 
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#1B3629]">
-                Private Participant Portal
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#193B2B]">
+                The Reset Platform
               </span>
-              <h2 className="font-serif text-3xl font-bold text-[#151817] mt-1">
-                The Reset Companion
+              <h2 className="font-display text-3xl font-bold text-[#151817] mt-1">
+                My Reset
               </h2>
               <p className="text-xs sm:text-sm text-stone-600 font-normal mt-2 leading-relaxed">
-                Your next step. Your progress. Your people.
+                Small steps. Clear priorities. A life that moves forward.
               </p>
             </div>
 
             <p className="text-xs text-stone-500 font-normal border-y border-stone-100 py-3">
-              Only authenticated participants may access private 90-day tracking, recovery protocols, and shared team cohorts.
+              Sign in to access your personal action plan, 90-day continuity goals, communities, and accountability circles.
             </p>
 
             <button
               onClick={() => setAuthModalOpen(true)}
               type="button"
-              className="w-full py-4 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
+              className="w-full py-4 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
             >
-              <span>Sign In / Enter Companion</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Sign In / Enter My Reset</span>
+              <ArrowRight className="w-4 h-4 text-[#A3E635]" />
             </button>
 
             <div className="pt-2 flex items-center justify-center gap-2 text-[11px] text-stone-500">
-              <ShieldCheck className="w-4 h-4 text-[#2F5D47]" />
+              <ShieldCheck className="w-4 h-4 text-[#193B2B]" />
               <span>Zero data sharing with advertisers or sponsors.</span>
             </div>
           </div>
@@ -527,18 +531,11 @@ export const CompanionApp: React.FC<CompanionAppProps> = ({ onBackToPublic }) =>
 
   // MAIN AUTHENTICATED COMPANION EXPERIENCE
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#151817] flex flex-col pb-20 md:pb-12 selection:bg-[#1B3629] selection:text-white">
+    <div className="min-h-screen bg-[#FAF8F5] text-[#151817] flex flex-col pb-20 md:pb-12 selection:bg-[#193B2B] selection:text-white">
       {/* Top Navigation */}
       <CompanionNav
         activeTab={activeTab}
-        onTabChange={(tab) => {
-          if (tab === 'plan') {
-            setEditingGoal(null);
-            setGoalWizardOpen(true);
-          } else {
-            setActiveTab(tab);
-          }
-        }}
+        onTabChange={(tab) => setActiveTab(tab)}
         profile={profile}
         onBackToPublic={onBackToPublic}
         onSignOut={handleSignOut}

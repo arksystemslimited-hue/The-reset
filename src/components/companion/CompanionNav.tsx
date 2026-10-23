@@ -62,18 +62,25 @@ export const CompanionNav: React.FC<CompanionNavProps> = ({
 
             <div className="h-4 w-px bg-stone-300 hidden sm:block" />
 
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-display font-bold text-base sm:text-lg text-[#151817] tracking-tight">
-                  The Reset Companion
-                </span>
-                <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-md bg-[#193B2B] text-[#ECFCCB] tracking-wider">
-                  {enrolmentLabel}
-                </span>
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/the-reset-symbol.png"
+                alt="The Reset brand symbol"
+                className="w-7 h-7 sm:w-8 sm:h-8 object-contain"
+              />
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-display font-bold text-base sm:text-lg text-[#151817] tracking-tight">
+                    The Reset
+                  </span>
+                  <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-md bg-[#193B2B] text-[#ECFCCB] tracking-wider">
+                    {enrolmentLabel}
+                  </span>
+                </div>
+                <p className="text-[11px] text-stone-500 hidden sm:block">
+                  Your growth, in motion.
+                </p>
               </div>
-              <p className="text-[11px] text-stone-500 hidden sm:block">
-                Your next step. Your progress. Your people.
-              </p>
             </div>
           </div>
 
