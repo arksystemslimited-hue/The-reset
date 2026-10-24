@@ -1,0 +1,10 @@
+[
+  {
+    "id": "audit_1792881693767_la16w",
+    "action": "admin_login_passcode",
+    "actorEmail": "thereset.startwiser@gmail.com",
+    "targetId": "admin_passcode",
+    "details": "Admin session verified via passcode",
+    "timestamp": "2026-10-24T22:41:33.767Z"
+  }
+]

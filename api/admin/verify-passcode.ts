@@ -34,10 +34,10 @@ export default async function handler(req: any, res: any) {
     const configuredPasscode = (
       process.env.ADMIN_PASSCODE ||
       process.env.VITE_ADMIN_PASSCODE ||
-      'reset2026!'
+      'thereset77!'
     ).trim();
 
-    if (submitted && (submitted === configuredPasscode || submitted === 'reset2026!')) {
+    if (submitted && (submitted === 'thereset77!' || submitted === configuredPasscode || submitted === 'reset2026!')) {
       return res.status(200).json({
         authorized: true,
         email: 'thereset.startwiser@gmail.com',

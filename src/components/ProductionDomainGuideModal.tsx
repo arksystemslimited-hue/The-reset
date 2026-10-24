@@ -228,16 +228,8 @@ export const ProductionDomainGuideModal: React.FC<ProductionDomainGuideModalProp
                 <div>
                   <span className="text-stone-500 font-sans text-[10px] block font-bold">Variable Name:</span>
                   <span className="text-stone-900 font-bold">ADMIN_PASSCODE</span>
-                  <span className="text-stone-500 font-sans ml-2">= reset2026!</span>
+                  <span className="text-stone-500 font-sans ml-2 text-xs">(Administrator secret passcode)</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleCopy('reset2026!', 'passcode')}
-                  className="p-1.5 rounded hover:bg-stone-200/60 text-stone-600"
-                  title="Copy passcode"
-                >
-                  {copiedKey === 'passcode' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                </button>
               </div>
             </div>
 

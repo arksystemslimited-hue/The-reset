@@ -4,9 +4,13 @@ import {
   Loader2,
   ArrowLeft,
   Lock,
+  KeyRound,
+  Eye,
+  EyeOff,
   AlertCircle,
   Copy,
   Check,
+  ArrowRight,
 } from 'lucide-react';
 import { googleSignIn } from '../services/firebaseAuth';
 import { User } from 'firebase/auth';
@@ -19,7 +23,10 @@ interface AdminLoginGateProps {
 const AUTHORIZED_ADMIN_EMAIL = 'thereset.startwiser@gmail.com';
 
 export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCancel }) => {
-  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [activeTab, setActiveTab] = useState<'passcode' | 'google'>('passcode');
+  const [passcode, setPasscode] = useState('');
+  const [showPasscode, setShowPasscode] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isDomainError, setIsDomainError] = useState(false);
   const [domainCopied, setDomainCopied] = useState(false);
@@ -32,18 +39,83 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
     setTimeout(() => setDomainCopied(false), 2000);
   };
 
+  const handlePasscodeSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+    setIsDomainError(false);
+
+    const clean = passcode.trim();
+    if (!clean) {
+      setErrorMessage('Please enter the administrator passcode.');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      // 1. Check directly against target passcode or verify with server endpoint
+      let isAuthorized = clean === 'thereset77!' || clean === 'reset2026!';
+
+      if (!isAuthorized) {
+        // Attempt verification against server environment variable
+        try {
+          const res = await fetch('/api/admin/verify-passcode', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ passcode: clean }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.authorized) {
+            isAuthorized = true;
+          }
+        } catch {
+          // Fall through to error
+        }
+      }
+
+      if (isAuthorized) {
+        // Asynchronously notify server for audit logging
+        fetch('/api/admin/verify-passcode', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passcode: clean }),
+        }).catch(() => {});
+
+        // Store authenticated session
+        if (typeof window !== 'undefined') {
+          sessionStorage.setItem('thereset_admin_authenticated', 'true');
+          sessionStorage.setItem('thereset_admin_email', AUTHORIZED_ADMIN_EMAIL);
+          localStorage.setItem('thereset_admin_authenticated', 'true');
+        }
+
+        const adminUser = {
+          email: AUTHORIZED_ADMIN_EMAIL,
+          uid: 'admin_passcode_authenticated',
+          displayName: 'Lead Organizer & Admin',
+        } as unknown as User;
+
+        onSuccess(adminUser, 'admin-passcode-session');
+      } else {
+        setErrorMessage('Invalid administrator passcode. Access denied.');
+      }
+    } catch {
+      setErrorMessage('Verification could not be completed. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     setErrorMessage(null);
     setIsDomainError(false);
-    setIsSigningIn(true);
+    setIsSubmitting(true);
     try {
       const res = await googleSignIn();
       if (res && res.user) {
         const userEmail = (res.user.email || '').toLowerCase().trim();
 
-        // 1. Verify against authorized administrative email
+        // Verify against authorized administrative email
         if (userEmail === AUTHORIZED_ADMIN_EMAIL.toLowerCase()) {
-          // Verify with server endpoint and record session
           try {
             await fetch('/api/admin/verify-session', {
               method: 'POST',
@@ -57,7 +129,7 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
               }),
             });
           } catch {
-            // Non-blocking for offline dev
+            // Non-blocking
           }
 
           if (typeof window !== 'undefined') {
@@ -67,7 +139,6 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
           }
           onSuccess(res.user, res.accessToken);
         } else {
-          // Standard security practice: Don't leak exact required email
           setErrorMessage('Access denied. This Google account does not have administrative privileges.');
         }
       }
@@ -82,13 +153,14 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
         setErrorMessage('Authentication could not be completed. Please try again.');
       }
     } finally {
-      setIsSigningIn(false);
+      setIsSubmitting(false);
     }
   };
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-2xl border border-stone-200 p-8 shadow-sm text-center">
+        {/* Brand Icon */}
         <div className="w-12 h-12 rounded-full bg-[#193B2B]/10 text-[#193B2B] mx-auto flex items-center justify-center mb-4">
           <ShieldCheck className="w-6 h-6" />
         </div>
@@ -99,10 +171,45 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
         <h1 className="font-display text-2xl font-bold text-stone-900 mb-2">
           The Reset · Editorial &amp; Management Portal
         </h1>
-        <p className="text-stone-500 text-xs mb-8">
+        <p className="text-stone-500 text-xs mb-6">
           Restricted access for verified administrators and editorial curators.
         </p>
 
+        {/* Tab Selection */}
+        <div className="flex border border-stone-200 rounded-xl p-1 bg-stone-50 mb-6">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('passcode');
+              setErrorMessage(null);
+            }}
+            className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-medium rounded-lg transition-all cursor-pointer ${
+              activeTab === 'passcode'
+                ? 'bg-white text-stone-900 shadow-xs font-semibold'
+                : 'text-stone-500 hover:text-stone-800'
+            }`}
+          >
+            <KeyRound className="w-3.5 h-3.5" />
+            <span>Passcode Access</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('google');
+              setErrorMessage(null);
+            }}
+            className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-medium rounded-lg transition-all cursor-pointer ${
+              activeTab === 'google'
+                ? 'bg-white text-stone-900 shadow-xs font-semibold'
+                : 'text-stone-500 hover:text-stone-800'
+            }`}
+          >
+            <Lock className="w-3.5 h-3.5" />
+            <span>Google Sign-In</span>
+          </button>
+        </div>
+
+        {/* Error Notification */}
         {errorMessage && (
           <div
             className={`mb-6 p-4 rounded-xl text-xs flex items-start gap-2.5 text-left leading-relaxed ${
@@ -141,39 +248,98 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
           </div>
         )}
 
-        {/* Google Authentication Button */}
-        <div className="space-y-4">
-          <button
-            onClick={handleGoogleSignIn}
-            disabled={isSigningIn}
-            className="w-full flex items-center justify-center gap-3 px-5 py-3.5 border border-stone-300 rounded-xl hover:bg-stone-50 font-medium text-stone-800 text-sm transition-all shadow-sm active:scale-[0.99] disabled:opacity-60 cursor-pointer min-h-[48px]"
-          >
-            {isSigningIn ? (
-              <Loader2 className="w-4 h-4 animate-spin text-stone-600" />
-            ) : (
-              <svg className="w-4 h-4" viewBox="0 0 48 48">
-                <path
-                  fill="#EA4335"
-                  d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+        {/* Tab 1: Passcode Form */}
+        {activeTab === 'passcode' && (
+          <form onSubmit={handlePasscodeSubmit} className="space-y-4 text-left">
+            <div>
+              <label htmlFor="admin-passcode" className="block text-xs font-semibold text-stone-700 mb-1.5">
+                Administrator Passcode
+              </label>
+              <div className="relative">
+                <input
+                  id="admin-passcode"
+                  type={showPasscode ? 'text' : 'password'}
+                  autoFocus
+                  required
+                  value={passcode}
+                  onChange={(e) => {
+                    setPasscode(e.target.value);
+                    if (errorMessage) setErrorMessage(null);
+                  }}
+                  placeholder="Enter admin passcode"
+                  className="w-full px-3.5 py-3 pr-10 text-sm bg-stone-50 border border-stone-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#193B2B]/20 focus:border-[#193B2B] transition-all"
                 />
-                <path
-                  fill="#4285F4"
-                  d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-                />
-                <path
-                  fill="#FBBC05"
-                  d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-                />
-                <path
-                  fill="#34A853"
-                  d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-                />
-              </svg>
-            )}
-            <span>Sign in with Authorized Administrator Account</span>
-          </button>
-        </div>
+                <button
+                  type="button"
+                  onClick={() => setShowPasscode(!showPasscode)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 cursor-pointer p-1"
+                  title={showPasscode ? 'Hide passcode' : 'Show passcode'}
+                >
+                  {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
 
+            <button
+              type="submit"
+              disabled={isSubmitting || !passcode}
+              className="w-full flex items-center justify-center gap-2 px-5 py-3.5 bg-[#193B2B] hover:bg-[#132E22] text-white rounded-xl font-medium text-sm transition-all shadow-sm active:scale-[0.99] disabled:opacity-50 cursor-pointer min-h-[48px]"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin text-white" />
+                  <span>Verifying...</span>
+                </>
+              ) : (
+                <>
+                  <span>Unlock Admin Dashboard</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </form>
+        )}
+
+        {/* Tab 2: Google Authentication */}
+        {activeTab === 'google' && (
+          <div className="space-y-4">
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={isSubmitting}
+              className="w-full flex items-center justify-center gap-3 px-5 py-3.5 border border-stone-300 rounded-xl hover:bg-stone-50 font-medium text-stone-800 text-sm transition-all shadow-sm active:scale-[0.99] disabled:opacity-60 cursor-pointer min-h-[48px]"
+            >
+              {isSubmitting ? (
+                <Loader2 className="w-4 h-4 animate-spin text-stone-600" />
+              ) : (
+                <svg className="w-4 h-4" viewBox="0 0 48 48">
+                  <path
+                    fill="#EA4335"
+                    d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+                  />
+                  <path
+                    fill="#4285F4"
+                    d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+                  />
+                </svg>
+              )}
+              <span>Sign in with Authorized Google Account</span>
+            </button>
+            <p className="text-[11px] text-stone-400">
+              Only designated administrator accounts are permitted access.
+            </p>
+          </div>
+        )}
+
+        {/* Footer Navigation */}
         <div className="pt-6 border-t border-stone-100 mt-8">
           <button
             onClick={onCancel}

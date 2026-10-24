@@ -154,7 +154,7 @@ export const RegistrationForm: React.FC = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-admin-passcode': 'reset2026!',
+          'x-admin-passcode': 'thereset77!',
         },
         body: JSON.stringify({
           toEmail: submittedData.email,
