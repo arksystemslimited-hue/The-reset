@@ -114,12 +114,19 @@ export async function sendWelcomeEmail(params: SendWelcomeEmailParams): Promise<
     `Once you complete payment, please forward your M-Pesa confirmation message or drop us a quick text on WhatsApp:`,
     `👉 WhatsApp Line: ${whatsAppNumber} (https://wa.me/254722161957)`,
     ``,
+    `------------------------------------------------------------`,
+    `📢 STEP 3: JOIN THE RESET WHATSAPP CHANNEL`,
+    `------------------------------------------------------------`,
+    `Stay connected and inspired! Receive daily morning reflection prompts, gathering reminders, and cohort updates directly on WhatsApp:`,
+    `👉 Official WhatsApp Channel: https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B`,
+    ``,
     `We can't wait to walk this intentional journey with you. Get ready for a month of breakthrough clarity, deep alignment, and purposeful action!`,
     ``,
     `With warmth, energy, and excitement,`,
     `The Reset Team`,
-    `thereset.startwiser@gmail.com`,
-    `WhatsApp: ${whatsAppNumber}`,
+    `Email: thereset.startwiser@gmail.com`,
+    `WhatsApp Line: ${whatsAppNumber}`,
+    `Official WhatsApp Channel: https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B`,
   ].join('\r\n');
 
   const rfc2822 = [

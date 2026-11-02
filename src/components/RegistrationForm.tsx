@@ -510,16 +510,38 @@ export const RegistrationForm: React.FC = () => {
               </div>
             </div>
 
-            {/* Direct WhatsApp Action */}
+            {/* Step 3: Join Official WhatsApp Channel */}
+            <div className="bg-[#542F3A] text-white border border-[#3E212A] rounded-2xl p-5 sm:p-6 mb-6 shadow-md relative overflow-hidden">
+              <div className="flex items-center gap-2 mb-2 text-[#E9BBA7] text-[11px] font-bold uppercase tracking-wider">
+                <span>Step 3: Official Community Broadcast</span>
+              </div>
+              <h3 className="font-display text-lg sm:text-xl font-bold text-[#F7F2EA] mb-1.5">
+                Join The Reset WhatsApp Channel
+              </h3>
+              <p className="text-xs sm:text-sm text-[#F7F2EA]/85 leading-relaxed mb-4">
+                Stay in motion throughout your 30-day journey! Receive daily morning reflection prompts, live salon reminders, and cohort updates directly on WhatsApp.
+              </p>
+              <a
+                href="https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3.5 px-4 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs sm:text-sm tracking-wide rounded-xl shadow-md flex items-center justify-center gap-2 transition-all duration-150 active:scale-[0.99] min-h-[46px]"
+              >
+                <MessageCircle className="w-4 h-4 fill-white" aria-hidden="true" />
+                <span>Join Official WhatsApp Channel</span>
+              </a>
+            </div>
+
+            {/* Direct WhatsApp Action for Payment Confirmation */}
             <div className="space-y-3 mb-6">
               <a
                 href={`https://wa.me/254722161957?text=${waMessage}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3.5 sm:py-4 px-4 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-semibold text-sm rounded-xl shadow-sm flex items-center justify-center gap-2.5 transition-all duration-150 active:scale-[0.99] min-h-[48px]"
+                className="w-full py-3 sm:py-3.5 px-4 bg-white hover:bg-[#F7F2EA] text-[#542F3A] border border-[#E2D9C8] font-semibold text-xs sm:text-sm rounded-xl shadow-2xs flex items-center justify-center gap-2 transition-all duration-150 active:scale-[0.99] min-h-[44px]"
               >
-                <MessageCircle className="w-4 h-4 fill-white" aria-hidden="true" />
-                <span>Send Payment Confirmation on WhatsApp</span>
+                <MessageCircle className="w-4 h-4 text-[#25D366]" aria-hidden="true" />
+                <span>Forward Payment Confirmation (+254 722 161 957)</span>
               </a>
 
               <p className="text-center text-xs text-[#54504B]">

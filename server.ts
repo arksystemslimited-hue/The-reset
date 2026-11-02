@@ -261,7 +261,7 @@ app.post('/api/register', async (req, res) => {
       emailDispatched: false,
     };
 
-    // Attempt background email dispatch via unified transactional email module
+    // 1. Attempt background email dispatch to participant
     let emailSent = false;
     let emailMessageId: string | null = null;
     let emailError: string | null = null;
@@ -281,6 +281,27 @@ app.post('/api/register', async (req, res) => {
       console.warn('Server-side email dispatch notice:', emailResult.error);
     }
 
+    // 2. Immediate Organizer notification alert to thereset.startwiser@gmail.com
+    let organizerAlertSent = false;
+    try {
+      const alertResult = await sendTransactionalEmail({
+        toEmail: TARGET_ORGANIZER_EMAIL,
+        toName: 'The Reset Admin',
+        type: 'organizer_registration_alert',
+        registrantName: trimmedName,
+        registrantEmail: trimmedEmail,
+        registrantPhone: trimmedPhone,
+        registrationId: newRecord.id,
+        registeredAt: timestamp,
+      });
+      organizerAlertSent = alertResult.success;
+      if (!alertResult.success) {
+        console.warn('Organizer registration alert notice:', alertResult.error);
+      }
+    } catch (alertErr) {
+      console.warn('Organizer alert dispatch error:', alertErr);
+    }
+
     // Save registration
     try {
       const current = JSON.parse(fs.readFileSync(REGISTRATIONS_FILE, 'utf-8'));
@@ -296,6 +317,7 @@ app.post('/api/register', async (req, res) => {
       success: true,
       registrationId: newRecord.id,
       emailSent,
+      organizerAlertSent,
       emailMessageId,
       emailError,
       diagnostics: {

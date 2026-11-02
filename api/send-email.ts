@@ -3,7 +3,7 @@ import nodemailer from 'nodemailer';
 export interface SendEmailPayload {
   toEmail: string;
   toName?: string;
-  type?: 'registration_confirmation' | 'welcome' | 'test' | 'companion_reminder' | 'custom';
+  type?: 'registration_confirmation' | 'welcome' | 'test' | 'companion_reminder' | 'organizer_registration_alert' | 'custom';
   subject?: string;
   text?: string;
   html?: string;
@@ -12,6 +12,11 @@ export interface SendEmailPayload {
   dueDate?: string;
   goalTitle?: string;
   category?: string;
+  registrantName?: string;
+  registrantEmail?: string;
+  registrantPhone?: string;
+  registrationId?: string;
+  registeredAt?: string;
 }
 
 const DEFAULT_ORGANIZER_EMAIL = 'thereset.startwiser@gmail.com';
@@ -170,12 +175,19 @@ export function buildWelcomeEmailContent(name: string, isTest = false) {
     `Once you complete payment, please forward your M-Pesa confirmation message or drop us a quick text on WhatsApp:`,
     `👉 WhatsApp Line: +254 722 161 957 (https://wa.me/254722161957)`,
     ``,
+    `------------------------------------------------------------`,
+    `📢 STEP 3: JOIN THE RESET WHATSAPP CHANNEL`,
+    `------------------------------------------------------------`,
+    `Stay connected, in motion, and inspired! Receive daily morning reflection prompts, live salon reminders, and cohort updates directly on WhatsApp:`,
+    `👉 Official WhatsApp Channel: https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B`,
+    ``,
     `We can't wait to walk this intentional journey with you. Get ready for a month of breakthrough clarity, deep alignment, and purposeful action!`,
     ``,
     `With warmth, energy, and excitement,`,
     `The Reset Team`,
     `thereset.startwiser@gmail.com`,
     `WhatsApp: +254 722 161 957`,
+    `WhatsApp Channel: https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B`,
   ].join('\r\n');
 
   const html = `
@@ -323,13 +335,29 @@ export function buildWelcomeEmailContent(name: string, isTest = false) {
         </p>
       </div>
 
+      <!-- Official WhatsApp Channel Invite -->
+      <div style="background-color: #F7F2EA; border: 1.5px solid #C96B4B; border-radius: 16px; padding: 22px 20px; margin-bottom: 26px; text-align: center;">
+        <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: #542F3A; display: block; margin-bottom: 6px;">
+          📢 Step 3: Official Community Broadcast
+        </span>
+        <h3 style="margin: 0 0 8px 0; font-size: 17px; font-weight: 700; color: #542F3A; font-family: Georgia, serif;">
+          Join The Reset WhatsApp Channel
+        </h3>
+        <p style="font-size: 13.5px; color: #54504B; margin: 0 0 16px 0; line-height: 1.5;">
+          Stay in motion throughout the 30 days! Receive daily morning reflection prompts, gathering reminders, and cohort updates.
+        </p>
+        <a href="https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B" target="_blank" style="display: inline-block; background-color: #25D366; color: #ffffff; text-decoration: none; padding: 13px 26px; border-radius: 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.3px; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);">
+          📢 Join The Reset WhatsApp Channel
+        </a>
+      </div>
+
       <!-- WhatsApp Confirmation Action Button -->
       <div style="text-align: center; margin-bottom: 28px;">
-        <a href="https://wa.me/254722161957?text=Hi!%20I%20have%20completed%20payment%20for%20The%20Reset%20%E2%80%94%20Q4%20Edition." target="_blank" style="display: inline-block; background-color: #25D366; color: #ffffff; text-decoration: none; padding: 14px 26px; border-radius: 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);">
+        <a href="https://wa.me/254722161957?text=Hi!%20I%20have%20completed%20payment%20for%20The%20Reset%20%E2%80%94%20Q4%20Edition." target="_blank" style="display: inline-block; background-color: #542F3A; color: #ffffff; text-decoration: none; padding: 14px 26px; border-radius: 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(84, 47, 58, 0.25);">
           💬 Send Payment Confirmation on WhatsApp
         </a>
         <p style="font-size: 12px; color: #78716C; margin-top: 10px; margin-bottom: 0;">
-          Or message us directly at <a href="tel:+254722161957" style="color: #1B3629; font-weight: 700;">+254 722 161 957</a> with any questions.
+          Or message us directly at <a href="tel:+254722161957" style="color: #542F3A; font-weight: 700;">+254 722 161 957</a> with any questions.
         </p>
       </div>
 
@@ -484,6 +512,109 @@ export function buildCompanionReminderEmail(params: {
   return { subject, plainText, html };
 }
 
+export function buildOrganizerAlertEmailContent(payload: {
+  registrantName?: string;
+  registrantEmail?: string;
+  registrantPhone?: string;
+  registrationId?: string;
+  registeredAt?: string;
+}) {
+  const registrantName = payload.registrantName || 'New Registrant';
+  const registrantEmail = payload.registrantEmail || 'No email provided';
+  const registrantPhone = payload.registrantPhone || 'No phone provided';
+  const registrationId = payload.registrationId || 'N/A';
+  const timeFormatted = payload.registeredAt || new Date().toLocaleString('en-KE', { timeZone: 'Africa/Nairobi' });
+  const subject = `🔔 New 30-Day Reset Registration: ${registrantName}`;
+
+  const plainText = [
+    `NEW 30-DAY RESET REGISTRATION RECEIVED`,
+    `=====================================`,
+    ``,
+    `Participant Name: ${registrantName}`,
+    `Email: ${registrantEmail}`,
+    `WhatsApp / Phone: ${registrantPhone}`,
+    `Registration ID: ${registrationId}`,
+    `Timestamp: ${timeFormatted}`,
+    ``,
+    `Payment Details Given to Registrant:`,
+    `- Paybill: 542542`,
+    `- Account Number: 02407742106150`,
+    `- Amount: KES 1,000`,
+    `- WhatsApp Channel: https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B`,
+    ``,
+    `Open the Admin Portal to view details:`,
+    `https://thereset.co.ke/admin`,
+  ].join('\r\n');
+
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>${subject}</title>
+</head>
+<body style="margin: 0; padding: 24px 12px; background-color: #F7F2EA; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #292725;">
+  <div style="max-width: 580px; margin: 0 auto; background-color: #ffffff; border-radius: 18px; border: 1px solid #E2D9C8; overflow: hidden; box-shadow: 0 10px 25px rgba(84, 47, 58, 0.08);">
+    
+    <div style="background-color: #542F3A; padding: 28px 24px; text-align: left; color: #ffffff;">
+      <span style="display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #E9BBA7; margin-bottom: 6px;">New Member Registration</span>
+      <h1 style="margin: 0; font-size: 22px; font-weight: 800; font-family: Georgia, serif; line-height: 1.3; color: #ffffff;">
+        ${registrantName} has registered for The Reset
+      </h1>
+    </div>
+
+    <div style="padding: 28px 24px;">
+      <p style="font-size: 14px; color: #54504B; margin: 0 0 20px 0;">
+        A new participant has just completed the registration form for the <strong>30-Day Reset (starting 15 November 2026)</strong>.
+      </p>
+
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 24px; background-color: #F7F2EA; border-radius: 12px; overflow: hidden; border: 1px solid #E2D9C8;">
+        <tr>
+          <td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B; width: 140px;">Full Name</td>
+          <td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 700; color: #542F3A;">${registrantName}</td>
+        </tr>
+        <tr>
+          <td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B;">Email Address</td>
+          <td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #292725;">
+            <a href="mailto:${registrantEmail}" style="color: #C96B4B; text-decoration: none;">${registrantEmail}</a>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B;">WhatsApp / Phone</td>
+          <td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #292725;">
+            <a href="https://wa.me/${registrantPhone.replace(/[^0-9]/g, '')}" target="_blank" style="color: #25D366; text-decoration: none; font-weight: 700;">
+              ${registrantPhone} 💬
+            </a>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B;">Registration Time</td>
+          <td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; color: #292725;">${timeFormatted}</td>
+        </tr>
+        <tr>
+          <td style="padding: 12px 16px; font-weight: 600; color: #54504B;">Expected Payment</td>
+          <td style="padding: 12px 16px; font-weight: 700; color: #542F3A;">KES 1,000 (Paybill: 542542 / Acc: 02407742106150)</td>
+        </tr>
+      </table>
+
+      <div style="text-align: center; margin: 26px 0;">
+        <a href="https://thereset.co.ke/admin" target="_blank" style="display: inline-block; background-color: #542F3A; color: #ffffff; text-decoration: none; padding: 12px 26px; border-radius: 12px; font-size: 13.5px; font-weight: 700;">
+          Open Admin Dashboard
+        </a>
+      </div>
+    </div>
+
+    <div style="border-top: 1px solid #E2D9C8; padding: 16px 24px; text-align: center; font-size: 11px; color: #8A857D;">
+      Automated organizer notification dispatched by The Reset Registration System.
+    </div>
+  </div>
+</body>
+</html>
+  `;
+
+  return { subject, plainText, html };
+}
+
 export async function sendTransactionalEmail(
   payload: SendEmailPayload
 ): Promise<{ success: boolean; messageId?: string; error?: string; portUsed?: number; diagnostics?: any }> {
@@ -494,7 +625,18 @@ export async function sendTransactionalEmail(
   let text = payload.text;
   let html = payload.html;
 
-  if (type === 'companion_reminder') {
+  if (type === 'organizer_registration_alert') {
+    const generated = buildOrganizerAlertEmailContent({
+      registrantName: payload.registrantName || toName,
+      registrantEmail: payload.registrantEmail,
+      registrantPhone: payload.registrantPhone,
+      registrationId: payload.registrationId,
+      registeredAt: payload.registeredAt,
+    });
+    subject = subject || generated.subject;
+    text = text || generated.plainText;
+    html = html || generated.html;
+  } else if (type === 'companion_reminder') {
     const generated = buildCompanionReminderEmail({
       toName,
       actionTitle: payload.actionTitle,

@@ -170,13 +170,24 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick, onNavigatePage }
             <ul className="space-y-2.5">
               <li>
                 <a
+                  href="https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors inline-flex items-center gap-1.5 text-white font-medium"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
+                  <span>Join our WhatsApp Channel</span>
+                </a>
+              </li>
+              <li>
+                <a
                   href="https://wa.me/254722161957"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-white transition-colors inline-flex items-center gap-1.5"
                 >
                   <MessageCircle className="w-3.5 h-3.5 text-[#E9BBA7]" />
-                  <span>WhatsApp: +254 722 161 957</span>
+                  <span>Direct Chat: +254 722 161 957</span>
                 </a>
               </li>
               <li>
