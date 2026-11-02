@@ -3,14 +3,11 @@ import { User } from 'firebase/auth';
 import { initAuth } from './services/firebaseAuth';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { AboutSection } from './components/AboutSection';
 import { FourPillarsSection } from './components/FourPillarsSection';
-import { TakeawaysSection } from './components/TakeawaysSection';
-import { ExpectationSection } from './components/ExpectationSection';
-import { AudienceSection } from './components/AudienceSection';
-import { ExplainerVideo } from './components/ExplainerVideo';
+import { FlagshipProgrammeSection } from './components/FlagshipProgrammeSection';
+import { GatheringsSection } from './components/GatheringsSection';
 import { TheCommonsLandingSection } from './components/TheCommonsLandingSection';
-import { DetailsSection } from './components/DetailsSection';
+import { AboutSection } from './components/AboutSection';
 import { FaqSection } from './components/FaqSection';
 import { RegistrationForm } from './components/RegistrationForm';
 import { Footer } from './components/Footer';
@@ -21,10 +18,12 @@ import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { CompanionApp } from './components/companion/CompanionApp';
 
 // SEO Dedicated Public Pages
+import { DiscoverPage } from './components/DiscoverPage';
 import { ProgrammePage } from './components/ProgrammePage';
 import { CommunityPage } from './components/CommunityPage';
 import { InsightsPage } from './components/InsightsPage';
 import { ArticleDetailPage } from './components/ArticleDetailPage';
+import { AboutPage } from './components/AboutPage';
 import { FaqPage } from './components/FaqPage';
 import { INSIGHTS_ARTICLES } from './data/insightsData';
 import { updatePageSeo } from './utils/seo';
@@ -84,11 +83,56 @@ export default function App() {
         canonicalUrl: 'https://thereset.co.ke/companion',
         noindex: true,
       });
+    } else if (currentPath === '/discover' || currentPath === '/discover/') {
+      updatePageSeo({
+        title: 'Discover The Reset | Four Pillars of Personal Growth',
+        description:
+          'Explore our four interconnected pillars: GROW, DISCOVER, CONNECT, and MOVE. Experiences, learning, and accountability for personal progress.',
+        canonicalUrl: 'https://thereset.co.ke/discover',
+        noindex: false,
+      });
+    } else if (
+      currentPath === '/experiences' ||
+      currentPath === '/experiences/' ||
+      currentPath === '/programme' ||
+      currentPath === '/programme/'
+    ) {
+      updatePageSeo({
+        title: 'Experiences & The 30-Day Reset | The Reset',
+        description:
+          'Guided 30-day cohort journey and intentional gatherings designed to help you reflect, rebuild habits, restore vitality, and realign your trajectory.',
+        canonicalUrl: 'https://thereset.co.ke/experiences',
+        noindex: false,
+      });
+    } else if (currentPath === '/about' || currentPath === '/about/') {
+      updatePageSeo({
+        title: 'About The Reset | A Space for Becoming',
+        description:
+          'Learn about our philosophy: Growth is ongoing. It is shaped by experiences, learning, relationships and decisions. We create spaces for people to explore and grow.',
+        canonicalUrl: 'https://thereset.co.ke/about',
+        noindex: false,
+      });
+    } else if (currentPath === '/community' || currentPath === '/community/') {
+      updatePageSeo({
+        title: 'Community Circles & Gatherings | The Reset',
+        description:
+          'Connect with thoughtful individuals, join reading circles, attend practical workshops, and grow together in a supportive environment.',
+        canonicalUrl: 'https://thereset.co.ke/community',
+        noindex: false,
+      });
+    } else if (currentPath === '/insights' || currentPath === '/insights/') {
+      updatePageSeo({
+        title: 'The Commons | Curated Insights, Essays & Ideas | The Reset',
+        description:
+          'Practical thinking, essays, book reflections, and frameworks across self-awareness, habits, health, and intentional living.',
+        canonicalUrl: 'https://thereset.co.ke/insights',
+        noindex: false,
+      });
     } else if (currentPath === '/') {
       updatePageSeo({
-        title: 'The Reset | Personal Growth, Well-Being & Community',
+        title: 'The Reset | A Space for Becoming. Your Growth, in Motion.',
         description:
-          'The Reset helps you reflect, build better habits, strengthen your well-being and work towards meaningful goals through guided experiences, practical resources and a supportive community.',
+          'A personal growth community bringing individuals together through meaningful experiences, practical learning, and intentional action across GROW, DISCOVER, CONNECT, and MOVE.',
         canonicalUrl: 'https://thereset.co.ke/',
         noindex: false,
       });
@@ -154,16 +198,7 @@ export default function App() {
   };
 
   const handleScrollToAbout = () => {
-    if (currentPath !== '/') {
-      navigateTo('/');
-      setTimeout(() => {
-        const el = document.getElementById('about');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
-    } else {
-      const el = document.getElementById('about');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }
+    navigateTo('/about');
   };
 
   // ROUTE 1: PRIVATE COMPANION WORKSPACE (/companion)
@@ -218,7 +253,7 @@ export default function App() {
 
     if (article) {
       return (
-        <div className="min-h-screen bg-[#FAF9F6] text-[#151817] flex flex-col font-sans selection:bg-[#193B2B] selection:text-white">
+        <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
           <ScrollProgressBar />
           <Header
             currentPath={currentPath}
@@ -242,10 +277,10 @@ export default function App() {
     }
   }
 
-  // ROUTE 4: INSIGHTS DIRECTORY (/insights)
-  if (currentPath === '/insights' || currentPath === '/insights/') {
+  // ROUTE 4: DISCOVER PAGE (/discover)
+  if (currentPath === '/discover' || currentPath === '/discover/') {
     return (
-      <div className="min-h-screen bg-[#FAF9F6] text-[#151817] flex flex-col font-sans selection:bg-[#193B2B] selection:text-white">
+      <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
         <ScrollProgressBar />
         <Header
           currentPath={currentPath}
@@ -254,10 +289,10 @@ export default function App() {
           onNavigatePage={(p) => navigateTo(p)}
         />
         <main className="flex-1">
-          <InsightsPage
+          <DiscoverPage
             onNavigateHome={() => navigateTo('/')}
-            onSelectArticle={(s) => navigateTo(`/insights/${s}`)}
             onNavigatePage={(p) => navigateTo(p)}
+            onReserveClick={handleScrollToRegister}
           />
         </main>
         <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
@@ -266,10 +301,15 @@ export default function App() {
     );
   }
 
-  // ROUTE 5: GUIDED PROGRAMME (/programme)
-  if (currentPath === '/programme' || currentPath === '/programme/') {
+  // ROUTE 5: EXPERIENCES & GUIDED PROGRAMME (/experiences or /programme)
+  if (
+    currentPath === '/experiences' ||
+    currentPath === '/experiences/' ||
+    currentPath === '/programme' ||
+    currentPath === '/programme/'
+  ) {
     return (
-      <div className="min-h-screen bg-[#FAF9F6] text-[#151817] flex flex-col font-sans selection:bg-[#193B2B] selection:text-white">
+      <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
         <ScrollProgressBar />
         <Header
           currentPath={currentPath}
@@ -294,7 +334,7 @@ export default function App() {
   // ROUTE 6: COMMUNITY & CIRCLES (/community)
   if (currentPath === '/community' || currentPath === '/community/') {
     return (
-      <div className="min-h-screen bg-[#FAF9F6] text-[#151817] flex flex-col font-sans selection:bg-[#193B2B] selection:text-white">
+      <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
         <ScrollProgressBar />
         <Header
           currentPath={currentPath}
@@ -316,10 +356,58 @@ export default function App() {
     );
   }
 
-  // ROUTE 7: FREQUENTLY ASKED QUESTIONS (/faq)
+  // ROUTE 7: THE COMMONS / INSIGHTS DIRECTORY (/insights)
+  if (currentPath === '/insights' || currentPath === '/insights/') {
+    return (
+      <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
+        <ScrollProgressBar />
+        <Header
+          currentPath={currentPath}
+          onScrollToRegister={handleScrollToRegister}
+          onNavigateCompanion={() => navigateTo('/companion')}
+          onNavigatePage={(p) => navigateTo(p)}
+        />
+        <main className="flex-1">
+          <InsightsPage
+            onNavigateHome={() => navigateTo('/')}
+            onSelectArticle={(s) => navigateTo(`/insights/${s}`)}
+            onNavigatePage={(p) => navigateTo(p)}
+          />
+        </main>
+        <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
+        <FloatingWhatsApp />
+      </div>
+    );
+  }
+
+  // ROUTE 8: ABOUT THE RESET (/about)
+  if (currentPath === '/about' || currentPath === '/about/') {
+    return (
+      <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
+        <ScrollProgressBar />
+        <Header
+          currentPath={currentPath}
+          onScrollToRegister={handleScrollToRegister}
+          onNavigateCompanion={() => navigateTo('/companion')}
+          onNavigatePage={(p) => navigateTo(p)}
+        />
+        <main className="flex-1">
+          <AboutPage
+            onNavigateHome={() => navigateTo('/')}
+            onNavigatePage={(p) => navigateTo(p)}
+            onReserveClick={handleScrollToRegister}
+          />
+        </main>
+        <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
+        <FloatingWhatsApp />
+      </div>
+    );
+  }
+
+  // ROUTE 9: FREQUENTLY ASKED QUESTIONS (/faq)
   if (currentPath === '/faq' || currentPath === '/faq/') {
     return (
-      <div className="min-h-screen bg-[#FAF9F6] text-[#151817] flex flex-col font-sans selection:bg-[#193B2B] selection:text-white">
+      <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
         <ScrollProgressBar />
         <Header
           currentPath={currentPath}
@@ -340,9 +428,9 @@ export default function App() {
     );
   }
 
-  // ROUTE 8: HOMEPAGE (/)
+  // ROUTE 10: BRAND HOMEPAGE (/)
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#151817] flex flex-col font-sans selection:bg-[#193B2B] selection:text-white">
+    <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
       {/* Scroll Progress Indicator */}
       <ScrollProgressBar />
 
@@ -356,7 +444,7 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1">
-        {/* 1. Hero Section */}
+        {/* 1. Brand Hero */}
         <Hero
           onReserveClick={handleScrollToRegister}
           onDiscoverClick={handleScrollToAbout}
@@ -364,34 +452,34 @@ export default function App() {
           onNavigatePage={(p) => navigateTo(p)}
         />
 
-        {/* 2. Why The Reset? */}
-        <AboutSection />
+        {/* 2. The Four Pillars (GROW, DISCOVER, CONNECT, MOVE) */}
+        <FourPillarsSection onNavigatePage={(p) => navigateTo(p)} />
 
-        {/* 3. The Four Pillars */}
-        <FourPillarsSection />
+        {/* 3. The Flagship Experience (The 30-Day Reset) */}
+        <FlagshipProgrammeSection
+          onReserveClick={handleScrollToRegister}
+          onNavigatePage={(p) => navigateTo(p)}
+        />
 
-        {/* 4. What You'll Walk Away With */}
-        <TakeawaysSection />
+        {/* 4. Gatherings & Learning */}
+        <GatheringsSection
+          onNavigatePage={(p) => navigateTo(p)}
+          onJoinClick={() => navigateTo('/community')}
+        />
 
-        {/* 5. How The 30 Days Work */}
-        <ExpectationSection />
+        {/* 5. The Commons (Curated Books, Essays, Ideas) */}
+        <TheCommonsLandingSection
+          onExploreClick={() => navigateTo('/insights')}
+          onNavigatePage={(p) => navigateTo(p)}
+        />
 
-        {/* 6. Who Is It For? */}
-        <AudienceSection />
+        {/* 6. Philosophy & Space for Becoming */}
+        <AboutSection onNavigatePage={(p) => navigateTo(p)} />
 
-        {/* 7. The Commons: Books, Podcasts, Videos, and Ideas */}
-        <TheCommonsLandingSection onExploreClick={() => navigateTo('/companion')} />
-
-        {/* 8. Explainer Video */}
-        <ExplainerVideo />
-
-        {/* 9. Dates, Duration, and Fee */}
-        <DetailsSection onReserveClick={handleScrollToRegister} />
-
-        {/* 10. FAQs */}
+        {/* 7. FAQs */}
         <FaqSection />
 
-        {/* 11. Simple Registration & Payment Confirmation */}
+        {/* 8. Registration & Membership */}
         <RegistrationForm />
       </main>
 

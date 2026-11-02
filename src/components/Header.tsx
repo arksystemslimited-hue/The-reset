@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, X, ArrowRight } from 'lucide-react';
+import { Menu, X, ArrowRight, Compass } from 'lucide-react';
 
 interface HeaderProps {
   onScrollToRegister: () => void;
@@ -28,97 +28,90 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const navLinks = [
-    { label: 'Programme', path: '/programme' },
-    { label: 'Community', path: '/community' },
-    { label: 'Insights', path: '/insights' },
-    { label: 'FAQs', path: '/faq' },
+    { label: 'Discover', path: '/discover' },
+    { label: 'Experiences', path: '/experiences' },
+    { label: 'Communities', path: '/community' },
+    { label: 'The Commons', path: '/insights' },
+    { label: 'About', path: '/about' },
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-stone-200/80 transition-colors">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
-        {/* Zone 1: Official Brand Symbol & Wordmark */}
+    <header className="sticky top-0 z-40 bg-[#C96B4B]/98 backdrop-blur-md border-b border-[#B25738] shadow-sm transition-colors">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-8">
+        {/* Zone 1: Brand Wordmark (Single text element in Manrope) */}
         <a
           href="/"
           onClick={(e) => handleNav('/', e)}
-          className="group flex items-center gap-2.5 text-stone-900 hover:text-[#193B2B] transition-colors whitespace-nowrap shrink-0"
+          className="group flex items-center gap-3 text-white hover:text-[#F7F2EA] transition-colors whitespace-nowrap shrink-0"
         >
           <img
             src="/the-reset-symbol.png"
-            alt="The Reset official brand symbol"
-            className="w-8 h-8 sm:w-9 sm:h-9 object-contain"
+            alt="The Reset logo symbol"
+            className="w-8 h-8 sm:w-9 sm:h-9 object-contain brightness-0 invert"
             width={36}
             height={36}
           />
-          <div className="flex items-baseline gap-2">
-            <span className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#151817]">
+          <div className="flex flex-col">
+            <span className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-white">
               The Reset
-            </span>
-            <span className="text-[11px] sm:text-xs uppercase tracking-[0.2em] font-semibold text-[#193B2B] hidden sm:inline">
-              · Q4 Edition
             </span>
           </div>
         </a>
 
-        {/* Zone 2: Desktop Navigation Links */}
+        {/* Zone 2: 4-5 Concise Single-Line Navigation Links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-6 lg:gap-7 text-xs font-semibold uppercase tracking-wider text-stone-600"
+          className="hidden md:flex items-center gap-7 lg:gap-8 text-sm font-medium text-[#F7F2EA]/85"
         >
-          <a
-            href="/"
-            onClick={(e) => handleNav('/', e)}
-            className={`py-1 transition-colors whitespace-nowrap ${
-              currentPath === '/' ? 'text-[#193B2B] font-bold border-b-2 border-[#193B2B]' : 'hover:text-[#193B2B]'
-            }`}
-          >
-            Home
-          </a>
-          {navLinks.map((item) => (
-            <a
-              key={item.path}
-              href={item.path}
-              onClick={(e) => handleNav(item.path, e)}
-              className={`py-1 transition-colors whitespace-nowrap ${
-                currentPath.startsWith(item.path)
-                  ? 'text-[#193B2B] font-bold border-b-2 border-[#193B2B]'
-                  : 'hover:text-[#193B2B]'
-              }`}
-            >
-              {item.label}
-            </a>
-          ))}
-          <button
-            type="button"
-            onClick={onNavigateCompanion}
-            className="text-[#193B2B] hover:underline font-bold transition-colors py-1 whitespace-nowrap cursor-pointer"
-          >
-            My Reset
-          </button>
+          {navLinks.map((item) => {
+            const isActive =
+              currentPath === item.path ||
+              (item.path !== '/' && currentPath.startsWith(item.path)) ||
+              (item.path === '/experiences' && currentPath.startsWith('/programme'));
+
+            return (
+              <a
+                key={item.path}
+                href={item.path}
+                onClick={(e) => handleNav(item.path, e)}
+                className={`transition-colors whitespace-nowrap shrink-0 relative py-1 ${
+                  isActive
+                    ? 'text-white font-semibold'
+                    : 'text-[#F7F2EA]/85 hover:text-white'
+                }`}
+              >
+                {item.label}
+                {isActive && (
+                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#F7F2EA] rounded-full" />
+                )}
+              </a>
+            );
+          })}
         </nav>
 
-        {/* Zone 3: Actions & Mobile Toggle */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        {/* Zone 3: Sign In / My Reset & Primary Action (Join The Reset) */}
+        <div className="flex items-center gap-3 shrink-0">
           <button
             onClick={onNavigateCompanion}
             type="button"
-            className="hidden sm:flex px-3.5 sm:px-4 py-2 text-xs font-semibold tracking-wider uppercase border border-stone-300 hover:border-stone-400 bg-white text-stone-800 rounded-xl transition-all whitespace-nowrap min-h-[40px] items-center justify-center cursor-pointer shadow-2xs hover:bg-stone-50"
+            className="hidden sm:inline-flex px-3.5 py-2 text-xs font-semibold text-white/90 hover:text-white hover:bg-white/10 rounded-xl transition-all whitespace-nowrap cursor-pointer"
           >
-            My Reset
+            Sign In
           </button>
+
           <button
             onClick={onScrollToRegister}
             type="button"
-            className="px-4 sm:px-5 py-2.5 text-xs font-semibold tracking-wider uppercase bg-[#193B2B] text-white rounded-xl hover:bg-[#13241C] transition-all duration-200 shadow-sm active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#193B2B] focus-visible:ring-offset-2 whitespace-nowrap min-h-[40px] flex items-center justify-center cursor-pointer"
+            className="px-4 sm:px-5 py-2.5 text-xs font-bold tracking-wide bg-[#542F3A] hover:bg-[#43232C] text-white rounded-xl transition-all duration-200 shadow-md active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#C96B4B] whitespace-nowrap min-h-[40px] flex items-center justify-center cursor-pointer border border-[#542F3A]/60"
           >
-            Reserve Spot
+            <span>Join The Reset</span>
           </button>
 
-          {/* Mobile Menu Button */}
+          {/* Mobile Menu Toggle */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-xl border border-stone-200 text-stone-700 hover:bg-stone-100 cursor-pointer"
+            className="md:hidden p-2 rounded-xl border border-white/30 text-white hover:bg-white/10 cursor-pointer"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
           >
@@ -129,12 +122,12 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-b border-stone-200 px-4 pt-3 pb-6 space-y-3 shadow-lg animate-in slide-in-from-top-2">
-          <div className="flex flex-col space-y-2 text-sm font-semibold">
+        <div className="md:hidden bg-[#BA5E3E] border-b border-[#A65437] px-4 pt-3 pb-6 space-y-3 shadow-xl animate-in slide-in-from-top-2">
+          <div className="flex flex-col space-y-1 text-sm font-medium">
             <a
               href="/"
               onClick={(e) => handleNav('/', e)}
-              className="px-3 py-2 rounded-xl text-stone-800 hover:bg-stone-50"
+              className="px-3 py-2.5 rounded-xl text-white hover:bg-black/10 font-semibold"
             >
               Home
             </a>
@@ -143,21 +136,24 @@ export const Header: React.FC<HeaderProps> = ({
                 key={item.path}
                 href={item.path}
                 onClick={(e) => handleNav(item.path, e)}
-                className="px-3 py-2 rounded-xl text-stone-800 hover:bg-stone-50"
+                className="px-3 py-2.5 rounded-xl text-white/90 hover:text-white hover:bg-black/10"
               >
                 {item.label}
               </a>
             ))}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                if (onNavigateCompanion) onNavigateCompanion();
-              }}
-              className="text-left px-3 py-2 rounded-xl text-[#193B2B] font-bold hover:bg-stone-50"
-            >
-              My Reset (Participant Space)
-            </button>
+            <div className="pt-2 border-t border-white/20 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  if (onNavigateCompanion) onNavigateCompanion();
+                }}
+                className="text-left px-3 py-2.5 rounded-xl text-white font-semibold hover:bg-black/10 flex items-center justify-between"
+              >
+                <span>My Reset · Member Space</span>
+                <Compass className="w-4 h-4 text-[#F7F2EA]" />
+              </button>
+            </div>
           </div>
         </div>
       )}

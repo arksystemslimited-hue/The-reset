@@ -46,14 +46,14 @@ export const CompanionNav: React.FC<CompanionNavProps> = ({
   return (
     <>
       {/* Top Header Bar */}
-      <header className="sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-stone-200/90 px-4 sm:px-6 lg:px-8 py-3">
+      <header className="sticky top-0 z-40 bg-[#F7F2EA]/95 backdrop-blur-md border-b border-[#542F3A]/10 px-4 sm:px-6 lg:px-8 py-3">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           {/* Brand Left */}
           <div className="flex items-center gap-3">
             <button
               onClick={onBackToPublic}
               type="button"
-              className="px-2.5 py-1.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-600 text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+              className="px-2.5 py-1.5 rounded-xl border border-[#542F3A]/15 bg-white hover:bg-[#F7F2EA] text-[#292725] text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
               title="Return to Public Website"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -70,14 +70,14 @@ export const CompanionNav: React.FC<CompanionNavProps> = ({
               />
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-display font-bold text-base sm:text-lg text-[#151817] tracking-tight">
+                  <span className="font-display font-bold text-base sm:text-lg text-[#542F3A] tracking-tight">
                     The Reset
                   </span>
-                  <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-md bg-[#193B2B] text-[#ECFCCB] tracking-wider">
+                  <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-md bg-[#542F3A] text-[#F7F2EA] tracking-wider">
                     {enrolmentLabel}
                   </span>
                 </div>
-                <p className="text-[11px] text-stone-500 hidden sm:block">
+                <p className="text-[11px] text-[#292725]/60 hidden sm:block font-sans">
                   Your growth, in motion.
                 </p>
               </div>
@@ -85,7 +85,7 @@ export const CompanionNav: React.FC<CompanionNavProps> = ({
           </div>
 
           {/* Desktop Tab Links */}
-          <nav className="hidden md:flex items-center gap-1 bg-stone-200/60 p-1 rounded-2xl border border-stone-200/80">
+          <nav className="hidden md:flex items-center gap-1 bg-[#542F3A]/5 p-1 rounded-2xl border border-[#542F3A]/10">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -96,11 +96,11 @@ export const CompanionNav: React.FC<CompanionNavProps> = ({
                   onClick={() => onTabChange(tab.id)}
                   className={`px-4 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all flex items-center gap-2 cursor-pointer ${
                     isActive
-                      ? 'bg-[#193B2B] text-white shadow-xs'
-                      : 'text-stone-600 hover:text-stone-900 hover:bg-stone-200/70'
+                      ? 'bg-[#542F3A] text-white shadow-xs'
+                      : 'text-[#292725]/75 hover:text-[#542F3A] hover:bg-[#542F3A]/10'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#A3E635]' : 'text-stone-500'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#C96B4B]' : 'text-stone-500'}`} />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -112,17 +112,17 @@ export const CompanionNav: React.FC<CompanionNavProps> = ({
             <button
               onClick={() => onTabChange('profile')}
               type="button"
-              className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-stone-200/50 transition-colors cursor-pointer text-left"
+              className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-[#542F3A]/5 transition-colors cursor-pointer text-left"
               title="View Profile & Settings"
             >
-              <div className="w-8 h-8 rounded-full bg-[#193B2B] text-[#ECFCCB] text-xs font-bold flex items-center justify-center border border-[#A3E635]/30">
+              <div className="w-8 h-8 rounded-full bg-[#542F3A] text-[#F7F2EA] text-xs font-bold flex items-center justify-center border border-[#C96B4B]/30">
                 {profile.displayName?.charAt(0) || profile.email?.charAt(0) || 'U'}
               </div>
               <div className="hidden sm:block text-left">
-                <span className="block text-xs font-semibold text-stone-800 max-w-[120px] truncate leading-tight">
+                <span className="block text-xs font-semibold text-[#292725] max-w-[120px] truncate leading-tight font-sans">
                   {profile.displayName || profile.email.split('@')[0]}
                 </span>
-                <span className="block text-[10px] text-stone-500 leading-tight">
+                <span className="block text-[10px] text-[#292725]/60 leading-tight">
                   {enrolmentLabel}
                 </span>
               </div>
@@ -132,7 +132,7 @@ export const CompanionNav: React.FC<CompanionNavProps> = ({
       </header>
 
       {/* Mobile Bottom Navigation Bar (4-item compact, >= 48px touch target) */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FAF9F6]/98 backdrop-blur-lg border-t border-stone-200/90 py-1.5 px-3 grid grid-cols-4 gap-1 shadow-lg">
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F7F2EA]/98 backdrop-blur-lg border-t border-[#542F3A]/10 py-1.5 px-3 grid grid-cols-4 gap-1 shadow-lg">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -143,12 +143,12 @@ export const CompanionNav: React.FC<CompanionNavProps> = ({
               onClick={() => onTabChange(tab.id)}
               className={`flex flex-col items-center justify-center min-h-[48px] rounded-xl transition-all cursor-pointer ${
                 isActive
-                  ? 'text-[#193B2B] bg-[#ECFCCB]/60 font-semibold'
-                  : 'text-stone-500 hover:text-stone-800'
+                  ? 'text-[#542F3A] bg-[#542F3A]/10 font-semibold'
+                  : 'text-[#292725]/60 hover:text-[#542F3A]'
               }`}
             >
-              <Icon className={`w-5 h-5 ${isActive ? 'text-[#193B2B]' : 'text-stone-500'}`} />
-              <span className={`text-[10px] mt-0.5 tracking-tight ${isActive ? 'font-bold text-[#193B2B]' : 'font-medium'}`}>
+              <Icon className={`w-5 h-5 ${isActive ? 'text-[#C96B4B]' : 'text-[#292725]/50'}`} />
+              <span className={`text-[10px] mt-0.5 tracking-tight ${isActive ? 'font-bold text-[#542F3A]' : 'font-medium'}`}>
                 {tab.label}
               </span>
             </button>

@@ -1,64 +1,103 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-serif: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Manrope', 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Lora', Georgia, serif;
   
-  --color-forest-brand: #193B2B;
-  --color-forest-deep: #244B36;
-  --color-lime-primary: #A3E635;
-  --color-lime-light: #ECFCCB;
-  --color-surface-ivory: #FAF9F6;
-  --color-text-main: #20231F;
-  --color-text-secondary: #686B65;
-  --color-border-subtle: #E7E7E0;
+  /* Primary Brand Colours */
+  --color-merlot: #542F3A;
+  --color-merlot-deep: #2E171E;
+  --color-merlot-dark: #3E212A;
+  --color-merlot-light: #6E3F4D;
+  --color-merlot-soft: #F2EAEB;
 
-  --color-forest-950: #0C1712;
-  --color-forest-900: #13241C;
-  --color-forest-850: #172D22;
-  --color-forest-800: #193B2B;
-  --color-forest-700: #244B36;
-  --color-forest-600: #2F5D47;
-  --color-forest-500: #3E755B;
-  --color-forest-50: #F3F7F4;
+  --color-clay: #C96B4B;
+  --color-clay-dark: #B05537;
+  --color-clay-deep: #8E3E24;
+  --color-clay-light: #D87D5E;
+  --color-clay-soft: #FAEDE7;
 
-  --color-warm-25: #FDFBF8;
-  --color-warm-50: #FAF9F6;
-  --color-warm-100: #F4EFEB;
-  --color-warm-200: #EAE3D8;
+  /* Supporting Colours */
+  --color-peach: #E9BBA7;
+  --color-peach-light: #F7E5DC;
+  --color-peach-soft: #FCF4F0;
+
+  --color-ochre: #D8B985;
+  --color-ochre-light: #F1E3CB;
+  --color-ochre-soft: #FAF5EB;
+
+  --color-canvas: #F7F2EA;
+  --color-canvas-pure: #FDFBF7;
+  --color-canvas-subtle: #ECE5D8;
+  --color-canvas-border: #E2D9C8;
+
+  --color-charcoal: #292725;
+  --color-charcoal-dark: #191817;
+  --color-charcoal-muted: #54504B;
+  --color-charcoal-subtle: #7A756F;
+  --color-charcoal-faint: #A8A39C;
+
+  /* Backward Compatibility Aliases so internal dashboard & tools continue to compile seamlessly */
+  --color-forest-brand: #542F3A;
+  --color-forest-deep: #3E212A;
+  --color-lime-primary: #C96B4B;
+  --color-lime-light: #F7E5DC;
+  --color-surface-ivory: #F7F2EA;
+  --color-text-main: #292725;
+  --color-text-secondary: #54504B;
+  --color-border-subtle: #E2D9C8;
+
+  --color-forest-950: #191817;
+  --color-forest-900: #2E171E;
+  --color-forest-850: #3E212A;
+  --color-forest-800: #542F3A;
+  --color-forest-700: #6E3F4D;
+  --color-forest-600: #B05537;
+  --color-forest-500: #C96B4B;
+  --color-forest-50: #F7F2EA;
+
+  --color-warm-25: #FDFBF7;
+  --color-warm-50: #F7F2EA;
+  --color-warm-100: #ECE5D8;
+  --color-warm-200: #E2D9C8;
   --color-warm-300: #D8CDBC;
   
-  --color-gold-muted: #C5A059;
-  --color-gold-subtle: #E6D7B8;
-  --color-gold-dark: #8C6D32;
+  --color-gold-muted: #D8B985;
+  --color-gold-subtle: #F1E3CB;
+  --color-gold-dark: #9A773F;
 
-  --color-charcoal-950: #0F1211;
-  --color-charcoal-900: #151817;
-  --color-charcoal-800: #20231F;
-  --color-charcoal-700: #363E3B;
-  --color-charcoal-600: #4B5551;
-  --color-charcoal-500: #686B65;
+  --color-charcoal-950: #191817;
+  --color-charcoal-900: #292725;
+  --color-charcoal-800: #3D3A37;
+  --color-charcoal-700: #54504B;
+  --color-charcoal-600: #6B6660;
+  --color-charcoal-500: #7A756F;
 }
 
 html {
   scroll-behavior: smooth;
   font-family: var(--font-sans);
-  background-color: #FAF8F5;
-  color: #151817;
+  background-color: #F7F2EA;
+  color: #292725;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
+body {
+  background-color: #F7F2EA;
+  color: #292725;
+}
+
 ::selection {
-  background-color: #1B3629;
+  background-color: #542F3A;
   color: #FFFFFF;
 }
 
-/* Accessible focus ring styling */
+/* Accessible focus ring styling using Burnt Clay */
 :focus-visible {
-  outline: 2px solid #1B3629;
+  outline: 2px solid #C96B4B;
   outline-offset: 2px;
 }
 

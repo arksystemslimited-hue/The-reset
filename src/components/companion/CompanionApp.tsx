@@ -531,7 +531,7 @@ export const CompanionApp: React.FC<CompanionAppProps> = ({ onBackToPublic }) =>
 
   // MAIN AUTHENTICATED COMPANION EXPERIENCE
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#151817] flex flex-col pb-20 md:pb-12 selection:bg-[#193B2B] selection:text-white">
+    <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col pb-20 md:pb-12 selection:bg-[#542F3A] selection:text-[#F7F2EA]">
       {/* Top Navigation */}
       <CompanionNav
         activeTab={activeTab}

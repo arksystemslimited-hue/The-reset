@@ -1,210 +1,97 @@
-# The Reset — Admin Security Hardening, Editorial CMS & Community Management
+# The Reset — Hero Statement, Header Color & African Photography Update
 
-A comprehensive architectural plan to remediate administrative access security, introduce a full-featured editorial content management system (CMS) with reviewer moderation, empower community owners with circle lifecycle controls, and enable member article contributions across The Reset and My Reset.
+Comprehensive implementation plan to refine the top-of-page presentation and imagery for The Reset. This plan aligns the hero typography and kicks, transforms the Header to Burnt Clay with crisp white accents, and updates the core visual assets to feature authentic African subjects in reflective natural landscapes and intimate circle discussions.
 
 ---
 
 ### User Review & Critical Decisions
 
 > [!IMPORTANT]
-> The following user preferences were confirmed during clarification:
-> - **Admin Authentication**: Authenticate verified administrators strictly via Google Sign-In matching authorized administrative accounts (`thereset.startwiser@gmail.com`). Remove all hardcoded passcodes, client-side secret checks, and public footer links.
-> - **Article Storage**: Persist editorial articles and member submissions in Firestore collections (`/articles` and `/article_submissions`), initialized and seeded from the current curated insights articles.
-> - **Member Submission Discovery**: Provide dual entry points for article submissions—both inside the **Profile** (dedicated "My Contributions" tab) and inside the **Community** hub ("Contribute an Article" action).
+> The following decisions were clarified and confirmed during Phase 1:
+> - **Header Color & Contrast**: The main navigation Header will shift to **Burnt Clay (`#C96B4B`)** with white typography, warm canvas accents, and high-contrast call-to-action styling.
+> - **Imagery Aesthetic & Demographics**: Generated and curated photographic assets will feature **African subjects** set in **reflective outdoor natural landscapes** and **intimate community circle discussions**, celebrating warmth, contemplation, and authentic connection.
+> - **Hero Statement**: The headline will be updated directly to **"A space for Becoming"**, and all kicker tags/wording above the headline will be cleanly removed for an uncluttered, confident editorial entry.
 
 ---
 
 ### 1. Overview & Core Concept
 
 - **What It Delivers**:
-  1. **Zero-Secret Admin Security**: Complete elimination of hardcoded passcodes (`reset2026!`), UI credential hints, and public admin navigation links. Administrative routes and API mutations are safeguarded by Firebase Google Auth and server-side email verification against trusted admin records.
-  2. **Editorial Content Management System (CMS)**: A dedicated admin workspace supporting full article lifecycles (Draft, Pending Review, Published, Archived), markdown/rich formatting with sanitization, instant previews, category assignment, reading time calculation, and soft/hard deletion with confirmation.
-  3. **Member Article Submissions & Editorial Review**: Authenticated members can draft, submit, and track articles from both My Reset Profile and Community. Editors can review, approve, request changes with reviewer notes, or reject.
-  4. **Community & Circle Lifecycle Management**: Authorized circle owners and moderators gain complete management controls (edit title, description, cover image, topic tags, membership approval mode, member removal, and archiving).
-  5. **Clear Content Boundaries**: Strict architectural separation between **Insights** (original long-form editorial essays and guides) and **The Commons** (curated third-party learning resources, books, podcasts, and video tools).
-- **Target Audience**:
-  - *Public Visitors*: Discover long-form published insights and community philosophy with zero exposure to administrative pathways.
-  - *Active Members*: Reflect, track 90-day goals, join circles, and contribute thought leadership.
-  - *Circle Owners & Moderators*: Cultivate discussions, review membership requests, and update group settings.
-  - *Platform Editors & Administrators*: Curate editorial content, moderate submissions, and oversee system health securely.
+  1. **Direct Editorial Impact**: Immediate visual clarity by presenting the primary brand statement **"A space for Becoming"** without distracting kicker labels or pre-headers.
+  2. **Elevated Header Presence**: Rich Burnt Clay navigation bar (`#C96B4B`) that visually anchors the page against the Warm Canvas background, providing clear visual contrast and immediate recognition.
+  3. **Culturally Grounded Photography**: High-fidelity photographic assets featuring African individuals and communities in serene natural landscapes, journal reflection settings, and intimate gathering circles.
 
 ---
 
 ### 2. User Experience & Visual Design
 
-#### A. Navigation & Entry Integrity
-- **Public Header & Footer**:
-  - The public top navigation retains the clean 3-zone contract: Brand wordmark (`The Reset`), 4 single-line links (`Programme`, `Community`, `Insights`, `FAQs`), and 1 primary CTA (`My Reset` / `Reserve Spot`).
-  - **Security Removal**: Remove the `Facilitator & Admin` link from `Footer.tsx`. The admin portal (`/admin`) remains an unadvertised, direct-navigation route accessible only to verified administrators.
-- **Admin Authentication Experience**:
-  - Remove the plaintext passcode input and remove the text hint ("Default passcode is reset2026!").
-  - Present an elegant, secure Google Sign-In interface: "Sign in with your authorized administrator Google account".
-  - If a signed-in user's email does not match an authorized administrator, display a clean, non-revealing error message ("Access restricted to authorized personnel") without leaking system internals.
+#### A. Header Architecture & Color Styling
+- **Background**: Burnt Clay (`#C96B4B` / `bg-[#C96B4B]/95`) with subtle border separator (`#A65437`).
+- **Brand Wordmark**: Crisp white typography (`text-white`) with the official The Reset brand symbol.
+- **Navigation Links**: High-legibility Warm Canvas tones (`text-[#F7F2EA]/90 hover:text-white`), with active states underlined by a subtle Warm Canvas accent bar.
+- **Primary Action (CTA)**: High-contrast Reset Merlot pill/button (`bg-[#542F3A] text-white hover:bg-[#3E212A]`) or crisp light canvas button (`bg-[#F7F2EA] text-[#542F3A] hover:bg-white`) ensuring WCAG AA contrast.
+- **Mobile Drawer**: Responsive Burnt Clay panel with clean touch targets ($\ge 44\text{px}$).
 
-#### B. Admin Editorial CMS Dashboard
-- **Tabs & Filters**: Segmented view for **All Articles**, **Published**, **Drafts**, **Pending Submissions**, and **Archived**.
-- **Article Editor View**:
-  - Clean two-column or split-pane editor: Title, Slug (auto-generated with manual override), Excerpt/Kicker, Category, Reading Time, Cover Image URL / generator, and Content area.
-  - Live Preview toggle rendering typography matching the public `/insights/:slug` view.
-  - Publishing controls: "Save as Draft", "Submit for Review", "Publish Now", "Unpublish to Draft", "Archive", and "Delete Article" (with a two-step confirmation modal).
-- **Submissions Moderation Queue**:
-  - Dedicated reviewer tray showing author name, submission date, proposed category, and status.
-  - Actions: **Approve & Publish**, **Request Changes** (with author-visible feedback note), or **Decline** with feedback.
+#### B. Hero Section Refinements
+- **No Kicker Labels**: The pill/tag cluster (`"A space for becoming · A personal growth community"`) above the headline is eliminated.
+- **Headline**: Sized confidently (`clamp(2.5rem, 5vw, 4.5rem)`) in Manrope bold: **"A space for Becoming"**.
+- **Narrative Subtitle**: Preserves the core descriptor: *"The Reset brings individuals together through meaningful experiences, practical learning and intentional action, helping you grow, connect and make meaningful progress in your life."*
+- **Action Buttons**: Preserves primary "Join The Reset" and secondary "Explore Communities" / "The Four Pillars" navigation.
 
-#### C. Member Article Submissions in My Reset
-- **Discovery Locations**:
-  1. *Community Hub*: "Contribute an Article" button in the Community actions bar.
-  2. *Profile View*: "My Contributions" tab alongside Enrolment, Interests, and Notification settings.
-- **Submission Workflow**:
-  - Simple, distraction-free modal/drawer to draft titles, kickers, categories, and content.
-  - Real-time status tracker: `Draft` → `Pending Review` → `Changes Requested` → `Published`.
-  - When changes are requested, the member sees the editor's constructive note and can update and resubmit with one tap.
-
-#### D. Community & Circle Management Modal
-- **Owner Controls**:
-  - When the viewing user is the `ownerId` or listed in `moderatorIds`, a "Manage Circle" gear icon appears on the circle card and detail view.
-  - Settings Modal:
-    - Edit name, description, cover image, and tags.
-    - Set joining policy (`Open` vs. `Approval Required`).
-    - View roster of members with "Remove Member" and "Promote to Moderator" options.
-    - Danger zone: "Archive Circle" or "Delete Circle" with safety confirmation.
-
-#### E. Visual Aesthetics & Styling Discipline
-- **Color Discipline**:
-  - 60% Neutral Canvas: Warm ivory (`#FAF9F6`) on public pages; deep calm slate/forest backgrounds for dark elements.
-  - 30% Structural Surfaces: Forest green (`#193B2B`), muted card containers (`#244B36` / `#F3F4F1`), hairline dividers (`border-emerald-900/10`).
-  - 10% Fresh Lime Accent: High-intent buttons and active states (`#A3E635` text `#151817`).
-- **Zero-Pill Rule**: Metadata (dates, read time, author name, category) rendered as clean unboxed text separated by subtle middots (`·`).
-- **Typography**: Space Grotesk for bold headlines; Plus Jakarta Sans for body prose; tabular numerals (`tabular-nums`) for dates, times, and statistics.
+#### C. African Photographic Assets Generation
+Using the image generation tooling, we will generate four high-fidelity photographic assets:
+1. **Hero Primary Asset (`hero_african_circle_gathering`)**: African adults in an intimate circle discussion in a warm, lush outdoor natural setting during golden hour, expressing genuine reflection and shared connection.
+2. **Flagship Programme Asset (`programme_african_reflection_journey`)**: An African individual sitting peacefully in a scenic natural landscape with a journal, reflecting with intentional stillness in morning light.
+3. **Gatherings & Workshops Asset (`gatherings_african_community_salon`)**: An outdoor pavilion gathering of African participants engaged in an earnest, supportive conversation circle surrounded by organic greenery.
+4. **The Commons Asset (`commons_african_learning_space`)**: An African adult reading a thoughtful book in a sunlit open-air verandah surrounded by nature and literature.
 
 ---
 
 ### 3. Key Product Decisions & Trade-Offs
 
-#### Decision 1: Pure Google OAuth Verification vs. Passcode
-- **Chosen Approach**: Transition admin authorization entirely to Google Sign-In with server-verified admin email checks against `thereset.startwiser@gmail.com` (and environment-configurable admin lists).
-- **Why**: Completely eliminates vulnerable hardcoded credentials (`reset2026!`) in frontend source code and network payloads. Leverages Google OAuth security, session timeouts, and verified identity tokens.
-- **Revocation & Audit**: Every administrative mutation checks the Firebase Bearer token or authenticated user session on the server. Sensitive actions (publish, archive, delete, role change) generate audit log records with timestamps and actor emails (never logging credentials).
-
-#### Decision 2: Firestore-Backed Articles with Seed Fallback
-- **Chosen Approach**: Store editorial articles and member submissions in Firestore collections `articles` and `article_submissions`. If Firestore is uninitialized, seed it automatically from `src/data/insightsData.ts` on first admin boot or server boot.
-- **Why**: Allows editors to publish, edit, and moderate articles without code deployments or server restarts, while ensuring 100% backward compatibility with existing static routes and SEO metadata.
-
-#### Decision 3: Member Submission Lifecycle Protection
-- **Chosen Approach**: Submissions live in a dedicated `article_submissions` collection with state transitions: `draft` -> `submitted` -> `changes_requested` -> `approved` -> `published`. Approved articles copy into the public `articles` collection with `authorType: 'member'`.
-- **Why**: Prevents untrusted member content from leaking directly into the public indexing sitemap or Insights feed before editorial review.
+- **Decision 1: Removal of Kicker vs. Secondary Title Placement**
+  - *Chosen Approach*: Fully remove the kicker container above the headline in `Hero.tsx`.
+  - *Why*: The user explicitly requested to "remove all wording above the Hero Section". Dropping the eyebrow tag lets "A space for Becoming" act as the single, commanding focal point.
+- **Decision 2: Header CTA Contrast**
+  - *Chosen Approach*: Use a Reset Merlot (`#542F3A`) or Warm Canvas (`#F7F2EA`) button on the Burnt Clay (`#C96B4B`) Header bar.
+  - *Why*: A Burnt Clay button on a Burnt Clay header would create zero contrast; using the contrasting brand Merlot or Canvas delivers crisp visual hierarchy.
+- **Decision 3: Dedicated Asset Integration**
+  - *Chosen Approach*: Generate clean local JPEG assets and link them directly across `Hero.tsx`, `FlagshipProgrammeSection.tsx`, `GatheringsSection.tsx`, and `TheCommonsLandingSection.tsx`.
+  - *Why*: Avoids brittle external image CDNs, prevents layout shift, and ensures rapid offline-capable loading.
 
 ---
 
-### 4. Technical Architecture & Data Strategy
+### 4. Technical Architecture & System Layout
 
 ```
-┌────────────────────────────────────────────────────────────────────────┐
-│                        THE RESET ARCHITECTURE                          │
-├────────────────────────────────────────────────────────────────────────┤
-│                                                                        │
-│  [ Public Insights ]      [ My Reset Community ]     [ Admin Portal ]  │
-│  • Published articles     • Propose Circles          • Manage Articles │
-│  • Category filters       • Manage Owned Circles     • Moderate Drafts │
-│  • Article JSON-LD        • Submit Contributions     • Circle Auditing │
-│           │                          │                       │         │
-│           ▼                          ▼                       ▼         │
-│  ┌──────────────────────────────────────────────────────────────────┐  │
-│  │                     CLIENT APPLICATION (SPA)                     │  │
-│  │  • articleService.ts (CRUD, drafts, review, publish, seed)       │  │
-│  │  • communityService.ts (circle CRUD, member management, archive) │  │
-│  │  • AdminLoginGate.tsx (Google Auth verified email gate)          │  │
-│  │  • ArticleEditor.tsx (Rich markdown editor, live preview)        │  │
-│  └──────────────────────────────────┬───────────────────────────────┘  │
-│                                     │                                  │
-│                                     ▼                                  │
-│  ┌──────────────────────────────────────────────────────────────────┐  │
-│  │                     EXPRESS SERVER (PORT 3000)                   │  │
-│  │  • GET  /api/insights (Only published articles + cache headers)  │  │
-│  │  • POST /api/admin/verify-session (Google Auth UID/email verify) │  │
-│  │  • POST /api/admin/articles (Create/edit/publish/archive/delete) │  │
-│  │  • POST /api/admin/submissions/review (Approve/changes/reject)   │  │
-│  │  • GET  /sitemap.xml (Dynamically reflects all published articles)│ │
-│  └──────────────────────────────────┬───────────────────────────────┘  │
-│                                     │                                  │
-│                                     ▼                                  │
-│  ┌──────────────────────────────────────────────────────────────────┐  │
-│  │                      FIRESTORE DATABASE                          │  │
-│  │  • /articles/{articleId} (Editorial published & draft articles)  │  │
-│  │  • /article_submissions/{subId} (Member drafts & review records) │  │
-│  │  • /communities/{communityId} (Circles with owner & mod roles)   │  │
-│  │  • /admin_audit_logs/{logId} (Administrative audit trail)        │  │
-│  └──────────────────────────────────────────────────────────────────┘  │
-└────────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────┐
+│ Header.tsx                                             │
+│ Background: #C96B4B (Burnt Clay)                       │
+│ Text: White & Warm Canvas | CTA: Reset Merlot #542F3A  │
+└───────────────────────────┬────────────────────────────┘
+                            │
+┌───────────────────────────▼────────────────────────────┐
+│ Hero.tsx                                               │
+│ [No Kicker/Eyebrow Text]                               │
+│ Headline: "A space for Becoming"                       │
+│ Image: hero_african_circle_gathering (Natural Setting) │
+└───────────────────────────┬────────────────────────────┘
+                            │
+┌───────────────────────────▼────────────────────────────┐
+│ Brand Sections (Four Pillars, Programme, Gatherings)   │
+│ Integrated with African outdoor & gathering imagery    │
+└────────────────────────────────────────────────────────┘
 ```
-
-#### Data Schema Additions (`firebase-blueprint.json` & TypeScript):
-
-1. **`Article`**:
-   - `id`: `string`
-   - `slug`: `string` (unique, URL-friendly)
-   - `title`: `string`
-   - `kicker`: `string`
-   - `excerpt`: `string`
-   - `content`: `string` (markdown or structured text)
-   - `category`: `'Reflect' | 'Rebuild' | 'Restore' | 'Realign' | 'Personal Growth' | 'Financial Well-Being' | 'Health & Vitality'`
-   - `readingTimeMinutes`: `number`
-   - `coverImageUrl`: `string`
-   - `author`: `{ name: string, role: string, avatarUrl?: string, uid?: string }`
-   - `status`: `'draft' | 'published' | 'archived'`
-   - `publishedAt`: `string | null`
-   - `createdAt`: `string`
-   - `updatedAt`: `string`
-
-2. **`ArticleSubmission`**:
-   - `id`: `string`
-   - `userId`: `string`
-   - `authorName`: `string`
-   - `authorEmail`: `string`
-   - `title`: `string`
-   - `kicker`: `string`
-   - `excerpt`: `string`
-   - `content`: `string`
-   - `proposedCategory`: `string`
-   - `status`: `'draft' | 'pending_review' | 'changes_requested' | 'approved' | 'rejected'`
-   - `reviewerNotes`: `string | null`
-   - `publishedArticleId`: `string | null`
-   - `createdAt`: `string`
-   - `updatedAt`: `string`
-
-3. **`AdminAuditLog`**:
-   - `id`: `string`
-   - `action`: `'publish_article' | 'unpublish_article' | 'delete_article' | 'approve_submission' | 'reject_submission' | 'archive_community'`
-   - `actorEmail`: `string`
-   - `actorUid`: `string`
-   - `targetId`: `string`
-   - `details`: `string`
-   - `timestamp`: `string`
 
 ---
 
-### 5. Step-by-Step Implementation Sequence
+### 5. Execution Steps (Post-Approval)
 
-1. **Step 1: Admin Security Remediation**
-   - In `src/components/Footer.tsx`, remove the `Facilitator & Admin` link from public navigation.
-   - In `src/components/AdminLoginGate.tsx`, eliminate the hardcoded `reset2026!` default passcode, strip out displayed password hints, and replace with Google Sign-In checking the verified email (`thereset.startwiser@gmail.com`).
-   - In `server.ts`, remove the exposed passcode verification route; add token/email verification middleware for all `/api/admin/*` routes and audit logging.
-2. **Step 2: Article & Submission Data Models & Storage Service**
-   - Update `firebase-blueprint.json` to define `Article`, `ArticleSubmission`, and `AdminAuditLog` entities.
-   - Create `src/services/articleService.ts` to manage fetching published articles, drafting, updating, submitting, reviewing, and automatic seeding from `src/data/insightsData.ts`.
-3. **Step 3: Admin Editorial CMS Dashboard**
-   - Expand `src/components/AdminDashboard.tsx` with tabs: **Overview**, **Articles (CMS)**, **Submissions (Review Queue)**, **Communities & Circles**, and **Audit Logs**.
-   - Build `ArticleEditorModal.tsx` with title, slug, excerpt, markdown content, category selector, reading time, live preview, and publish/draft toggles.
-   - Build moderation actions with reviewer feedback notes for member submissions.
-4. **Step 4: Public Insights Enhancement**
-   - Update `src/components/InsightsView.tsx` and `src/components/ArticleDetailView.tsx` to query published articles from `articleService.ts` (with static fallback), preserving instant load, category filters, and search.
-   - Ensure dynamic sitemap `/sitemap.xml` in `server.ts` includes published Firestore articles.
-5. **Step 5: Community & Circle Owner Management**
-   - In `src/components/CommunityView.tsx`, add a "Manage" action for circle owners/moderators.
-   - Build `ManageCommunityModal.tsx` enabling owners to edit circle details, toggle approval requirements, remove members, and archive the circle.
-6. **Step 6: Member Article Submissions in My Reset**
-   - Add a "Contribute an Article" button in `CommunityView.tsx` and a "Contributions" tab in `AccountPrivacyView.tsx`.
-   - Build `MemberSubmissionModal.tsx` allowing members to draft, submit for review, view reviewer feedback, and revise.
-7. **Step 7: Verification & Build**
-   - Run `lint_applet` to verify TypeScript compliance.
-   - Run `compile_applet` to confirm the production build passes cleanly.
+1. **Asset Generation**: Generate the 4 African-centered outdoor landscape and community circle images using `generate_image`.
+2. **Header Redesign (`src/components/Header.tsx`)**: Update header container, links, mobile drawer, and CTA to Burnt Clay (`#C96B4B`) with white text and accents.
+3. **Hero Update (`src/components/Hero.tsx`)**:
+   - Remove the kicker element above the headline.
+   - Update `h1` headline to `"A space for Becoming"`.
+   - Wire the newly generated African hero image with accessible alt text.
+4. **Section Image Wiring**: Update `FlagshipProgrammeSection.tsx`, `GatheringsSection.tsx`, and `TheCommonsLandingSection.tsx` to reference the new African-subject photography.
+5. **Build Verification**: Run `lint_applet` and `compile_applet` to verify compilation and layout integrity.

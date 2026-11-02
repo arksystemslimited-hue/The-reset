@@ -198,6 +198,10 @@ export async function toggleJoinCommunity(communityId: string, userId: string): 
   return updatedCommunities;
 }
 
+export async function joinCommunity(communityId: string, userId: string = 'guest_user'): Promise<CommunityItem[]> {
+  return toggleJoinCommunity(communityId, userId);
+}
+
 export async function createCommunity(
   data: Omit<CommunityItem, 'id' | 'createdAt' | 'memberCount' | 'isMember'>
 ): Promise<CommunityItem> {

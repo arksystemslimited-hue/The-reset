@@ -13,8 +13,11 @@ import {
   FileText,
   CreditCard,
   ChevronRight,
+  Coffee,
+  Users,
 } from 'lucide-react';
 import { updatePageSeo } from '../utils/seo';
+import programmeImg from '../assets/images/programme_african_reflection_journey_1793616420193.jpg';
 
 interface ProgrammePageProps {
   onNavigateHome: () => void;
@@ -31,13 +34,13 @@ export const ProgrammePage: React.FC<ProgrammePageProps> = ({
 }) => {
   useEffect(() => {
     updatePageSeo({
-      title: 'The 30-Day Guided Programme & 90-Day Continuity Plan | The Reset',
+      title: 'Experiences & The 30-Day Reset Flagship | The Reset',
       description:
-        'Explore The Reset guided 30-day experience starting 15 November 2026. Follow the 4 stages: Reflect, Rebuild, Restore, and Realign with daily 15-minute practices and a 90-day continuity framework.',
-      canonicalUrl: 'https://thereset.co.ke/programme',
+        'Explore The Reset experiences and our flagship guided 30-day journey starting 15 November 2026. Four stages: Reflect, Rebuild, Restore, and Realign with daily practices and a 90-day continuity framework.',
+      canonicalUrl: 'https://thereset.co.ke/experiences',
       breadcrumbs: [
         { name: 'Home', url: 'https://thereset.co.ke/' },
-        { name: 'Programme', url: 'https://thereset.co.ke/programme' },
+        { name: 'Experiences', url: 'https://thereset.co.ke/experiences' },
       ],
       jsonLd: {
         '@context': 'https://schema.org',
@@ -67,7 +70,7 @@ export const ProgrammePage: React.FC<ProgrammePageProps> = ({
       days: 'Days 1 to 7',
       focus: 'Truth Over Comfort',
       directAnswer:
-        'Stage 1 focuses on conducting an honest, non-judgmental evaluation of your past twelve months to extract hard-won lessons and release guilt.',
+        'Conduct an honest, non-judgmental evaluation of your past twelve months to extract hard-won lessons, celebrate wins, and release friction.',
       deliverables: [
         'Complete the 4-Quadrant Annual Review (Celebrated, Endured, Learned, Released)',
         'Identify recurring energy leaks, relationship boundaries, and missed assumptions',
@@ -80,7 +83,7 @@ export const ProgrammePage: React.FC<ProgrammePageProps> = ({
       days: 'Days 8 to 15',
       focus: 'Identity & Keystone Habits',
       directAnswer:
-        'Stage 2 replaces fragile motivation with low-friction behavioral loops that function effectively on high-stress days.',
+        'Replace fragile motivation with low-friction behavioral loops that function effectively on high-stress days.',
       deliverables: [
         'Identify your single keystone morning and evening anchor habits',
         'Establish 2-minute emergency minimums for daily consistency',
@@ -93,9 +96,9 @@ export const ProgrammePage: React.FC<ProgrammePageProps> = ({
       days: 'Days 16 to 22',
       focus: 'Financial & Physical Vitality',
       directAnswer:
-        'Stage 3 addresses the two primary sources of adult burnout: financial ambiguity and physical exhaustion.',
+        'Address the two primary sources of adult burnout: financial ambiguity and physical exhaustion.',
       deliverables: [
-        'Organize your complete cash-flow baseline and design a 3-month buffer plan',
+        'Organize your complete cashflow baseline and design a 3-month buffer plan',
         'Establish an intentional rest rhythm and circadian sleep window',
         'Replace extreme fitness or starvation cycles with sustainable daily movement',
       ],
@@ -104,262 +107,266 @@ export const ProgrammePage: React.FC<ProgrammePageProps> = ({
       num: '04',
       name: 'REALIGN',
       days: 'Days 23 to 30',
-      focus: 'The 90-Day Continuity Blueprint',
+      focus: '90-Day Continuity Architecture',
       directAnswer:
-        'Stage 4 translates the previous three weeks into an actionable 90-day continuity plan with clear monthly checkpoints.',
+        'Translate reflections and habit shifts into an operational roadmap with clear accountability for Q1.',
       deliverables: [
-        'Define no more than three anchor priorities for the upcoming quarter',
-        'Set up Day 30, Day 60, and Day 90 milestone checkpoints',
-        'Establish weekly review protocols and accountability partner check-ins',
+        'Select your 3 non-negotiable quarterly focus priorities',
+        'Establish weekly accountability cadence and emergency reset protocols',
+        'Integrate into The Reset community circles for continuous progress',
       ],
     },
   ];
 
+  const upcomingExperiences = [
+    {
+      title: 'The 30-Day Reset (Q4 Edition)',
+      tag: 'Flagship Guided Experience',
+      pillar: 'MOVE · GROW',
+      date: 'Starts 15 Nov 2026',
+      duration: '30 Days + 90-Day Plan',
+      fee: 'KES 1,000',
+      status: 'Enrolling Now',
+      description: 'Our annual guided cohort to reflect on your year, rebuild finances and health, and design your Q1 roadmap.',
+      action: onNavigateRegister,
+      actionText: 'Reserve Your Spot',
+      isFlagship: true,
+    },
+    {
+      title: '90-Day Money Masterclass',
+      tag: 'Interactive Workshop',
+      pillar: 'GROW',
+      date: 'Late November 2026',
+      duration: 'Half-Day Intensive',
+      fee: 'Community Included',
+      status: 'Open to Members',
+      description: 'Hands-on financial workshop on budgeting, debt snowballing, and building emergency cash buffers.',
+      action: () => onNavigatePage('/community'),
+      actionText: 'Join In Community',
+      isFlagship: false,
+    },
+    {
+      title: 'Quarterly Accountability Sprint',
+      tag: 'Member Challenge',
+      pillar: 'CONNECT',
+      date: 'Starts January 2027',
+      duration: '12 Weeks',
+      fee: 'Member Exclusive',
+      status: 'Upcoming',
+      description: 'Weekly peer circle check-ins to execute your 90-day plan with kind, structured accountability.',
+      action: () => onNavigatePage('/companion'),
+      actionText: 'Explore in My Reset',
+      isFlagship: false,
+    },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#151817]">
-      {/* Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
-        <ol className="flex items-center gap-2 text-xs text-stone-500 font-medium">
-          <li>
-            <button
-              onClick={onNavigateHome}
-              type="button"
-              className="hover:text-[#193B2B] transition-colors cursor-pointer"
-            >
-              Home
-            </button>
-          </li>
-          <li aria-hidden="true">
-            <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
-          </li>
-          <li aria-current="page" className="text-stone-900 font-semibold">
-            Programme
-          </li>
-        </ol>
-      </nav>
-
-      {/* Hero / Header Section */}
-      <header className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-12 sm:pb-16 text-center">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ECFCCB] border border-[#A3E635]/60 mb-5">
-          <span className="w-2 h-2 rounded-full bg-[#193B2B] animate-pulse" />
-          <span className="text-[11px] sm:text-xs font-bold tracking-[0.16em] uppercase text-[#193B2B]">
-            Structured 30-Day Experience &amp; 90-Day Continuity
-          </span>
+    <div className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      {/* Header and Eyebrow */}
+      <div className="max-w-3xl mb-12">
+        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#C96B4B] mb-3">
+          <Sparkles className="w-3.5 h-3.5 text-[#C96B4B]" />
+          <span>The Reset Experiences</span>
         </div>
-
-        {/* Primary H1 */}
-        <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-[#151817] leading-[1.15] max-w-4xl mx-auto mb-6 text-balance">
-          The Reset 30-Day Guided Programme &amp; 90-Day Continuity Plan
+        <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[#542F3A] tracking-tight mb-4 text-balance">
+          Guided experiences for deliberate living.
         </h1>
+        <p className="text-[#54504B] text-base sm:text-lg leading-relaxed text-balance">
+          The Reset brings individuals together through structured programmes, workshops, reading circles, and guided sprints designed to help you make consistent, meaningful progress.
+        </p>
+      </div>
 
-        {/* Direct Answer Summary for AEO */}
-        <div className="p-5 sm:p-7 rounded-3xl bg-white border border-stone-200/90 shadow-sm text-left max-w-3xl mx-auto mb-10">
-          <p className="text-xs uppercase font-bold tracking-wider text-[#193B2B] mb-2 flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#A3E635]" />
-            <span>Direct Answer — Quick Overview</span>
-          </p>
-          <p className="text-sm sm:text-base text-stone-800 leading-relaxed font-normal">
-            <strong>The Reset Guided Programme</strong> is an intensive 30-day virtual experience starting{' '}
-            <strong>15 November 2026</strong> designed to help participants reflect on their year, eliminate
-            friction, and enter 2027 with absolute clarity. It requires <strong>15–20 minutes daily</strong>,
-            combines a structured digital workbook with live virtual circles, and culminates in a tangible{' '}
-            <strong>90-day personal continuity plan</strong> covering personal growth, physical vitality, and
-            financial well-being.
-          </p>
-        </div>
+      {/* Flagship Spotlight Hero Box */}
+      <div className="p-8 sm:p-12 rounded-3xl bg-[#542F3A] text-white shadow-xl mb-16 relative overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E9BBA7]/15 border border-[#E9BBA7]/30 text-xs font-semibold uppercase tracking-wider text-[#E9BBA7]">
+              <span>Flagship Experience · Q4 Cohort</span>
+            </div>
 
-        {/* Quick Fact Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto text-left">
-          <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs">
-            <Calendar className="w-4 h-4 text-[#193B2B] mb-1.5" />
-            <p className="text-[10px] uppercase font-bold tracking-wider text-stone-500">Cohort Start Date</p>
-            <p className="text-sm sm:text-base font-bold text-stone-900 mt-0.5">15 Nov 2026</p>
-            <p className="text-[11px] text-stone-500">Runs through 15 Dec</p>
-          </div>
-          <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs">
-            <Clock className="w-4 h-4 text-[#193B2B] mb-1.5" />
-            <p className="text-[10px] uppercase font-bold tracking-wider text-stone-500">Daily Commitment</p>
-            <p className="text-sm sm:text-base font-bold text-stone-900 mt-0.5">15–20 Mins</p>
-            <p className="text-[11px] text-stone-500">Self-paced daily prompts</p>
-          </div>
-          <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs">
-            <CreditCard className="w-4 h-4 text-[#193B2B] mb-1.5" />
-            <p className="text-[10px] uppercase font-bold tracking-wider text-stone-500">Total Investment</p>
-            <p className="text-sm sm:text-base font-bold text-stone-900 mt-0.5">KSh 1,000</p>
-            <p className="text-[11px] text-stone-500">Includes full workbook</p>
-          </div>
-          <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs">
-            <ShieldCheck className="w-4 h-4 text-[#193B2B] mb-1.5" />
-            <p className="text-[10px] uppercase font-bold tracking-wider text-stone-500">Delivery Format</p>
-            <p className="text-sm sm:text-base font-bold text-stone-900 mt-0.5">Online &amp; Virtual</p>
-            <p className="text-[11px] text-stone-500">Access from anywhere</p>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content Area */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 space-y-16">
-        {/* Section 1: The Four Stages */}
-        <section aria-labelledby="stages-heading">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <span className="text-xs uppercase font-bold tracking-widest text-[#193B2B] bg-[#ECFCCB] px-3 py-1 rounded-full">
-              Curriculum Breakdown
-            </span>
-            <h2 id="stages-heading" className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-[#151817] mt-3">
-              The Four Progressive Stages
+            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold text-white leading-tight">
+              The 30-Day Reset
             </h2>
-            <p className="text-xs sm:text-sm text-stone-600 mt-2 font-normal">
-              Each stage builds logically on the preceding week, transitioning from retrospective honesty to
-              concrete forward momentum.
+
+            <p className="font-serif text-[#E9BBA7] text-base sm:text-lg italic">
+              &ldquo;Make the last 30 days of the year count.&rdquo;
             </p>
+
+            <p className="text-[#F7F2EA]/90 text-sm sm:text-base leading-relaxed max-w-xl font-normal">
+              Before you rush into another round of new year&apos;s resolutions, pause and understand the year you&apos;ve lived. 30 days of daily guided reflections, practical financial education, health habits, and an actionable 90-day roadmap.
+            </p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2 text-xs text-[#E9BBA7]">
+              <div>
+                <span className="block font-bold text-white uppercase text-[11px]">Start Date</span>
+                <span>15 November 2026</span>
+              </div>
+              <div>
+                <span className="block font-bold text-white uppercase text-[11px]">Investment</span>
+                <span>KES 1,000 (Workbook incl.)</span>
+              </div>
+              <div>
+                <span className="block font-bold text-white uppercase text-[11px]">Format</span>
+                <span>Online / Daily 15 mins</span>
+              </div>
+            </div>
+
+            <div className="pt-4 flex flex-col sm:flex-row items-center gap-3">
+              <button
+                type="button"
+                onClick={onNavigateRegister}
+                className="w-full sm:w-auto px-8 py-3.5 bg-[#C96B4B] hover:bg-[#B05537] text-white font-semibold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-[0.98] cursor-pointer"
+              >
+                Reserve Your Spot (KES 1,000)
+              </button>
+              <a
+                href="#stages"
+                className="w-full sm:w-auto px-5 py-3.5 text-center text-[#F7F2EA] hover:text-white text-xs font-semibold tracking-wide border border-[#E9BBA7]/30 hover:bg-white/5 rounded-xl transition-colors"
+              >
+                View 4-Week Stages
+              </a>
+            </div>
           </div>
 
-          <div className="space-y-6">
-            {stages.map((stage) => (
-              <article
-                key={stage.num}
-                className="p-6 sm:p-8 rounded-3xl bg-white border border-stone-200/90 shadow-sm transition-all hover:border-[#193B2B]/40"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-4 mb-4">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-[#193B2B] text-[#ECFCCB]">
-                      STAGE {stage.num}
-                    </span>
-                    <h3 className="font-display text-xl sm:text-2xl font-bold text-[#151817]">
-                      {stage.name} <span className="font-normal text-stone-400">· {stage.focus}</span>
-                    </h3>
-                  </div>
-                  <span className="text-xs font-semibold text-[#193B2B] bg-[#FAF9F6] border border-stone-200 px-3 py-1 rounded-full self-start sm:self-auto">
-                    {stage.days}
+          <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-white/20 shadow-md">
+            <img
+              src={programmeImg}
+              alt="Participant journaling in a courtyard"
+              className="w-full h-full object-cover min-h-[300px] max-h-[380px]"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* The 4-Week Progression Breakdown */}
+      <div id="stages" className="mb-16 scroll-mt-24">
+        <div className="max-w-2xl mb-8">
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C96B4B] block mb-2 font-display">
+            The Syllabus
+          </span>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#542F3A]">
+            Four weekly stages of progress.
+          </h2>
+          <p className="text-xs sm:text-sm text-[#54504B] mt-1">
+            Structured for busy adults: 15 minutes each morning or evening, designed to fit cleanly into your daily rhythm.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {stages.map((stage) => (
+            <div
+              key={stage.num}
+              className="p-6 sm:p-7 rounded-3xl bg-white border border-[#E2D9C8] shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-[#E2D9C8]">
+                  <span className="font-display text-xs font-extrabold text-[#C96B4B] tracking-wider">
+                    STAGE {stage.num} · {stage.days}
+                  </span>
+                  <span className="text-xs font-semibold text-[#54504B] font-serif italic">
+                    {stage.focus}
                   </span>
                 </div>
 
-                <p className="text-xs sm:text-sm text-stone-700 leading-relaxed mb-5 font-medium">
+                <h3 className="font-display text-2xl font-bold text-[#542F3A] mb-2">
+                  {stage.name}
+                </h3>
+
+                <p className="text-xs sm:text-sm text-[#54504B] leading-relaxed mb-5">
                   {stage.directAnswer}
                 </p>
 
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2.5">
-                    Tangible Outcomes &amp; Deliverables:
-                  </h4>
-                  <ul className="space-y-2">
-                    {stage.deliverables.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-stone-600">
-                        <CheckCircle2 className="w-4 h-4 text-[#193B2B] shrink-0 mt-0.5" />
-                        <span>{item}</span>
+                <div className="space-y-2 mb-4">
+                  <span className="text-[11px] uppercase tracking-wider font-bold text-[#292725] block">
+                    Core Outcomes:
+                  </span>
+                  <ul className="space-y-2 text-xs sm:text-sm text-[#54504B]">
+                    {stage.deliverables.map((deliv, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="w-4 h-4 text-[#C96B4B] shrink-0 mt-0.5" />
+                        <span>{deliv}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* Section 2: What You Receive */}
-        <section aria-labelledby="deliverables-heading" className="p-8 sm:p-10 rounded-3xl bg-white border border-stone-200/90 shadow-sm">
-          <div className="max-w-3xl">
-            <span className="text-xs uppercase font-bold tracking-widest text-[#193B2B] bg-[#ECFCCB] px-3 py-1 rounded-full">
-              Included Resources
-            </span>
-            <h2 id="deliverables-heading" className="font-display text-2xl sm:text-3xl font-bold text-[#151817] mt-3 mb-4">
-              Everything Included in Your Enrollment
-            </h2>
-            <p className="text-xs sm:text-sm text-stone-600 mb-6 font-normal">
-              Your one-time investment of KSh 1,000 gives you full access to both the structured 30-day experience
-              and the ongoing digital platform:
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-stone-200/80">
-                <FileText className="w-5 h-5 text-[#193B2B] mb-2" />
-                <h3 className="font-bold text-sm text-stone-900">The Reset Digital Workbook</h3>
-                <p className="text-xs text-stone-600 mt-1">
-                  Comprehensive 48-page fillable workbook with prompts, templates, audit worksheets, and 90-day tracking sheets.
-                </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-stone-200/80">
-                <Target className="w-5 h-5 text-[#193B2B] mb-2" />
-                <h3 className="font-bold text-sm text-stone-900">My Reset Digital Workspace</h3>
-                <p className="text-xs text-stone-600 mt-1">
-                  Private dashboard for single-action daily focus, micro-step recovery protocols, and weekly progress reviews.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-stone-200/80">
-                <Compass className="w-5 h-5 text-[#193B2B] mb-2" />
-                <h3 className="font-bold text-sm text-stone-900">Weekly Live Alignment Circles</h3>
-                <p className="text-xs text-stone-600 mt-1">
-                  Virtual cohort sessions to process weekly breakthroughs, overcome resistance, and calibrate next steps with peers.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-stone-200/80">
-                <BookOpen className="w-5 h-5 text-[#193B2B] mb-2" />
-                <h3 className="font-bold text-sm text-stone-900">The Commons Resource Library</h3>
-                <p className="text-xs text-stone-600 mt-1">
-                  Curated book summaries, video talks, and guided frameworks on financial psychology, habit design, and nervous system rest.
-                </p>
+              <div className="pt-3 border-t border-[#E2D9C8] text-right">
+                <span className="text-[11px] text-[#C96B4B] font-semibold">Stage {stage.num} of 4</span>
               </div>
             </div>
-          </div>
-        </section>
+          ))}
+        </div>
+      </div>
 
-        {/* Section 3: Registration & Payment Instructions */}
-        <section aria-labelledby="payment-heading" className="p-8 sm:p-10 rounded-3xl bg-[#193B2B] text-white">
-          <div className="max-w-3xl">
-            <span className="text-xs uppercase font-bold tracking-widest text-[#A3E635] bg-[#244B36] px-3 py-1 rounded-full">
-              Registration &amp; Confirmation
-            </span>
-            <h2 id="payment-heading" className="font-display text-2xl sm:text-3xl font-bold mt-3 mb-3">
-              How to Confirm Your Spot via M-Pesa
-            </h2>
-            <p className="text-xs sm:text-sm text-stone-300 mb-6 font-normal">
-              Follow these simple steps to reserve your participant slot and receive your preparation materials:
-            </p>
+      {/* Directory of All Current & Upcoming Experiences */}
+      <div className="mb-16">
+        <div className="max-w-2xl mb-8">
+          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C96B4B] block mb-2 font-display">
+            The Reset Calendar
+          </span>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#542F3A]">
+            Current &amp; upcoming experiences.
+          </h2>
+          <p className="text-xs sm:text-sm text-[#54504B] mt-1">
+            Choose how you wish to participate: guided cohorts, practical workshops, or quarterly sprints.
+          </p>
+        </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 text-stone-900">
-              <div className="p-4 rounded-2xl bg-white">
-                <p className="text-xs font-bold uppercase tracking-wider text-stone-500">Step 1</p>
-                <p className="font-bold text-sm sm:text-base mt-1">Complete Online Form</p>
-                <p className="text-xs text-stone-600 mt-1">Enter your full name, email address, and WhatsApp contact number.</p>
-              </div>
-              <div className="p-4 rounded-2xl bg-white">
-                <p className="text-xs font-bold uppercase tracking-wider text-stone-500">Step 2</p>
-                <p className="font-bold text-sm sm:text-base mt-1">M-Pesa Payment</p>
-                <p className="text-xs text-stone-600 mt-1 font-mono">
-                  Paybill: <strong>542542</strong><br />
-                  Account: <strong>02407742106150</strong><br />
-                  Amount: <strong>KSh 1,000</strong>
+        <div className="space-y-4">
+          {upcomingExperiences.map((exp, idx) => (
+            <div
+              key={idx}
+              className={`p-6 rounded-3xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-6 ${
+                exp.isFlagship
+                  ? 'bg-white border-[#C96B4B]/40 shadow-sm'
+                  : 'bg-[#F7F2EA] border-[#E2D9C8]'
+              }`}
+            >
+              <div className="space-y-1.5 max-w-xl">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="font-bold text-[#C96B4B] uppercase tracking-wider text-[11px]">
+                    {exp.tag}
+                  </span>
+                  <span aria-hidden="true" className="text-[#D8B985]">·</span>
+                  <span className="text-[#54504B]">{exp.pillar}</span>
+                  <span aria-hidden="true" className="text-[#D8B985]">·</span>
+                  <span className="font-semibold text-[#542F3A]">{exp.date}</span>
+                </div>
+
+                <h3 className="font-display text-xl font-bold text-[#542F3A]">
+                  {exp.title}
+                </h3>
+
+                <p className="text-xs sm:text-sm text-[#54504B] leading-relaxed">
+                  {exp.description}
                 </p>
-              </div>
-              <div className="p-4 rounded-2xl bg-white">
-                <p className="text-xs font-bold uppercase tracking-wider text-stone-500">Step 3</p>
-                <p className="font-bold text-sm sm:text-base mt-1">Instant Confirmation</p>
-                <p className="text-xs text-stone-600 mt-1">Receive your confirmation email, participant dashboard access, and workbook download.</p>
-              </div>
-            </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-3">
-              <button
-                onClick={onNavigateRegister}
-                type="button"
-                className="w-full sm:w-auto px-8 py-3.5 bg-[#A3E635] hover:bg-[#b5f545] text-[#193B2B] font-bold text-xs sm:text-sm uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-[0.98] cursor-pointer"
-              >
-                Reserve Your Spot Now
-              </button>
-              <button
-                onClick={onNavigateCompanion}
-                type="button"
-                className="w-full sm:w-auto px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm uppercase tracking-wider rounded-xl transition-colors cursor-pointer border border-white/20"
-              >
-                Access My Reset Space
-              </button>
+                <div className="pt-1 flex items-center gap-4 text-xs text-[#54504B]">
+                  <span>Duration: <strong>{exp.duration}</strong></span>
+                  <span>Investment: <strong>{exp.fee}</strong></span>
+                </div>
+              </div>
+
+              <div className="shrink-0">
+                <button
+                  type="button"
+                  onClick={exp.action}
+                  className={`w-full sm:w-auto px-6 py-3 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                    exp.isFlagship
+                      ? 'bg-[#C96B4B] hover:bg-[#B05537] text-white shadow-sm'
+                      : 'bg-[#542F3A] hover:bg-[#3E212A] text-white'
+                  }`}
+                >
+                  {exp.actionText}
+                </button>
+              </div>
             </div>
-          </div>
-        </section>
-      </main>
+          ))}
+        </div>
+      </div>
     </div>
   );
 };

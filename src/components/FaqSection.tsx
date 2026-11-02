@@ -13,32 +13,32 @@ export const FaqSection: React.FC = () => {
     {
       question: 'What is The Reset?',
       answer:
-        'A guided 30-day experience to reflect on your year, learn from your experiences, strengthen your personal and financial wellbeing, and prepare for the year ahead.',
+        'The Reset is a personal growth community that brings individuals together through meaningful experiences, practical learning, and intentional action. While our flagship 30-Day Reset runs annually starting 15 November, our community gathers year-round through reading circles, topical communities, and peer accountability.',
     },
     {
-      question: 'Who should join?',
+      question: 'How is The Reset different from conventional courses or wellness apps?',
       answer:
-        'Anyone who wants to grow intentionally, learn from the year they’ve lived, improve their everyday habits, and approach the next year with greater clarity.',
+        'The Reset does not position people as broken individuals who need fixing. We reject shame-based marketing and hyper-rigid regimes. We provide thoughtful, grounded frameworks for self-awareness, financial wellbeing, sustainable vitality, and quarterly continuity.',
     },
     {
-      question: 'Do I need to have achieved my goals this year?',
+      question: 'What does the KES 1,000 fee for the 30-Day Reset include?',
       answer:
-        'No. The Reset is about learning from your actual experiences, not presenting a perfect year. Both successes and setbacks can offer useful lessons.',
+        'Full participation in the 30-day guided virtual cohort, the comprehensive participant reflection workbook, practical learning sessions, and access to peer accountability circles.',
     },
     {
-      question: 'What does the KSh 1,000 fee include?',
+      question: 'Can I participate if my year was difficult or unproductive?',
       answer:
-        'Participation in the full 30-day guided virtual experience and the complete participant workbook.',
+        'Yes, absolutely. The Reset is about learning from your actual experiences, not presenting a curated highlight reel. Setbacks, transitions, and unfinished plans often provide the deepest clarity.',
     },
     {
-      question: 'Will there be expert sessions?',
+      question: 'What are the Four Pillars of The Reset?',
       answer:
-        'The programme is designed to include practical learning on financial wellbeing and health, with relevant guest contributors as confirmed.',
+        'Our platform is built around four interconnected dimensions: GROW (personal development, health, financial wellbeing), DISCOVER (books, workshops, exploration), CONNECT (communities, circles, accountability), and MOVE (goals, practical plans, 90-day progress).',
     },
     {
-      question: 'Is the programme virtual?',
+      question: 'How do I access the member experience (My Reset)?',
       answer:
-        'Yes. The experience is delivered online. Daily prompts, workbook materials, and group check-ins are accessible from anywhere via your phone or laptop.',
+        'All registered members can access My Reset directly from the website header or by visiting /companion. It provides your personal reflection space, joined circles, goal tracking, and community access.',
     },
   ];
 
@@ -47,18 +47,18 @@ export const FaqSection: React.FC = () => {
   };
 
   return (
-    <section id="faqs" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#FAF8F5] border-t border-stone-200 scroll-mt-20">
+    <section id="faqs" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#F7F2EA] border-t border-[#E2D9C8] scroll-mt-20">
       <div className="max-w-3xl mx-auto">
         <div className="text-center max-w-xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#2F5D47] mb-3">
-            <HelpCircle className="w-4 h-4" aria-hidden="true" />
-            <span>Frequently Asked Questions</span>
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#C96B4B] mb-3">
+            <HelpCircle className="w-4 h-4 text-[#C96B4B]" aria-hidden="true" />
+            <span>Common Questions</span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#151817] tracking-tight mb-3">
-            Common Questions
+          <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#542F3A] tracking-tight mb-3">
+            Frequently Asked Questions
           </h2>
-          <p className="text-stone-600 text-sm sm:text-base">
-            Clear, honest answers to help you decide if The Reset is right for you.
+          <p className="text-[#54504B] text-sm sm:text-base">
+            Clear, honest answers about The Reset community and our flagship guided experiences.
           </p>
         </div>
 
@@ -69,27 +69,24 @@ export const FaqSection: React.FC = () => {
             return (
               <div
                 key={index}
-                className="rounded-2xl bg-white border border-stone-200/90 overflow-hidden transition-all duration-200 shadow-2xs"
+                className="rounded-2xl bg-white border border-[#E2D9C8] overflow-hidden transition-all duration-200 shadow-2xs"
               >
                 <button
                   type="button"
                   onClick={() => toggleFaq(index)}
-                  className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1B3629]"
+                  className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C96B4B]"
                   aria-expanded={isOpen}
                 >
-                  <span className="font-serif text-base sm:text-lg font-bold text-stone-900 leading-snug">
+                  <span className="font-display text-base sm:text-lg font-bold text-[#542F3A] leading-snug">
                     {faq.question}
                   </span>
-                  <div
-                    className={`w-7 h-7 rounded-full bg-[#FAF8F5] border border-stone-200 flex items-center justify-center shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 bg-[#1B3629] text-white border-[#1B3629]' : 'text-stone-500'
-                    }`}
-                  >
-                    <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                  <div className={`p-1.5 rounded-xl bg-[#F7F2EA] text-[#542F3A] transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180 bg-[#C96B4B] text-white' : ''}`}>
+                    <ChevronDown className="w-4 h-4" />
                   </div>
                 </button>
+
                 {isOpen && (
-                  <div className="px-5 pb-5 sm:px-6 sm:pb-6 pt-1 text-sm sm:text-base text-stone-600 leading-relaxed border-t border-stone-100">
+                  <div className="px-5 sm:px-6 pb-6 pt-1 text-xs sm:text-sm text-[#54504B] leading-relaxed border-t border-[#E2D9C8]/40">
                     <p>{faq.answer}</p>
                   </div>
                 )}

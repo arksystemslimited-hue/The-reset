@@ -22,39 +22,49 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick, onNavigatePage }
   };
 
   return (
-    <footer className="bg-[#13241C] text-white pt-16 sm:pt-20 pb-12 px-4 sm:px-6 lg:px-8 border-t border-emerald-950">
-      <div className="max-w-5xl mx-auto">
-        {/* Bold Editorial Call to Action Container */}
-        <div className="bg-[#193B2B] border border-emerald-800/60 rounded-3xl p-8 sm:p-12 text-center mb-16 shadow-xl relative overflow-hidden">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#A3E635] block mb-3">
-            The Reset — Q4 Edition · Starts 15 November 2026
-          </p>
-          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4 leading-tight text-balance">
-            Before you plan your next year, understand the one you&apos;ve lived.
+    <footer className="bg-[#542F3A] text-[#F7F2EA] pt-16 sm:pt-20 pb-12 px-4 sm:px-6 lg:px-8 border-t border-[#3E212A]">
+      <div className="max-w-6xl mx-auto">
+        {/* Bold Brand Editorial Callout Box */}
+        <div className="bg-[#3E212A] border border-[#E9BBA7]/20 rounded-3xl p-8 sm:p-12 text-center mb-16 shadow-xl relative overflow-hidden">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E9BBA7]/15 border border-[#E9BBA7]/30 text-xs font-semibold uppercase tracking-[0.16em] text-[#E9BBA7] mb-4">
+            <span>A space for becoming</span>
+          </div>
+
+          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#F7F2EA] mb-4 leading-tight text-balance">
+            Your growth, in motion.
           </h2>
-          <p className="text-emerald-100/90 text-sm sm:text-base max-w-xl mx-auto mb-8 leading-relaxed font-normal">
-            Review your year. Reset your direction. Reserve your spot today for KSh 1,000, inclusive of the full
-            participant workbook and 90-day continuity framework.
+          <p className="text-[#E9BBA7]/90 text-sm sm:text-base max-w-xl mx-auto mb-8 leading-relaxed font-normal">
+            Join a community that brings individuals together through meaningful experiences, practical learning and intentional action across Grow, Discover, Connect and Move.
           </p>
 
-          <button
-            onClick={onReserveClick}
-            type="button"
-            className="w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 bg-[#A3E635] hover:bg-[#b5f545] text-[#193B2B] font-bold text-xs sm:text-sm tracking-[0.14em] uppercase rounded-xl shadow-lg transition-all duration-200 inline-flex items-center justify-center gap-2.5 active:scale-[0.98] min-h-[48px] cursor-pointer"
-          >
-            <span>Reserve Your Spot (KSh 1,000)</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+            <button
+              onClick={onReserveClick}
+              type="button"
+              className="w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 bg-[#C96B4B] hover:bg-[#B05537] text-white font-semibold text-xs sm:text-sm tracking-wide rounded-xl shadow-lg transition-all duration-200 inline-flex items-center justify-center gap-2 active:scale-[0.98] min-h-[48px] cursor-pointer"
+            >
+              <span>Join The Reset</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <a
+              href="/companion"
+              onClick={(e) => handleNav('/companion', e)}
+              className="w-full sm:w-auto px-6 py-3.5 sm:py-4 bg-transparent hover:bg-white/5 text-[#F7F2EA] border border-[#E9BBA7]/40 font-semibold text-xs sm:text-sm tracking-wide rounded-xl transition-all duration-200 inline-flex items-center justify-center gap-2 min-h-[48px]"
+            >
+              <Compass className="w-4 h-4 text-[#E9BBA7]" />
+              <span>Explore Member Space</span>
+            </a>
+          </div>
         </div>
 
-        {/* Quick summary and Internal Links Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 text-xs text-stone-300 border-b border-emerald-900/40 pb-12 mb-8">
+        {/* Links Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 text-xs text-[#E9BBA7]/80 border-b border-[#3E212A] pb-12 mb-8">
           {/* Column 1: Core Navigation */}
           <div>
-            <p className="text-[#A3E635] uppercase tracking-wider font-bold text-[11px] mb-3">
-              Explore The Reset
+            <p className="text-[#E9BBA7] uppercase tracking-wider font-bold text-xs mb-3 font-display">
+              The Reset Community
             </p>
-            <ul className="space-y-2">
+            <ul className="space-y-2.5">
               <li>
                 <a
                   href="/"
@@ -66,11 +76,20 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick, onNavigatePage }
               </li>
               <li>
                 <a
-                  href="/programme"
-                  onClick={(e) => handleNav('/programme', e)}
+                  href="/discover"
+                  onClick={(e) => handleNav('/discover', e)}
                   className="hover:text-white transition-colors"
                 >
-                  The 30-Day Programme
+                  Discover the Four Pillars
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/experiences"
+                  onClick={(e) => handleNav('/experiences', e)}
+                  className="hover:text-white transition-colors"
+                >
+                  Experiences &amp; Programmes
                 </a>
               </li>
               <li>
@@ -79,7 +98,7 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick, onNavigatePage }
                   onClick={(e) => handleNav('/community', e)}
                   className="hover:text-white transition-colors"
                 >
-                  Community &amp; Circles
+                  Communities &amp; Circles
                 </a>
               </li>
               <li>
@@ -88,107 +107,116 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick, onNavigatePage }
                   onClick={(e) => handleNav('/insights', e)}
                   className="hover:text-white transition-colors"
                 >
-                  Insights &amp; Practical Guides
+                  The Commons (Library &amp; Guides)
                 </a>
               </li>
               <li>
                 <a
-                  href="/faq"
-                  onClick={(e) => handleNav('/faq', e)}
+                  href="/about"
+                  onClick={(e) => handleNav('/about', e)}
                   className="hover:text-white transition-colors"
                 >
-                  Frequently Asked Questions
+                  About Our Philosophy
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Column 2: Key Methodology */}
+          {/* Column 2: The Four Pillars */}
           <div>
-            <p className="text-[#A3E635] uppercase tracking-wider font-bold text-[11px] mb-3">
-              The Four Stages
+            <p className="text-[#E9BBA7] uppercase tracking-wider font-bold text-xs mb-3 font-display">
+              The Four Pillars
             </p>
-            <ul className="space-y-2 text-stone-300">
-              <li>Stage 1: REFLECT (Days 1–7)</li>
-              <li>Stage 2: REBUILD (Days 8–15)</li>
-              <li>Stage 3: RESTORE (Days 16–22)</li>
-              <li>Stage 4: REALIGN (Days 23–30)</li>
-              <li className="pt-1 text-[#A3E635] font-semibold">90-Day Continuity Cycle</li>
+            <ul className="space-y-2 text-[#F7F2EA]/85">
+              <li>
+                <strong className="text-white">GROW</strong> · Personal development &amp; life skills
+              </li>
+              <li>
+                <strong className="text-white">DISCOVER</strong> · Books, workshops &amp; exploration
+              </li>
+              <li>
+                <strong className="text-white">CONNECT</strong> · Circles, relationships &amp; accountability
+              </li>
+              <li>
+                <strong className="text-white">MOVE</strong> · Practical plans &amp; consistent progress
+              </li>
+              <li className="pt-2 text-[#D8B985] font-serif italic text-xs">
+                &ldquo;Growth is ongoing. A space for becoming.&rdquo;
+              </li>
             </ul>
           </div>
 
-          {/* Column 3: Logistics & Registration */}
+          {/* Column 3: Flagship Experience */}
           <div>
-            <p className="text-[#A3E635] uppercase tracking-wider font-bold text-[11px] mb-3">
-              Programme Details
+            <p className="text-[#E9BBA7] uppercase tracking-wider font-bold text-xs mb-3 font-display">
+              Flagship Experience
             </p>
-            <div className="space-y-1.5 text-stone-300 leading-relaxed">
+            <div className="space-y-1.5 text-[#F7F2EA]/85 leading-relaxed">
+              <p className="font-semibold text-white">The 30-Day Reset</p>
               <p>Starts: <strong>15 November 2026</strong></p>
-              <p>Format: Online / Virtual</p>
-              <p>Fee: KSh 1,000 (Workbook incl.)</p>
-              <p className="font-mono text-[11px] text-stone-400">Paybill: 542542 / Acc: 02407742106150</p>
+              <p>Duration: 30 days + 90-day plan</p>
+              <p>Fee: KES 1,000 (Workbook included)</p>
+              <p className="text-[#E9BBA7] text-[11px] pt-1">
+                Reflect · Rebuild · Restore · Realign
+              </p>
             </div>
           </div>
 
-          {/* Column 4: Private Workspace & Portals */}
+          {/* Column 4: Contact & Support */}
           <div>
-            <p className="text-[#A3E635] uppercase tracking-wider font-bold text-[11px] mb-3">
-              Participant Access
+            <p className="text-[#E9BBA7] uppercase tracking-wider font-bold text-xs mb-3 font-display">
+              Get in Touch
             </p>
-            <ul className="space-y-2">
+            <ul className="space-y-2.5">
+              <li>
+                <a
+                  href="https://wa.me/254722161957"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white transition-colors inline-flex items-center gap-1.5"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-[#E9BBA7]" />
+                  <span>WhatsApp: +254 722 161 957</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="mailto:thereset.startwiser@gmail.com"
+                  className="hover:text-white transition-colors inline-flex items-center gap-1.5"
+                >
+                  <Mail className="w-3.5 h-3.5 text-[#E9BBA7]" />
+                  <span>thereset.startwiser@gmail.com</span>
+                </a>
+              </li>
               <li>
                 <a
                   href="/companion"
                   onClick={(e) => handleNav('/companion', e)}
-                  className="hover:text-white transition-colors flex items-center gap-1.5"
+                  className="hover:text-white transition-colors inline-flex items-center gap-1.5 pt-1 text-[#D8B985]"
                 >
-                  <Compass className="w-3.5 h-3.5 text-[#A3E635]" />
-                  <span>My Reset Space</span>
+                  <Compass className="w-3.5 h-3.5" />
+                  <span>Member Space (My Reset)</span>
                 </a>
-              </li>
-              <li className="pt-2 text-stone-400 text-[11px] italic">
-                &ldquo;Don&apos;t start over. Start wiser.&rdquo;
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Contact Info and Scroll to Top */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400">
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-6">
-            <a
-              href="https://wa.me/254722161957"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-stone-300 hover:text-white transition-colors min-h-[36px]"
-            >
-              <MessageCircle className="w-4 h-4 text-[#25D366]" aria-hidden="true" />
-              <span>WhatsApp: +254 722 161 957</span>
-            </a>
-            <a
-              href="mailto:thereset.startwiser@gmail.com"
-              className="inline-flex items-center gap-2 text-stone-300 hover:text-white transition-colors min-h-[36px]"
-            >
-              <Mail className="w-4 h-4 text-[#A3E635]" aria-hidden="true" />
-              <span>thereset.startwiser@gmail.com</span>
-            </a>
-          </div>
+        {/* Bottom bar */}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#E9BBA7]/70">
+          <p>
+            &copy; {new Date().getFullYear()} The Reset. All rights reserved. A personal growth community.
+          </p>
 
-          <div>
-            <button
-              onClick={scrollToTop}
-              type="button"
-              className="p-2.5 rounded-xl bg-stone-900/80 border border-emerald-900/60 text-stone-300 hover:text-white transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center cursor-pointer"
-              aria-label="Back to top"
-            >
-              <ArrowUp className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
+          <button
+            onClick={scrollToTop}
+            type="button"
+            className="p-2.5 rounded-xl bg-[#3E212A] border border-[#E9BBA7]/20 text-[#E9BBA7] hover:text-white hover:border-[#E9BBA7]/40 transition-colors flex items-center justify-center cursor-pointer"
+            aria-label="Back to top"
+          >
+            <ArrowUp className="w-4 h-4" aria-hidden="true" />
+          </button>
         </div>
-
-        <p className="text-center text-[11px] text-stone-500 mt-8">
-          &copy; {new Date().getFullYear()} The Reset (https://thereset.co.ke). All rights reserved.
-        </p>
       </div>
     </footer>
   );

@@ -210,19 +210,19 @@ export const RegistrationForm: React.FC = () => {
       );
 
   return (
-    <section id="register" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#FAF8F5] scroll-mt-20">
+    <section id="register" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#F7F2EA] scroll-mt-20">
       <div className="max-w-xl mx-auto">
         {!submittedData ? (
-          <div className="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-10 shadow-sm transition-all duration-200">
+          <div className="bg-white rounded-3xl border border-[#E2D9C8] p-6 sm:p-10 shadow-sm transition-all duration-200">
             <div className="text-center mb-8">
-              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2F5D47] mb-2 block">
-                Quick Registration
+              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C96B4B] mb-2 block font-display">
+                Flagship Guided Programme
               </span>
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#151817] tracking-tight">
-                Reserve Your Spot for The Reset — Q4 Edition
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#542F3A] tracking-tight">
+                Reserve Your Spot for The 30-Day Reset
               </h2>
-              <p className="text-stone-600 text-sm mt-2 leading-relaxed">
-                Takes less than a minute. We only collect the essentials.
+              <p className="text-[#54504B] text-sm mt-2 leading-relaxed">
+                Starts 15 November 2026. Takes less than a minute to reserve your place.
               </p>
             </div>
 
@@ -240,7 +240,7 @@ export const RegistrationForm: React.FC = () => {
               <div>
                 <label
                   htmlFor="full-name"
-                  className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#292725] mb-1.5"
                 >
                   Full Name <span className="text-rose-500" aria-hidden="true">*</span>
                 </label>
@@ -251,14 +251,14 @@ export const RegistrationForm: React.FC = () => {
                   placeholder="e.g. Wanjiru Kamau"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-[#1B3629] focus:ring-2 focus:ring-[#1B3629]/15 text-stone-900 placeholder-stone-400 text-sm transition-colors duration-150 min-h-[46px]"
+                  className="w-full px-4 py-3 rounded-xl border border-[#E2D9C8] bg-white focus:outline-none focus:border-[#C96B4B] focus:ring-2 focus:ring-[#C96B4B]/15 text-[#292725] placeholder-[#A8A39C] text-sm transition-colors duration-150 min-h-[46px]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="email"
-                  className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#292725] mb-1.5"
                 >
                   Email Address <span className="text-rose-500" aria-hidden="true">*</span>
                 </label>
@@ -269,9 +269,9 @@ export const RegistrationForm: React.FC = () => {
                   placeholder="e.g. wanjiru@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-[#1B3629] focus:ring-2 focus:ring-[#1B3629]/15 text-stone-900 placeholder-stone-400 text-sm transition-colors duration-150 min-h-[46px]"
+                  className="w-full px-4 py-3 rounded-xl border border-[#E2D9C8] bg-white focus:outline-none focus:border-[#C96B4B] focus:ring-2 focus:ring-[#C96B4B]/15 text-[#292725] placeholder-[#A8A39C] text-sm transition-colors duration-150 min-h-[46px]"
                 />
-                <p className="text-[11px] text-stone-500 mt-1.5">
+                <p className="text-[11px] text-[#54504B] mt-1.5">
                   We use this to send your workbook, session invites, and receipt.
                 </p>
               </div>
@@ -279,7 +279,7 @@ export const RegistrationForm: React.FC = () => {
               <div>
                 <label
                   htmlFor="phone"
-                  className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#292725] mb-1.5"
                 >
                   WhatsApp / Mobile Number <span className="text-rose-500" aria-hidden="true">*</span>
                 </label>
@@ -290,25 +290,25 @@ export const RegistrationForm: React.FC = () => {
                   placeholder="e.g. +254 712 345 678 or 0712 345 678"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-[#1B3629] focus:ring-2 focus:ring-[#1B3629]/15 text-stone-900 placeholder-stone-400 text-sm transition-colors duration-150 min-h-[46px]"
+                  className="w-full px-4 py-3 rounded-xl border border-[#E2D9C8] bg-white focus:outline-none focus:border-[#C96B4B] focus:ring-2 focus:ring-[#C96B4B]/15 text-[#292725] placeholder-[#A8A39C] text-sm transition-colors duration-150 min-h-[46px]"
                 />
-                <p className="text-[11px] text-stone-500 mt-1.5">
+                <p className="text-[11px] text-[#54504B] mt-1.5">
                   Used for the guided community group and check-in reminders.
                 </p>
               </div>
 
-              <div className="pt-2 text-xs text-stone-500 flex items-center justify-between border-t border-stone-100">
+              <div className="pt-2 text-xs text-[#54504B] flex items-center justify-between border-t border-[#E2D9C8]">
                 <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#2F5D47]" aria-hidden="true" />
-                  <span>Fee: KSh 1,000 (Payable via M-Pesa Paybill)</span>
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#C96B4B]" aria-hidden="true" />
+                  <span>Fee: KES 1,000 (Includes participant workbook)</span>
                 </span>
-                <span className="text-stone-400 text-[11px]">Online format</span>
+                <span className="text-[#A8A39C] text-[11px]">Online format</span>
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 sm:py-4 px-6 bg-[#1B3629] hover:bg-[#13241C] text-white font-semibold text-xs sm:text-sm tracking-[0.12em] uppercase rounded-xl shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2.5 disabled:opacity-60 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-[#1B3629] focus-visible:ring-offset-2 min-h-[48px]"
+                className="w-full py-3.5 sm:py-4 px-6 bg-[#C96B4B] hover:bg-[#B05537] text-white font-semibold text-xs sm:text-sm tracking-wide rounded-xl shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2.5 disabled:opacity-60 active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-[#C96B4B] focus-visible:ring-offset-2 min-h-[48px] cursor-pointer"
               >
                 {isSubmitting ? (
                   <>
@@ -319,26 +319,26 @@ export const RegistrationForm: React.FC = () => {
                   <span>Reserve Spot &amp; Get Payment Details</span>
                 )}
               </button>
-              <p className="text-center text-[11px] text-stone-500 pt-1">
-                Paybill instructions and payment steps appear immediately upon submitting.
+              <p className="text-center text-[11px] text-[#54504B] pt-1">
+                Paybill instructions appear immediately upon reserving your place.
               </p>
             </form>
           </div>
         ) : (
           /* Confirmation & Manual Payment Instructions */
-          <div className="bg-white rounded-3xl border border-stone-300 p-6 sm:p-10 shadow-md transition-all duration-200">
+          <div className="bg-white rounded-3xl border border-[#E2D9C8] p-6 sm:p-10 shadow-md transition-all duration-200">
             <div className="text-center mb-6">
-              <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 mx-auto flex items-center justify-center mb-3">
-                <CheckCircle className="w-6 h-6 stroke-[2.2]" aria-hidden="true" />
+              <div className="w-12 h-12 rounded-full bg-[#E9BBA7]/20 text-[#542F3A] border border-[#E9BBA7]/50 mx-auto flex items-center justify-center mb-3">
+                <CheckCircle className="w-6 h-6 stroke-[2.2] text-[#C96B4B]" aria-hidden="true" />
               </div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#2F5D47] mb-1">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C96B4B] mb-1 font-display">
                 Spot Reserved
               </p>
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#151817]">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#542F3A]">
                 Thank you, {submittedData.name.split(' ')[0]}!
               </h2>
-              <p className="text-sm text-stone-600 mt-1 leading-relaxed">
-                Your spot has been tentatively reserved for The Reset — Q4 Edition.
+              <p className="text-sm text-[#54504B] mt-1 leading-relaxed">
+                Your spot has been tentatively reserved for The 30-Day Reset.
               </p>
             </div>
 
@@ -399,35 +399,35 @@ export const RegistrationForm: React.FC = () => {
             </div>
 
             {/* Step 2: Manual Lipa Na M-Pesa Instructions Card */}
-            <div className="bg-[#FAF8F5] border border-stone-200 rounded-2xl p-5 sm:p-6 mb-6">
-              <div className="flex items-center justify-between mb-4 border-b border-stone-200/90 pb-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#1B3629]">
+            <div className="bg-[#F7F2EA] border border-[#E2D9C8] rounded-2xl p-5 sm:p-6 mb-6">
+              <div className="flex items-center justify-between mb-4 border-b border-[#E2D9C8] pb-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#542F3A] font-display">
                   Step 2: Pay via M-Pesa Paybill
                 </span>
-                <span className="text-xs font-semibold text-emerald-800 bg-emerald-100/70 px-2.5 py-0.5 rounded-md">
-                  KSh 1,000
+                <span className="text-xs font-semibold text-[#542F3A] bg-[#E9BBA7]/30 px-2.5 py-0.5 rounded-md">
+                  KES 1,000
                 </span>
               </div>
 
               <div className="space-y-3 text-sm">
                 {/* Paybill */}
-                <div className="flex items-center justify-between bg-white p-3.5 rounded-xl border border-stone-200/90">
+                <div className="flex items-center justify-between bg-white p-3.5 rounded-xl border border-[#E2D9C8]">
                   <div>
-                    <span className="text-[11px] uppercase tracking-wider text-stone-500 block font-medium">
+                    <span className="text-[11px] uppercase tracking-wider text-[#54504B] block font-medium">
                       Paybill (Business No)
                     </span>
-                    <span className="font-mono font-bold text-base text-stone-900 tabular-nums">542542</span>
+                    <span className="font-mono font-bold text-base text-[#292725] tabular-nums">542542</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopy('542542', 'paybill')}
-                    className="p-2 rounded-lg hover:bg-stone-100 text-stone-600 transition-colors flex items-center gap-1 text-xs font-medium min-h-[36px]"
+                    className="p-2 rounded-lg hover:bg-stone-100 text-[#54504B] transition-colors flex items-center gap-1 text-xs font-medium min-h-[36px]"
                     title="Copy Paybill"
                   >
                     {copiedField === 'paybill' ? (
                       <>
-                        <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" />
-                        <span className="text-emerald-700 text-xs font-semibold">Copied</span>
+                        <Check className="w-4 h-4 text-[#C96B4B]" aria-hidden="true" />
+                        <span className="text-[#C96B4B] text-xs font-semibold">Copied</span>
                       </>
                     ) : (
                       <>
@@ -439,25 +439,25 @@ export const RegistrationForm: React.FC = () => {
                 </div>
 
                 {/* Account Number */}
-                <div className="flex items-center justify-between bg-white p-3.5 rounded-xl border border-stone-200/90">
+                <div className="flex items-center justify-between bg-white p-3.5 rounded-xl border border-[#E2D9C8]">
                   <div>
-                    <span className="text-[11px] uppercase tracking-wider text-stone-500 block font-medium">
+                    <span className="text-[11px] uppercase tracking-wider text-[#54504B] block font-medium">
                       Account Number
                     </span>
-                    <span className="font-mono font-bold text-base text-stone-900 tabular-nums">
+                    <span className="font-mono font-bold text-base text-[#292725] tabular-nums">
                       02407742106150
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopy('02407742106150', 'account')}
-                    className="p-2 rounded-lg hover:bg-stone-100 text-stone-600 transition-colors flex items-center gap-1 text-xs font-medium min-h-[36px]"
+                    className="p-2 rounded-lg hover:bg-stone-100 text-[#54504B] transition-colors flex items-center gap-1 text-xs font-medium min-h-[36px]"
                     title="Copy Account Number"
                   >
                     {copiedField === 'account' ? (
                       <>
-                        <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" />
-                        <span className="text-emerald-700 text-xs font-semibold">Copied</span>
+                        <Check className="w-4 h-4 text-[#C96B4B]" aria-hidden="true" />
+                        <span className="text-[#C96B4B] text-xs font-semibold">Copied</span>
                       </>
                     ) : (
                       <>
@@ -469,23 +469,23 @@ export const RegistrationForm: React.FC = () => {
                 </div>
 
                 {/* Amount */}
-                <div className="flex items-center justify-between bg-white p-3.5 rounded-xl border border-stone-200/90">
+                <div className="flex items-center justify-between bg-white p-3.5 rounded-xl border border-[#E2D9C8]">
                   <div>
-                    <span className="text-[11px] uppercase tracking-wider text-stone-500 block font-medium">
+                    <span className="text-[11px] uppercase tracking-wider text-[#54504B] block font-medium">
                       Amount
                     </span>
-                    <span className="font-mono font-bold text-base text-stone-900 tabular-nums">KSh 1,000</span>
+                    <span className="font-mono font-bold text-base text-[#292725] tabular-nums">KES 1,000</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopy('1000', 'amount')}
-                    className="p-2 rounded-lg hover:bg-stone-100 text-stone-600 transition-colors flex items-center gap-1 text-xs font-medium min-h-[36px]"
+                    className="p-2 rounded-lg hover:bg-stone-100 text-[#54504B] transition-colors flex items-center gap-1 text-xs font-medium min-h-[36px]"
                     title="Copy Amount"
                   >
                     {copiedField === 'amount' ? (
                       <>
-                        <Check className="w-4 h-4 text-emerald-600" aria-hidden="true" />
-                        <span className="text-emerald-700 text-xs font-semibold">Copied</span>
+                        <Check className="w-4 h-4 text-[#C96B4B]" aria-hidden="true" />
+                        <span className="text-[#C96B4B] text-xs font-semibold">Copied</span>
                       </>
                     ) : (
                       <>
@@ -498,9 +498,9 @@ export const RegistrationForm: React.FC = () => {
               </div>
 
               {/* Step checklist */}
-              <div className="mt-4 pt-3.5 border-t border-stone-200 text-xs text-stone-600 space-y-1.5">
-                <p className="font-semibold text-stone-800">Quick steps on your phone:</p>
-                <ol className="list-decimal pl-4 space-y-1 text-stone-600">
+              <div className="mt-4 pt-3.5 border-t border-[#E2D9C8] text-xs text-[#54504B] space-y-1.5">
+                <p className="font-semibold text-[#292725]">Quick steps on your phone:</p>
+                <ol className="list-decimal pl-4 space-y-1 text-[#54504B]">
                   <li>Open M-Pesa on your SIM toolkit or M-Pesa App</li>
                   <li>Select <strong>Lipa na M-Pesa</strong> &gt; <strong>Pay Bill</strong></li>
                   <li>Enter Business No: <strong>542542</strong></li>
@@ -522,22 +522,22 @@ export const RegistrationForm: React.FC = () => {
                 <span>Send Payment Confirmation on WhatsApp</span>
               </a>
 
-              <p className="text-center text-xs text-stone-600">
+              <p className="text-center text-xs text-[#54504B]">
                 WhatsApp contact for questions or verification:{' '}
                 <a
                   href="tel:+254722161957"
-                  className="font-bold text-stone-900 hover:underline"
+                  className="font-bold text-[#542F3A] hover:underline"
                 >
                   +254 722 161 957
                 </a>
               </p>
             </div>
 
-            <div className="pt-4 border-t border-stone-200 flex items-center justify-between">
+            <div className="pt-4 border-t border-[#E2D9C8] flex items-center justify-between">
               <button
                 type="button"
                 onClick={handleResetForm}
-                className="text-xs text-stone-500 hover:text-stone-800 flex items-center gap-1.5 py-1 transition-colors min-h-[36px]"
+                className="text-xs text-[#54504B] hover:text-[#292725] flex items-center gap-1.5 py-1 transition-colors min-h-[36px]"
               >
                 <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Register another participant</span>
@@ -546,11 +546,11 @@ export const RegistrationForm: React.FC = () => {
                 type="button"
                 onClick={() =>
                   handleCopy(
-                    `The Reset Registration Summary\nName: ${submittedData.name}\nEmail: ${submittedData.email}\nPhone: ${submittedData.phone}\nPaybill: 542542\nAccount: 02407742106150\nAmount: KSh 1,000\nWhatsApp: +254 722 161 957`,
+                    `The Reset Registration Summary\nName: ${submittedData.name}\nEmail: ${submittedData.email}\nPhone: ${submittedData.phone}\nPaybill: 542542\nAccount: 02407742106150\nAmount: KES 1,000\nWhatsApp: +254 722 161 957`,
                     'summary'
                   )
                 }
-                className="text-xs text-[#1B3629] hover:underline font-semibold py-1 transition-colors min-h-[36px]"
+                className="text-xs text-[#542F3A] hover:underline font-semibold py-1 transition-colors min-h-[36px]"
               >
                 {copiedField === 'summary' ? 'Summary Copied!' : 'Copy Summary Details'}
               </button>
