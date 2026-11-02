@@ -173,12 +173,12 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div className="w-full max-w-xl bg-[#FAF8F5] rounded-3xl border border-stone-200/90 shadow-2xl p-6 sm:p-8 text-[#151817] max-h-[92vh] overflow-y-auto">
+      <div className="w-full max-w-xl bg-[#F7F2EA] rounded-3xl border border-stone-200/90 shadow-2xl p-6 sm:p-8 text-[#292725] max-h-[92vh] overflow-y-auto">
         {/* Top Header */}
         <div className="flex items-center justify-between border-b border-stone-200 pb-3 mb-6">
           <div className="flex items-center gap-2">
-            <Target className="w-4 h-4 text-[#1B3629]" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#1B3629]">
+            <Target className="w-4 h-4 text-[#542F3A]" />
+            <span className="text-xs font-bold uppercase tracking-wider text-[#542F3A]">
               {editingGoal ? 'Revise 90-Day Goal' : 'Guided 90-Day Goal Builder'}
             </span>
           </div>
@@ -187,7 +187,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
             <button
               onClick={onClose}
               type="button"
-              className="p-1 rounded-full text-stone-400 hover:text-stone-700"
+              className="p-1 rounded-full text-stone-400 hover:text-stone-700 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -197,7 +197,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
         {/* STEP 1: CATEGORY */}
         {step === 1 && (
           <div>
-            <h3 className="font-serif text-2xl font-bold mb-2">Step 1: Choose Your Focus Area</h3>
+            <h3 className="font-serif text-2xl font-bold text-[#542F3A] mb-2">Step 1: Choose Your Focus Area</h3>
             <p className="text-xs sm:text-sm text-stone-600 mb-5 font-normal">
               Select one life domain to center this 90-day intention around.
             </p>
@@ -210,7 +210,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
                   onClick={() => setCategory(c)}
                   className={`p-3.5 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer ${
                     category === c
-                      ? 'border-[#1B3629] bg-[#1B3629] text-white shadow-xs'
+                      ? 'border-[#542F3A] bg-[#542F3A] text-white shadow-xs'
                       : 'border-stone-200 bg-white text-stone-800 hover:border-stone-300'
                   }`}
                 >
@@ -222,7 +222,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
             <button
               onClick={() => setStep(2)}
               type="button"
-              className="w-full py-3.5 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2"
+              className="w-full py-3.5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-md"
             >
               <span>Continue to Goal Description</span>
               <ArrowRight className="w-4 h-4" />
@@ -233,7 +233,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
         {/* STEP 2: WHAT DO YOU WANT TO ACHIEVE */}
         {step === 2 && (
           <div>
-            <h3 className="font-serif text-2xl font-bold mb-2">Step 2: What do you want to achieve?</h3>
+            <h3 className="font-serif text-2xl font-bold text-[#542F3A] mb-2">Step 2: What do you want to achieve?</h3>
             <p className="text-xs sm:text-sm text-stone-600 mb-4 font-normal">
               Write a clear, grounded statement of your goal in plain words.
             </p>
@@ -245,7 +245,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Build an intentional morning reflection & priority habit"
-                className="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
+                className="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
               />
             </div>
 
@@ -258,7 +258,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
                     key={i}
                     type="button"
                     onClick={() => setTitle(ex)}
-                    className="block w-full text-left text-[11px] text-[#2F5D47] hover:underline cursor-pointer"
+                    className="block w-full text-left text-[11px] text-[#C96B4B] hover:underline cursor-pointer font-medium"
                   >
                     • {ex}
                   </button>
@@ -270,7 +270,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
               <button
                 onClick={() => setStep(1)}
                 type="button"
-                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white text-xs font-semibold uppercase tracking-wider"
+                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-[#292725] cursor-pointer"
               >
                 Back
               </button>
@@ -278,7 +278,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
                 onClick={() => setStep(3)}
                 disabled={!title.trim()}
                 type="button"
-                className="w-2/3 py-3 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2 disabled:opacity-40"
+                className="w-2/3 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 disabled:opacity-40 cursor-pointer transition-colors shadow-md"
               >
                 <span>Next: Why It Matters</span>
                 <ArrowRight className="w-4 h-4" />
@@ -290,7 +290,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
         {/* STEP 3: WHY DOES THIS MATTER */}
         {step === 3 && (
           <div>
-            <h3 className="font-serif text-2xl font-bold mb-2">Step 3: Why does this matter to you?</h3>
+            <h3 className="font-serif text-2xl font-bold text-[#542F3A] mb-2">Step 3: Why does this matter to you?</h3>
             <p className="text-xs sm:text-sm text-stone-600 mb-4 font-normal">
               Optional private reflection. Connecting with your genuine motivation anchors you when obstacles arise.
             </p>
@@ -301,7 +301,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
                 value={whyItMatters}
                 onChange={(e) => setWhyItMatters(e.target.value)}
                 placeholder="What will this unlock for your peace of mind, energy, or loved ones?"
-                className="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
+                className="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
               />
               <p className="text-[11px] text-stone-400 mt-1 italic">
                 This reflection is strictly private and never shared.
@@ -312,14 +312,14 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
               <button
                 onClick={() => setStep(2)}
                 type="button"
-                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white text-xs font-semibold uppercase tracking-wider"
+                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-[#292725] cursor-pointer"
               >
                 Back
               </button>
               <button
                 onClick={() => setStep(4)}
                 type="button"
-                className="w-2/3 py-3 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2"
+                className="w-2/3 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-md"
               >
                 <span>Next: 90-Day Outcome</span>
                 <ArrowRight className="w-4 h-4" />
@@ -331,7 +331,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
         {/* STEP 4: 90-DAY OUTCOME */}
         {step === 4 && (
           <div>
-            <h3 className="font-serif text-2xl font-bold mb-2">Step 4: Progress After 90 Days</h3>
+            <h3 className="font-serif text-2xl font-bold text-[#542F3A] mb-2">Step 4: Progress After 90 Days</h3>
             <p className="text-xs sm:text-sm text-stone-600 mb-4 font-normal">
               Define a realistic, observable outcome you expect to see at the end of the 90-day continuity period.
             </p>
@@ -342,7 +342,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
                 value={outcome90Days}
                 onChange={(e) => setOutcome90Days(e.target.value)}
                 placeholder="e.g. A clear routine where I review priorities every Monday and save KSh 10,000 monthly"
-                className="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
+                className="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
               />
             </div>
 
@@ -350,14 +350,14 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
               <button
                 onClick={() => setStep(3)}
                 type="button"
-                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white text-xs font-semibold uppercase tracking-wider"
+                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-[#292725] cursor-pointer"
               >
                 Back
               </button>
               <button
                 onClick={() => setStep(5)}
                 type="button"
-                className="w-2/3 py-3 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2"
+                className="w-2/3 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-md"
               >
                 <span>Next: Milestones</span>
                 <ArrowRight className="w-4 h-4" />
@@ -369,7 +369,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
         {/* STEP 5: MILESTONES */}
         {step === 5 && (
           <div>
-            <h3 className="font-serif text-2xl font-bold mb-2">Step 5: Break into Milestones</h3>
+            <h3 className="font-serif text-2xl font-bold text-[#542F3A] mb-2">Step 5: Break into Milestones</h3>
             <p className="text-xs sm:text-sm text-stone-600 mb-4 font-normal">
               Monthly checkpoints keep 90 days tangible. Adjust or customize the milestones below.
             </p>
@@ -378,14 +378,14 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
               {milestones.map((m, idx) => (
                 <div key={m.id} className="p-3 rounded-xl bg-white border border-stone-200 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#2F5D47]">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#542F3A]">
                       Checkpoint {idx + 1}
                     </span>
                     {milestones.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeMilestone(idx)}
-                        className="text-stone-400 hover:text-red-600"
+                        className="text-stone-400 hover:text-red-600 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -395,13 +395,13 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
                     type="text"
                     value={m.title}
                     onChange={(e) => handleMilestoneChange(idx, e.target.value)}
-                    className="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs"
+                    className="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs focus:outline-hidden focus:ring-1 focus:ring-[#C96B4B]"
                   />
                   <input
                     type="date"
                     value={m.dueDate}
                     onChange={(e) => handleMilestoneDateChange(idx, e.target.value)}
-                    className="px-3 py-1 rounded-lg border border-stone-300 text-[11px] text-stone-600 bg-[#FAF8F5]"
+                    className="px-3 py-1 rounded-lg border border-stone-300 text-[11px] text-stone-600 bg-[#F7F2EA]"
                   />
                 </div>
               ))}
@@ -410,7 +410,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
             <button
               type="button"
               onClick={addMilestone}
-              className="w-full mb-6 py-2 border border-dashed border-stone-300 rounded-xl text-xs text-stone-600 hover:bg-stone-50 flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full mb-6 py-2 border border-dashed border-[#542F3A]/30 rounded-xl text-xs text-[#542F3A] hover:bg-stone-50 flex items-center justify-center gap-1.5 cursor-pointer font-semibold"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Another Milestone</span>
@@ -420,14 +420,14 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
               <button
                 onClick={() => setStep(4)}
                 type="button"
-                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white text-xs font-semibold uppercase tracking-wider"
+                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-[#292725] cursor-pointer"
               >
                 Back
               </button>
               <button
                 onClick={() => setStep(6)}
                 type="button"
-                className="w-2/3 py-3 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2"
+                className="w-2/3 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-md"
               >
                 <span>Next: Choose Next Action</span>
                 <ArrowRight className="w-4 h-4" />
@@ -439,7 +439,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
         {/* STEP 6: IMMEDIATE NEXT ACTION */}
         {step === 6 && (
           <div>
-            <h3 className="font-serif text-2xl font-bold mb-2">Step 6: Choose Your Next Action</h3>
+            <h3 className="font-serif text-2xl font-bold text-[#542F3A] mb-2">Step 6: Choose Your Next Action</h3>
             <p className="text-xs sm:text-sm text-stone-600 mb-4 font-normal">
               Every meaningful goal starts with one manageable action you can take right away.
             </p>
@@ -454,7 +454,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
                   value={nextActionTitle}
                   onChange={(e) => setNextActionTitle(e.target.value)}
                   placeholder="e.g. Schedule 15 minutes to organize notes or set up calendar"
-                  className="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
+                  className="w-full px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
                 />
               </div>
 
@@ -475,14 +475,14 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
               <button
                 onClick={() => setStep(5)}
                 type="button"
-                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white text-xs font-semibold uppercase tracking-wider"
+                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-[#292725] cursor-pointer"
               >
                 Back
               </button>
               <button
                 onClick={() => setStep(7)}
                 type="button"
-                className="w-2/3 py-3 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2"
+                className="w-2/3 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-md"
               >
                 <span>Next: Privacy Setting</span>
                 <ArrowRight className="w-4 h-4" />
@@ -494,7 +494,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
         {/* STEP 7: PRIVACY SETTING */}
         {step === 7 && (
           <div>
-            <h3 className="font-serif text-2xl font-bold mb-2">Step 7: Privacy & Sharing</h3>
+            <h3 className="font-serif text-2xl font-bold text-[#542F3A] mb-2">Step 7: Privacy & Sharing</h3>
             <p className="text-xs sm:text-sm text-stone-600 mb-4 font-normal">
               Personal goals are private by default. You control what is shared.
             </p>
@@ -504,20 +504,20 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
                 onClick={() => setPrivacy('private')}
                 className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
                   privacy === 'private'
-                    ? 'border-[#1B3629] bg-white shadow-xs'
+                    ? 'border-[#542F3A] bg-white shadow-xs'
                     : 'border-stone-200 bg-stone-50/60'
                 }`}
               >
                 <div
                   className={`w-4 h-4 rounded-full border flex items-center justify-center mt-0.5 ${
-                    privacy === 'private' ? 'border-[#1B3629] bg-[#1B3629] text-white' : 'border-stone-300'
+                    privacy === 'private' ? 'border-[#542F3A] bg-[#542F3A] text-white' : 'border-stone-300'
                   }`}
                 >
                   {privacy === 'private' && <Check className="w-2.5 h-2.5" />}
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5 font-semibold text-xs text-stone-900">
-                    <Shield className="w-3.5 h-3.5 text-[#1B3629]" />
+                    <Shield className="w-3.5 h-3.5 text-[#542F3A]" />
                     <span>Private (Default)</span>
                   </div>
                   <p className="text-[11px] text-stone-500 mt-0.5">
@@ -530,13 +530,13 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
                 onClick={() => setPrivacy('circle')}
                 className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
                   privacy === 'circle'
-                    ? 'border-[#1B3629] bg-white shadow-xs'
+                    ? 'border-[#542F3A] bg-white shadow-xs'
                     : 'border-stone-200 bg-stone-50/60'
                 }`}
               >
                 <div
                   className={`w-4 h-4 rounded-full border flex items-center justify-center mt-0.5 ${
-                    privacy === 'circle' ? 'border-[#1B3629] bg-[#1B3629] text-white' : 'border-stone-300'
+                    privacy === 'circle' ? 'border-[#542F3A] bg-[#542F3A] text-white' : 'border-stone-300'
                   }`}
                 >
                   {privacy === 'circle' && <Check className="w-2.5 h-2.5" />}
@@ -554,7 +554,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
               <button
                 onClick={() => setStep(6)}
                 type="button"
-                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white text-xs font-semibold uppercase tracking-wider"
+                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-[#292725] cursor-pointer"
               >
                 Back
               </button>
@@ -562,7 +562,7 @@ export const GoalCreationWizard: React.FC<GoalCreationWizardProps> = ({
                 onClick={handleFinish}
                 disabled={saving}
                 type="button"
-                className="w-2/3 py-3 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md disabled:opacity-40"
+                className="w-2/3 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md disabled:opacity-40 cursor-pointer transition-colors"
               >
                 {saving ? <span>Saving Goal...</span> : <span>Save & Activate Goal</span>}
               </button>

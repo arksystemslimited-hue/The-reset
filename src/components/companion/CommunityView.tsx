@@ -282,10 +282,10 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200/90 pb-4">
         <div>
-          <span className="text-[10px] font-bold tracking-widest uppercase text-[#193B2B] bg-[#ECFCCB] px-2.5 py-0.5 rounded-md">
+          <span className="text-[10px] font-bold tracking-widest uppercase text-[#542F3A] bg-[#E9BBA7]/30 border border-[#E9BBA7]/60 px-2.5 py-0.5 rounded-md">
             The Reset Community
           </span>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#151817] tracking-tight mt-1">
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#542F3A] tracking-tight mt-1">
             People, Experiences &amp; Ideas
           </h2>
           <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
@@ -299,7 +299,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
             type="button"
             className="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-800 text-xs font-semibold uppercase tracking-wider transition-all shadow-2xs cursor-pointer flex items-center gap-1.5 active:scale-[0.98]"
           >
-            <FileText className="w-4 h-4 text-[#193B2B]" />
+            <FileText className="w-4 h-4 text-[#542F3A]" />
             <span>Write an Article</span>
           </button>
 
@@ -307,9 +307,9 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
             <button
               onClick={() => setCreateCommunityModalOpen(true)}
               type="button"
-              className="px-4 py-2.5 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider transition-all shadow-sm cursor-pointer flex items-center gap-1.5 active:scale-[0.98]"
+              className="px-4 py-2.5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer flex items-center gap-1.5 active:scale-[0.98]"
             >
-              <Plus className="w-4 h-4 text-[#A3E635]" />
+              <Plus className="w-4 h-4 text-white" />
               <span>Create a Community</span>
             </button>
           )}
@@ -318,9 +318,9 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
             <button
               onClick={() => setCreateGatheringOpen(true)}
               type="button"
-              className="px-4 py-2.5 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider transition-all shadow-sm cursor-pointer flex items-center gap-1.5 active:scale-[0.98]"
+              className="px-4 py-2.5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer flex items-center gap-1.5 active:scale-[0.98]"
             >
-              <CalendarPlus className="w-4 h-4 text-[#A3E635]" />
+              <CalendarPlus className="w-4 h-4 text-white" />
               <span>Host a Gathering</span>
             </button>
           )}
@@ -329,15 +329,15 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
 
       {/* Global Toast Notice */}
       {communityNotice && (
-        <div className="p-3.5 rounded-2xl bg-[#ECFCCB] border border-[#A3E635] text-[#193B2B] text-xs sm:text-sm flex items-center gap-2.5 shadow-2xs">
-          <CheckCircle2 className="w-4 h-4 text-[#193B2B] shrink-0" />
+        <div className="p-3.5 rounded-2xl bg-[#E9BBA7]/20 border border-[#C96B4B]/30 text-[#542F3A] text-xs sm:text-sm flex items-center gap-2.5 shadow-2xs">
+          <CheckCircle2 className="w-4 h-4 text-[#C96B4B] shrink-0" />
           <span>{communityNotice}</span>
         </div>
       )}
 
       {rsvpNotification && (
-        <div className="p-3.5 rounded-2xl bg-[#193B2B] text-[#ECFCCB] text-xs sm:text-sm flex items-center gap-2.5 shadow-md">
-          <Sparkles className="w-4 h-4 text-[#A3E635] shrink-0" />
+        <div className="p-3.5 rounded-2xl bg-[#542F3A] text-[#F7F2EA] text-xs sm:text-sm flex items-center gap-2.5 shadow-md">
+          <Sparkles className="w-4 h-4 text-[#E9BBA7] shrink-0" />
           <span>{rsvpNotification}</span>
         </div>
       )}
@@ -349,11 +349,11 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
           onClick={() => setSubSection('communities')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
             subSection === 'communities'
-              ? 'bg-[#193B2B] text-white shadow-xs'
+              ? 'bg-[#542F3A] text-white shadow-xs'
               : 'text-stone-700 hover:text-stone-950 hover:bg-white/60'
           }`}
         >
-          <Users className={`w-3.5 h-3.5 ${subSection === 'communities' ? 'text-[#A3E635]' : 'text-stone-500'}`} />
+          <Users className={`w-3.5 h-3.5 ${subSection === 'communities' ? 'text-[#E9BBA7]' : 'text-stone-500'}`} />
           <span>Communities</span>
           <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-stone-300/60 text-stone-800">
             {communities.length}
@@ -365,11 +365,11 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
           onClick={() => setSubSection('gatherings')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
             subSection === 'gatherings'
-              ? 'bg-[#193B2B] text-white shadow-xs'
+              ? 'bg-[#542F3A] text-white shadow-xs'
               : 'text-stone-700 hover:text-stone-950 hover:bg-white/60'
           }`}
         >
-          <Calendar className={`w-3.5 h-3.5 ${subSection === 'gatherings' ? 'text-[#A3E635]' : 'text-stone-500'}`} />
+          <Calendar className={`w-3.5 h-3.5 ${subSection === 'gatherings' ? 'text-[#E9BBA7]' : 'text-stone-500'}`} />
           <span>Gatherings</span>
           <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-stone-300/60 text-stone-800">
             {gatherings.length}
@@ -381,11 +381,11 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
           onClick={() => setSubSection('commons')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
             subSection === 'commons'
-              ? 'bg-[#193B2B] text-white shadow-xs'
+              ? 'bg-[#542F3A] text-white shadow-xs'
               : 'text-stone-700 hover:text-stone-950 hover:bg-white/60'
           }`}
         >
-          <BookOpen className={`w-3.5 h-3.5 ${subSection === 'commons' ? 'text-[#A3E635]' : 'text-stone-500'}`} />
+          <BookOpen className={`w-3.5 h-3.5 ${subSection === 'commons' ? 'text-[#E9BBA7]' : 'text-stone-500'}`} />
           <span>The Commons</span>
         </button>
 
@@ -394,11 +394,11 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
           onClick={() => setSubSection('circle')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
             subSection === 'circle'
-              ? 'bg-[#193B2B] text-white shadow-xs'
+              ? 'bg-[#542F3A] text-white shadow-xs'
               : 'text-stone-700 hover:text-stone-950 hover:bg-white/60'
           }`}
         >
-          <ShieldCheck className={`w-3.5 h-3.5 ${subSection === 'circle' ? 'text-[#A3E635]' : 'text-stone-500'}`} />
+          <ShieldCheck className={`w-3.5 h-3.5 ${subSection === 'circle' ? 'text-[#E9BBA7]' : 'text-stone-500'}`} />
           <span>Team &amp; Circles</span>
         </button>
       </div>
@@ -415,7 +415,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                 value={communitySearch}
                 onChange={(e) => setCommunitySearch(e.target.value)}
                 placeholder="Search circles by name, tag, or topic..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-[#193B2B]"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-1 focus:ring-[#C96B4B]"
               />
             </div>
 
@@ -427,7 +427,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                   type="button"
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
                     selectedCategory === cat
-                      ? 'bg-[#193B2B] text-white'
+                      ? 'bg-[#542F3A] text-white'
                       : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-50'
                   }`}
                 >
@@ -453,7 +453,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                     loading="lazy"
                   />
                   <div className="absolute top-2.5 left-2.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#193B2B] bg-[#ECFCCB]/95 px-2 py-0.5 rounded-md backdrop-blur-md">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#542F3A] bg-[#F7F2EA]/95 border border-[#542F3A]/10 px-2 py-0.5 rounded-md backdrop-blur-md">
                       {item.category}
                     </span>
                   </div>
@@ -468,7 +468,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
 
                 <div className="p-5 flex-1 flex flex-col justify-between">
                   <div>
-                    <h4 className="font-display text-lg font-bold text-[#151817] leading-snug mb-1.5">
+                    <h4 className="font-serif text-lg font-bold text-[#542F3A] leading-snug mb-1.5">
                       {item.name}
                     </h4>
 
@@ -499,7 +499,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setManagingCommunity(item)}
-                          className="p-2 rounded-xl border border-stone-200 text-stone-600 hover:text-[#193B2B] hover:bg-stone-50 transition-colors cursor-pointer"
+                          className="p-2 rounded-xl border border-stone-200 text-stone-600 hover:text-[#542F3A] hover:bg-stone-50 transition-colors cursor-pointer"
                           title="Manage Circle"
                         >
                           <Settings className="w-3.5 h-3.5" />
@@ -509,10 +509,10 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                       <button
                         onClick={() => handleToggleJoin(item.id)}
                         type="button"
-                        className={`px-4 py-2 rounded-xl text-xs font-semibold tracking-wider uppercase transition-all cursor-pointer flex items-center gap-1.5 ${
+                        className={`px-4 py-2 rounded-xl text-xs font-bold tracking-wider uppercase transition-all cursor-pointer flex items-center gap-1.5 ${
                           item.isMember
                             ? 'bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100'
-                            : 'bg-[#193B2B] hover:bg-[#13241C] text-white shadow-2xs'
+                            : 'bg-[#C96B4B] hover:bg-[#B05537] text-white shadow-2xs'
                         }`}
                       >
                         {item.isMember ? (
@@ -522,7 +522,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                           </>
                         ) : (
                           <>
-                            <Plus className="w-3.5 h-3.5 text-[#A3E635]" />
+                            <Plus className="w-3.5 h-3.5 text-white" />
                             <span>Join Circle</span>
                           </>
                         )}
@@ -535,13 +535,13 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
           </div>
 
           {/* Create Community Callout Banner */}
-          <div className="p-6 rounded-3xl bg-[#FAF9F6] border border-stone-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-6 rounded-3xl bg-[#F7F2EA] border border-stone-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-[#ECFCCB] text-[#193B2B] flex items-center justify-center shrink-0 border border-[#A3E635]/40">
-                <Users className="w-5 h-5 text-[#193B2B]" />
+              <div className="w-11 h-11 rounded-2xl bg-[#542F3A]/10 text-[#542F3A] flex items-center justify-center shrink-0 border border-[#542F3A]/20">
+                <Users className="w-5 h-5 text-[#542F3A]" />
               </div>
               <div>
-                <h5 className="font-display text-base font-bold text-[#151817]">
+                <h5 className="font-serif text-base font-bold text-[#542F3A]">
                   Create a Community
                 </h5>
                 <p className="text-xs text-stone-600">
@@ -552,7 +552,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
             <button
               onClick={() => setCreateCommunityModalOpen(true)}
               type="button"
-              className="px-5 py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-300 text-xs font-semibold uppercase tracking-wider text-[#193B2B] transition-colors shadow-2xs cursor-pointer shrink-0"
+              className="px-5 py-2.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-300 text-xs font-bold uppercase tracking-wider text-[#542F3A] hover:text-[#C96B4B] transition-colors shadow-2xs cursor-pointer shrink-0"
             >
               Start New Circle
             </button>
@@ -578,7 +578,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                   onClick={() => setGatheringFilter(tab.id as any)}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition-all cursor-pointer whitespace-nowrap ${
                     gatheringFilter === tab.id
-                      ? 'bg-[#193B2B] text-white shadow-xs'
+                      ? 'bg-[#542F3A] text-white shadow-xs'
                       : 'text-stone-700 hover:text-stone-950 hover:bg-white/60'
                   }`}
                 >
@@ -619,7 +619,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                         className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md flex items-center gap-1 backdrop-blur-md ${
                           g.type === 'virtual'
                             ? 'bg-blue-600/90 text-white'
-                            : 'bg-[#193B2B]/90 text-white'
+                            : 'bg-[#542F3A]/90 text-white'
                         }`}
                       >
                         {g.type === 'virtual' ? <Video className="w-3 h-3" /> : <MapPin className="w-3 h-3" />}
@@ -632,7 +632,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                     </div>
 
                     <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-lg text-white text-xs font-semibold flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-[#A3E635]" />
+                      <Calendar className="w-3.5 h-3.5 text-[#D8B985]" />
                       <span>{formattedDate} · {g.time}</span>
                     </div>
                   </div>
@@ -640,7 +640,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                   {/* Concise Summary Body */}
                   <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
-                      <h4 className="font-display text-lg font-bold text-[#151817] leading-snug mb-1.5">
+                      <h4 className="font-serif text-lg font-bold text-[#542F3A] leading-snug mb-1.5">
                         {g.title}
                       </h4>
 
@@ -659,7 +659,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setSelectedGathering(g)}
-                        className="text-xs font-bold text-[#193B2B] hover:underline flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-bold text-[#C96B4B] hover:text-[#B05537] hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <span>View Gathering</span>
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -680,7 +680,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                           <button
                             type="button"
                             onClick={() => handleRsvp(g.id)}
-                            className="px-4 py-2 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider transition-all shadow-2xs cursor-pointer active:scale-[0.98]"
+                            className="px-4 py-2 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-2xs cursor-pointer active:scale-[0.98]"
                           >
                             RSVP
                           </button>
@@ -692,7 +692,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                           className="p-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-600 cursor-pointer shadow-2xs"
                           title="Add to calendar (.ics)"
                         >
-                          <CalendarPlus className="w-4 h-4 text-[#193B2B]" />
+                          <CalendarPlus className="w-4 h-4 text-[#542F3A]" />
                         </button>
                       </div>
                     </div>
@@ -732,15 +732,15 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
       {/* PROGRESSIVE DISCLOSURE: EVENT DETAIL MODAL */}
       {selectedGathering && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-xl bg-[#FAF9F6] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#151817] max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-150">
+          <div className="w-full max-w-xl bg-[#F7F2EA] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#292725] max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between mb-4">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#193B2B] bg-[#ECFCCB] px-2.5 py-0.5 rounded-md">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#542F3A] bg-[#542F3A]/10 px-2.5 py-0.5 rounded-md">
                 {selectedGathering.category}
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedGathering(null)}
-                className="text-stone-400 hover:text-stone-700"
+                className="text-stone-400 hover:text-stone-700 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -756,13 +756,13 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
               </div>
             )}
 
-            <h3 className="font-display text-xl sm:text-2xl font-bold mb-2">
+            <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#542F3A] mb-2">
               {selectedGathering.title}
             </h3>
 
             <div className="space-y-1.5 text-xs text-stone-600 mb-4 bg-white p-4 rounded-2xl border border-stone-200/80">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-[#193B2B]" />
+                <Calendar className="w-4 h-4 text-[#542F3A]" />
                 <span className="font-semibold text-stone-800">
                   {new Date(selectedGathering.date).toLocaleDateString('en-GB', {
                     weekday: 'long',
@@ -774,17 +774,17 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                 <span>· {selectedGathering.time} {selectedGathering.timezone}</span>
               </div>
               <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#193B2B]" />
+                <MapPin className="w-4 h-4 text-[#542F3A]" />
                 <span>{selectedGathering.location}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#193B2B]" />
+                <Users className="w-4 h-4 text-[#542F3A]" />
                 <span>Host: {selectedGathering.hostName} ({selectedGathering.hostRole})</span>
               </div>
             </div>
 
             <div className="mb-6">
-              <h5 className="font-display text-xs font-bold text-stone-800 uppercase tracking-wider mb-1.5">
+              <h5 className="font-serif text-xs font-bold text-[#542F3A] uppercase tracking-wider mb-1.5">
                 About this Gathering
               </h5>
               <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-normal whitespace-pre-line">
@@ -802,10 +802,10 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                   href={selectedGathering.virtualLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-lg bg-[#193B2B] text-white font-semibold text-xs flex items-center gap-1.5"
+                  className="px-3.5 py-2 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-2xs"
                 >
                   <span>Join Room</span>
-                  <ExternalLink className="w-3 h-3 text-[#A3E635]" />
+                  <ExternalLink className="w-3 h-3 text-white" />
                 </a>
               </div>
             )}
@@ -814,9 +814,9 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
               <button
                 type="button"
                 onClick={() => downloadIcsCalendar(selectedGathering)}
-                className="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-700 flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold text-[#292725] flex items-center gap-1.5 cursor-pointer shadow-2xs"
               >
-                <CalendarPlus className="w-3.5 h-3.5 text-[#193B2B]" />
+                <CalendarPlus className="w-3.5 h-3.5 text-[#542F3A]" />
                 <span>Save to Calendar</span>
               </button>
 
@@ -840,9 +840,9 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleRsvp(selectedGathering.id)}
-                  className="px-6 py-2.5 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider shadow-sm cursor-pointer flex items-center gap-2"
+                  className="px-6 py-2.5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shadow-sm cursor-pointer flex items-center gap-2 transition-colors"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-[#A3E635]" />
+                  <CheckCircle2 className="w-4 h-4 text-white" />
                   <span>Confirm RSVP</span>
                 </button>
               )}
@@ -856,15 +856,15 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <form
             onSubmit={handleCreateCommunitySubmit}
-            className="w-full max-w-lg bg-[#FAF9F6] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#151817] max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-150"
+            className="w-full max-w-lg bg-[#F7F2EA] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#292725] max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-150"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-[#ECFCCB] text-[#193B2B]">
-                  <Users className="w-5 h-5 text-[#193B2B]" />
+                <div className="p-2 rounded-xl bg-[#542F3A]/10 text-[#542F3A]">
+                  <Users className="w-5 h-5 text-[#542F3A]" />
                 </div>
                 <div>
-                  <h3 className="font-display text-xl sm:text-2xl font-bold">Create a Community</h3>
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#542F3A]">Create a Community</h3>
                   <p className="text-[11px] text-stone-500">
                     Bring people together around an interest, a goal, or something you want to build.
                   </p>
@@ -890,7 +890,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                   value={commName}
                   onChange={(e) => setCommName(e.target.value)}
                   placeholder="e.g. Accra Creative Founders or Sunday Running Circle"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:border-[#C96B4B] focus:ring-1 focus:ring-[#C96B4B] outline-hidden"
                 />
               </div>
 
@@ -902,7 +902,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                   <select
                     value={commCategory}
                     onChange={(e) => setCommCategory(e.target.value as CommunityCategory)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:border-[#C96B4B] focus:ring-1 focus:ring-[#C96B4B] outline-hidden"
                   >
                     <option value="Growth Circle">Growth Circle</option>
                     <option value="Builders & Entrepreneurs">Builders & Entrepreneurs</option>
@@ -920,7 +920,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                   <select
                     value={commVisibility}
                     onChange={(e) => setCommVisibility(e.target.value as CommunityVisibility)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:border-[#C96B4B] focus:ring-1 focus:ring-[#C96B4B] outline-hidden"
                   >
                     <option value="open">Open (Anyone can join)</option>
                     <option value="request">Request to Join</option>
@@ -939,7 +939,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                   value={commDescription}
                   onChange={(e) => setCommDescription(e.target.value)}
                   placeholder="What is the focus of this circle? What will members experience?"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:border-[#C96B4B] focus:ring-1 focus:ring-[#C96B4B] outline-hidden"
                 />
               </div>
 
@@ -952,7 +952,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                   value={commCover}
                   onChange={(e) => setCommCover(e.target.value)}
                   placeholder="https://images.unsplash.com/..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:border-[#C96B4B] focus:ring-1 focus:ring-[#C96B4B] outline-hidden"
                 />
               </div>
 
@@ -965,7 +965,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                   value={commRules}
                   onChange={(e) => setCommRules(e.target.value)}
                   placeholder="1. Honest peer support&#10;2. Respect confidentiality&#10;3. No commercial solicitation"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-mono text-[11px]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-mono text-[11px] focus:border-[#C96B4B] focus:ring-1 focus:ring-[#C96B4B] outline-hidden"
                 />
               </div>
             </div>
@@ -974,14 +974,14 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
               <button
                 type="button"
                 onClick={() => setCreateCommunityModalOpen(false)}
-                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white text-xs font-semibold uppercase tracking-wider"
+                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white text-xs font-semibold uppercase tracking-wider hover:bg-stone-50 transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submittingCommunity}
-                className="w-2/3 py-3 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider shadow-md cursor-pointer flex items-center justify-center gap-2"
+                className="w-2/3 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shadow-md cursor-pointer flex items-center justify-center gap-2 transition-colors"
               >
                 {submittingCommunity ? 'Creating...' : 'Create Community'}
               </button>
@@ -995,14 +995,14 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <form
             onSubmit={handleCreateGatheringSubmit}
-            className="w-full max-w-xl bg-[#FAF9F6] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#151817] max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-xl bg-[#F7F2EA] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#292725] max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-[#ECFCCB] text-[#193B2B]">
-                  <CalendarPlus className="w-5 h-5 text-[#193B2B]" />
+                <div className="p-2 rounded-xl bg-[#542F3A]/10 text-[#542F3A]">
+                  <CalendarPlus className="w-5 h-5 text-[#542F3A]" />
                 </div>
-                <h3 className="font-display text-xl sm:text-2xl font-bold">Host a Gathering</h3>
+                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#542F3A]">Host a Gathering</h3>
               </div>
               <button
                 type="button"
@@ -1209,14 +1209,14 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
               <button
                 type="button"
                 onClick={() => setCreateGatheringOpen(false)}
-                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white text-xs font-semibold uppercase tracking-wider"
+                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white text-xs font-semibold uppercase tracking-wider hover:bg-stone-50 transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submittingGathering}
-                className="w-2/3 py-3 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider shadow-md cursor-pointer flex items-center justify-center gap-2"
+                className="w-2/3 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shadow-md cursor-pointer flex items-center justify-center gap-2 transition-colors"
               >
                 {submittingGathering ? 'Saving...' : 'Save Gathering'}
               </button>

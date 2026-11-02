@@ -56,10 +56,10 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200 pb-4">
         <div>
-          <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-[#1B3629]">
+          <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.18em] uppercase text-[#C96B4B]">
             My Reset • Private Tracker
           </span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#151817]">
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#542F3A]">
             Your 90-Day Goals & Daily Actions
           </h2>
           <p className="text-xs sm:text-sm text-stone-600 font-normal mt-0.5">
@@ -71,7 +71,7 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
           <button
             onClick={() => onAddAction()}
             type="button"
-            className="px-4 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-stone-800 transition-colors shadow-2xs cursor-pointer flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-[#292725] transition-colors shadow-2xs cursor-pointer flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Action</span>
@@ -80,7 +80,7 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
           <button
             onClick={onOpenCreateGoal}
             type="button"
-            className="px-4 py-2 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-md cursor-pointer flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-md cursor-pointer flex items-center gap-1.5"
           >
             <Target className="w-3.5 h-3.5" />
             <span>New 90-Day Goal</span>
@@ -95,9 +95,9 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
             key={tab}
             type="button"
             onClick={() => setStatusFilter(tab)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
               statusFilter === tab
-                ? 'bg-[#1B3629] text-white'
+                ? 'bg-[#542F3A] text-white'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100'
             }`}
           >
@@ -120,7 +120,7 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2.5 py-0.5 rounded-full bg-stone-100 text-[#1B3629] text-[10px] font-bold uppercase tracking-wider">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#542F3A]/10 text-[#542F3A] text-[10px] font-bold uppercase tracking-wider">
                       {goal.category}
                     </span>
                     <span className="text-[10px] uppercase font-semibold text-stone-400">
@@ -132,7 +132,7 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
                       </span>
                     )}
                   </div>
-                  <h3 className="font-serif text-lg sm:text-xl font-bold text-[#151817] leading-snug">
+                  <h3 className="font-serif text-lg sm:text-xl font-bold text-[#542F3A] leading-snug">
                     {goal.title}
                   </h3>
                   {goal.outcome90Days && (
@@ -148,7 +148,7 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
                     onClick={() => onEditGoal(goal)}
                     title="Edit Goal"
                     type="button"
-                    className="p-2 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100"
+                    className="p-2 rounded-lg text-stone-400 hover:text-[#542F3A] hover:bg-stone-100 cursor-pointer"
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
@@ -158,7 +158,7 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
                       onClick={() => onUpdateGoalStatus(goal.id, 'paused')}
                       title="Pause Goal"
                       type="button"
-                      className="p-2 rounded-lg text-stone-400 hover:text-amber-700 hover:bg-amber-50"
+                      className="p-2 rounded-lg text-stone-400 hover:text-amber-700 hover:bg-amber-50 cursor-pointer"
                     >
                       <PauseCircle className="w-4 h-4" />
                     </button>
@@ -167,7 +167,7 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
                       onClick={() => onUpdateGoalStatus(goal.id, 'active')}
                       title="Resume Goal"
                       type="button"
-                      className="p-2 rounded-lg text-stone-400 hover:text-emerald-700 hover:bg-emerald-50"
+                      className="p-2 rounded-lg text-stone-400 hover:text-emerald-700 hover:bg-emerald-50 cursor-pointer"
                     >
                       <PlayCircle className="w-4 h-4" />
                     </button>
@@ -177,7 +177,7 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
                     onClick={() => onDeleteGoal(goal.id)}
                     title="Delete Goal"
                     type="button"
-                    className="p-2 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50"
+                    className="p-2 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -188,11 +188,11 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
               <div>
                 <div className="flex justify-between text-xs text-stone-500 mb-1">
                   <span>Momentum</span>
-                  <span className="font-mono">{goal.progress}%</span>
+                  <span className="font-mono text-[#542F3A] font-bold">{goal.progress}%</span>
                 </div>
-                <div className="w-full bg-stone-100 h-2 rounded-full overflow-hidden">
+                <div className="w-full bg-[#F7F2EA] border border-stone-200/60 h-2.5 rounded-full overflow-hidden">
                   <div
-                    className="bg-[#1B3629] h-full rounded-full transition-all duration-300"
+                    className="bg-[#C96B4B] h-full rounded-full transition-all duration-300"
                     style={{ width: `${Math.min(100, Math.max(5, goal.progress))}%` }}
                   />
                 </div>
@@ -207,7 +207,7 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
                   <button
                     onClick={() => onAddAction(goal.id)}
                     type="button"
-                    className="text-xs font-semibold text-[#1B3629] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-bold text-[#C96B4B] hover:text-[#B05537] hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3 h-3" />
                     <span>Add Action</span>
@@ -222,8 +222,8 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
                         act.completed
                           ? 'border-stone-200 bg-stone-50/70 text-stone-400 line-through'
                           : act.isNextStep
-                          ? 'border-[#1B3629]/40 bg-[#FAF8F5] text-stone-900 font-medium'
-                          : 'border-stone-200 bg-white text-stone-800'
+                          ? 'border-[#542F3A]/40 bg-[#F7F2EA] text-[#292725] font-medium shadow-2xs'
+                          : 'border-stone-200 bg-white text-[#292725]'
                       }`}
                     >
                       <div className="flex items-center gap-2 overflow-hidden">
@@ -233,7 +233,7 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
                           className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 cursor-pointer ${
                             act.completed
                               ? 'border-emerald-600 bg-emerald-600 text-white'
-                              : 'border-stone-300 hover:border-stone-500'
+                              : 'border-stone-300 hover:border-[#C96B4B]'
                           }`}
                         >
                           {act.completed && <Check className="w-2.5 h-2.5" />}
@@ -254,10 +254,10 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
                             type="button"
                             onClick={() => onSetAsNextStep(act.id)}
                             title={act.isNextStep ? 'Current Next Step' : 'Set as My Next Step'}
-                            className={`p-1 rounded-md transition-colors ${
+                            className={`p-1 rounded-md transition-colors cursor-pointer ${
                               act.isNextStep
-                                ? 'text-[#D4AF37] bg-[#1B3629]'
-                                : 'text-stone-400 hover:text-[#1B3629] hover:bg-stone-100'
+                                ? 'text-[#D8B985] bg-[#542F3A]'
+                                : 'text-stone-400 hover:text-[#C96B4B] hover:bg-stone-100'
                             }`}
                           >
                             <Star className="w-3.5 h-3.5 fill-current" />
@@ -267,7 +267,7 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onDeleteAction(act.id)}
-                          className="p-1 rounded-md text-stone-300 hover:text-red-500"
+                          className="p-1 rounded-md text-stone-300 hover:text-red-500 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -286,15 +286,15 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
 
         {filteredGoals.length === 0 && (
           <div className="p-8 rounded-3xl bg-white border border-stone-200 text-center">
-            <Target className="w-10 h-10 text-stone-300 mx-auto mb-2" />
-            <h4 className="font-serif text-lg font-bold text-stone-800">No Goals Found</h4>
+            <Target className="w-10 h-10 text-[#542F3A]/30 mx-auto mb-2" />
+            <h4 className="font-serif text-lg font-bold text-[#542F3A]">No Goals Found</h4>
             <p className="text-xs text-stone-500 mt-1 mb-4">
               Begin by creating your first 90-day focus priority.
             </p>
             <button
               onClick={onOpenCreateGoal}
               type="button"
-              className="px-5 py-2.5 rounded-xl bg-[#1B3629] text-white text-xs font-semibold uppercase tracking-wider shadow-sm"
+              className="px-5 py-2.5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shadow-sm cursor-pointer transition-colors"
             >
               Build 90-Day Goal
             </button>

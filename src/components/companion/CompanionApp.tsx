@@ -433,9 +433,9 @@ export const CompanionApp: React.FC<CompanionAppProps> = ({ onBackToPublic }) =>
   // LOADING SCREEN
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#FAF8F5] flex flex-col items-center justify-center p-4">
-        <Loader2 className="w-8 h-8 text-[#193B2B] animate-spin mb-3" />
-        <p className="font-display text-lg font-bold text-[#151817]">The Reset</p>
+      <div className="min-h-screen bg-[#F7F2EA] flex flex-col items-center justify-center p-4">
+        <Loader2 className="w-8 h-8 text-[#542F3A] animate-spin mb-3" />
+        <p className="font-serif text-lg font-bold text-[#542F3A]">The Reset</p>
         <p className="text-xs text-stone-500">Checking authenticated session...</p>
       </div>
     );
@@ -444,7 +444,7 @@ export const CompanionApp: React.FC<CompanionAppProps> = ({ onBackToPublic }) =>
   // GATE: NOT SIGNED IN
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-[#FAF8F5] flex flex-col justify-between p-4 sm:p-8 selection:bg-[#193B2B] selection:text-white">
+      <div className="min-h-screen bg-[#F7F2EA] flex flex-col justify-between p-4 sm:p-8 selection:bg-[#542F3A] selection:text-white">
         {/* Top return */}
         <div className="max-w-md mx-auto w-full pt-4">
           <button
@@ -459,7 +459,7 @@ export const CompanionApp: React.FC<CompanionAppProps> = ({ onBackToPublic }) =>
         {/* Auth Gate Card */}
         <div className="max-w-md mx-auto w-full my-auto py-8">
           <div className="p-8 sm:p-10 rounded-3xl bg-white border border-stone-200/90 shadow-xl text-center space-y-5">
-            <div className="w-14 h-14 rounded-2xl bg-[#FAF8F5] border border-stone-200 flex items-center justify-center mx-auto shadow-2xs p-2">
+            <div className="w-14 h-14 rounded-2xl bg-[#F7F2EA] border border-stone-200 flex items-center justify-center mx-auto shadow-2xs p-2">
               <img
                 src="/the-reset-symbol.png"
                 alt="The Reset symbol"
@@ -468,10 +468,10 @@ export const CompanionApp: React.FC<CompanionAppProps> = ({ onBackToPublic }) =>
             </div>
 
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#193B2B]">
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C96B4B]">
                 The Reset Platform
               </span>
-              <h2 className="font-display text-3xl font-bold text-[#151817] mt-1">
+              <h2 className="font-serif text-3xl font-bold text-[#542F3A] mt-1">
                 My Reset
               </h2>
               <p className="text-xs sm:text-sm text-stone-600 font-normal mt-2 leading-relaxed">
@@ -486,14 +486,14 @@ export const CompanionApp: React.FC<CompanionAppProps> = ({ onBackToPublic }) =>
             <button
               onClick={() => setAuthModalOpen(true)}
               type="button"
-              className="w-full py-4 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
+              className="w-full py-4 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white font-bold text-xs sm:text-sm tracking-wider uppercase transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
             >
               <span>Sign In / Enter My Reset</span>
-              <ArrowRight className="w-4 h-4 text-[#A3E635]" />
+              <ArrowRight className="w-4 h-4 text-white" />
             </button>
 
             <div className="pt-2 flex items-center justify-center gap-2 text-[11px] text-stone-500">
-              <ShieldCheck className="w-4 h-4 text-[#193B2B]" />
+              <ShieldCheck className="w-4 h-4 text-[#542F3A]" />
               <span>Zero data sharing with advertisers or sponsors.</span>
             </div>
           </div>
@@ -735,7 +735,7 @@ export const CompanionApp: React.FC<CompanionAppProps> = ({ onBackToPublic }) =>
               </button>
               <button
                 type="submit"
-                className="w-2/3 py-3 rounded-xl bg-[#1B3629] text-white text-xs font-semibold uppercase tracking-wider shadow-md"
+                className="w-2/3 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shadow-md cursor-pointer transition-colors"
               >
                 Create Action
               </button>

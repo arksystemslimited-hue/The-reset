@@ -144,7 +144,7 @@ export const OurResetView: React.FC<OurResetViewProps> = ({
   const getStatusBadge = (status: PriorityStatus) => {
     switch (status) {
       case 'completed':
-        return <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#1B3629] text-[10px] font-bold uppercase">Completed</span>;
+        return <span className="px-2.5 py-0.5 rounded-full bg-[#542F3A]/10 text-[#542F3A] text-[10px] font-bold uppercase">Completed</span>;
       case 'in_progress':
         return <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold uppercase">In Progress</span>;
       case 'needs_support':
@@ -159,10 +159,10 @@ export const OurResetView: React.FC<OurResetViewProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200 pb-4">
         <div>
-          <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-[#1B3629]">
+          <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.18em] uppercase text-[#C96B4B]">
             Our Reset • Team & Group Workspace
           </span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#151817]">
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#542F3A]">
             {team?.name || 'Cohort Team Alpha'}
           </h2>
           <p className="text-xs sm:text-sm text-stone-600 font-normal mt-0.5">
@@ -174,16 +174,16 @@ export const OurResetView: React.FC<OurResetViewProps> = ({
           <button
             onClick={() => setCharterModalOpen(true)}
             type="button"
-            className="px-4 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-stone-800 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-[#292725] transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
           >
-            <FileText className="w-3.5 h-3.5 text-[#1B3629]" />
+            <FileText className="w-3.5 h-3.5 text-[#542F3A]" />
             <span>Team Charter</span>
           </button>
 
           <button
             onClick={() => setNewPriorityModalOpen(true)}
             type="button"
-            className="px-4 py-2 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-md flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-md flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Team Priority</span>
@@ -237,7 +237,7 @@ export const OurResetView: React.FC<OurResetViewProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2 text-xs text-stone-500 shrink-0">
-                  <Calendar className="w-3.5 h-3.5 text-[#1B3629]" />
+                  <Calendar className="w-3.5 h-3.5 text-[#542F3A]" />
                   <span className="font-mono">
                     {pri.dueDate ? new Date(pri.dueDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'Flexible'}
                   </span>
@@ -257,7 +257,7 @@ export const OurResetView: React.FC<OurResetViewProps> = ({
                       onClick={() => handleUpdateStatus(pri, st)}
                       className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold capitalize transition-all cursor-pointer ${
                         pri.status === st
-                          ? 'bg-[#1B3629] text-white shadow-2xs'
+                          ? 'bg-[#542F3A] text-white shadow-2xs'
                           : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50'
                       }`}
                     >
@@ -275,7 +275,7 @@ export const OurResetView: React.FC<OurResetViewProps> = ({
               <button
                 onClick={() => setNewPriorityModalOpen(true)}
                 type="button"
-                className="px-4 py-2 rounded-xl bg-[#1B3629] text-white text-xs font-semibold uppercase tracking-wider"
+                className="px-4 py-2 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors shadow-sm"
               >
                 Create First Priority
               </button>
@@ -289,8 +289,8 @@ export const OurResetView: React.FC<OurResetViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#1B3629]" />
-              <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#151817]">
+              <Users className="w-4 h-4 text-[#542F3A]" />
+              <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#542F3A]">
                 Accountability Circle (5–7 Members)
               </h3>
             </div>
@@ -299,13 +299,13 @@ export const OurResetView: React.FC<OurResetViewProps> = ({
             </p>
           </div>
 
-          <div className="text-xs text-stone-500 bg-stone-50 px-3 py-1.5 rounded-xl border border-stone-200/70">
-            Next Circle Sync: <strong className="text-stone-800">Thursdays • 4:00 PM</strong>
+          <div className="text-xs text-stone-500 bg-[#F7F2EA] px-3 py-1.5 rounded-xl border border-stone-200/70">
+            Next Circle Sync: <strong className="text-[#542F3A]">Thursdays • 4:00 PM</strong>
           </div>
         </div>
 
         {/* Post Voluntary Commitment */}
-        <form onSubmit={handlePostCommitment} className="p-4 rounded-2xl bg-[#FAF8F5] border border-stone-200/80 space-y-2.5">
+        <form onSubmit={handlePostCommitment} className="p-4 rounded-2xl bg-[#F7F2EA] border border-stone-200/80 space-y-2.5">
           <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-600">
             Share this week&apos;s voluntary commitment with your circle:
           </label>
@@ -316,12 +316,12 @@ export const OurResetView: React.FC<OurResetViewProps> = ({
               value={myCommitment}
               onChange={(e) => setMyCommitment(e.target.value)}
               placeholder="e.g. Completing draft of budget audit by Wednesday"
-              className="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm"
+              className="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
             />
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2.5 rounded-xl bg-[#1B3629] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#13241C] flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="px-4 py-2.5 rounded-xl bg-[#C96B4B] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#B05537] flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors shadow-2xs"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Share</span>
@@ -335,7 +335,7 @@ export const OurResetView: React.FC<OurResetViewProps> = ({
             <div key={post.id} className="p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-[#1B3629] text-white text-xs font-bold flex items-center justify-center">
+                  <div className="w-7 h-7 rounded-full bg-[#542F3A] text-white text-xs font-bold flex items-center justify-center">
                     {post.userName.charAt(0)}
                   </div>
                   <span className="font-semibold text-xs text-stone-900">{post.userName}</span>
@@ -477,7 +477,7 @@ export const OurResetView: React.FC<OurResetViewProps> = ({
               <button
                 type="submit"
                 disabled={saving}
-                className="w-2/3 py-3 rounded-xl bg-[#1B3629] text-white text-xs font-semibold uppercase tracking-wider shadow-md"
+                className="w-2/3 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shadow-md cursor-pointer transition-colors"
               >
                 {saving ? 'Saving...' : 'Add Priority'}
               </button>

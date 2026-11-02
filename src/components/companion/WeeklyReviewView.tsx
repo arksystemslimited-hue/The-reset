@@ -99,10 +99,10 @@ export const WeeklyReviewView: React.FC<WeeklyReviewViewProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200 pb-4">
         <div>
-          <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-[#1B3629]">
+          <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.18em] uppercase text-[#C96B4B]">
             Continuous Reflection • Week {currentWeekNumber}
           </span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#151817]">
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#542F3A]">
             Weekly Planning & Review
           </h2>
           <p className="text-xs sm:text-sm text-stone-600 font-normal mt-0.5">
@@ -124,7 +124,7 @@ export const WeeklyReviewView: React.FC<WeeklyReviewViewProps> = ({
             type="button"
             onClick={() => handleSave(true)}
             disabled={saving}
-            className="px-4 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-stone-700 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-[#292725] transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
             <span>Save Draft</span>
@@ -133,26 +133,26 @@ export const WeeklyReviewView: React.FC<WeeklyReviewViewProps> = ({
             type="button"
             onClick={() => handleSave(false)}
             disabled={saving}
-            className="px-5 py-2 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-md flex items-center gap-1.5 cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-md flex items-center gap-1.5 cursor-pointer"
           >
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#D4AF37]" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-white" />
             <span>Complete Review</span>
           </button>
         </div>
       </div>
 
       {successNote && (
-        <div className="p-3.5 rounded-2xl bg-[#1B3629] text-white text-xs sm:text-sm flex items-center gap-2 shadow-md">
-          <Sparkles className="w-4 h-4 text-[#D4AF37]" />
+        <div className="p-3.5 rounded-2xl bg-[#542F3A] text-white text-xs sm:text-sm flex items-center gap-2 shadow-md">
+          <Sparkles className="w-4 h-4 text-[#D8B985]" />
           <span>{successNote}</span>
         </div>
       )}
 
       {/* Action Summary Card */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 p-4 sm:p-5 rounded-3xl bg-white border border-stone-200/90 shadow-2xs">
-        <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-stone-200/80">
+        <div className="p-3.5 rounded-2xl bg-[#F7F2EA] border border-stone-200/80">
           <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500">Planned Actions</span>
-          <p className="font-serif text-2xl font-bold text-[#151817] mt-1 tabular-nums">
+          <p className="font-serif text-2xl font-bold text-[#542F3A] mt-1 tabular-nums">
             {actions.length}
           </p>
           <p className="text-[11px] text-stone-500 mt-0.5">Anchored across your goals</p>
@@ -179,7 +179,7 @@ export const WeeklyReviewView: React.FC<WeeklyReviewViewProps> = ({
       <div className="space-y-4">
         {/* Prompt 1 */}
         <div className="p-5 rounded-3xl bg-white border border-stone-200/90 shadow-2xs">
-          <label className="block font-serif text-base font-bold text-[#151817] mb-1">
+          <label className="block font-serif text-base font-bold text-[#542F3A] mb-1">
             1. What did I intend to do?
           </label>
           <p className="text-xs text-stone-500 mb-2.5 font-normal">
@@ -189,13 +189,13 @@ export const WeeklyReviewView: React.FC<WeeklyReviewViewProps> = ({
             rows={2}
             value={intended}
             onChange={(e) => setIntended(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
           />
         </div>
 
         {/* Prompt 2 */}
         <div className="p-5 rounded-3xl bg-white border border-stone-200/90 shadow-2xs">
-          <label className="block font-serif text-base font-bold text-[#151817] mb-1">
+          <label className="block font-serif text-base font-bold text-[#542F3A] mb-1">
             2. What did I complete?
           </label>
           <p className="text-xs text-stone-500 mb-2.5 font-normal">
@@ -206,13 +206,13 @@ export const WeeklyReviewView: React.FC<WeeklyReviewViewProps> = ({
             value={completed}
             onChange={(e) => setCompleted(e.target.value)}
             placeholder="Record the actions or milestones you achieved..."
-            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
           />
         </div>
 
         {/* Prompt 3 */}
         <div className="p-5 rounded-3xl bg-white border border-stone-200/90 shadow-2xs">
-          <label className="block font-serif text-base font-bold text-[#151817] mb-1">
+          <label className="block font-serif text-base font-bold text-[#542F3A] mb-1">
             3. What progress am I proud of?
           </label>
           <p className="text-xs text-stone-500 mb-2.5 font-normal">
@@ -223,13 +223,13 @@ export const WeeklyReviewView: React.FC<WeeklyReviewViewProps> = ({
             value={proudOf}
             onChange={(e) => setProudOf(e.target.value)}
             placeholder="What felt like a genuine win or breakthrough?"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
           />
         </div>
 
         {/* Prompt 4 */}
         <div className="p-5 rounded-3xl bg-white border border-stone-200/90 shadow-2xs">
-          <label className="block font-serif text-base font-bold text-[#151817] mb-1">
+          <label className="block font-serif text-base font-bold text-[#542F3A] mb-1">
             4. What got in the way?
           </label>
           <p className="text-xs text-stone-500 mb-2.5 font-normal">
@@ -240,13 +240,13 @@ export const WeeklyReviewView: React.FC<WeeklyReviewViewProps> = ({
             value={gotInTheWay}
             onChange={(e) => setGotInTheWay(e.target.value)}
             placeholder="What created resistance or diverted your energy?"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
           />
         </div>
 
         {/* Prompt 5 */}
         <div className="p-5 rounded-3xl bg-white border border-stone-200/90 shadow-2xs">
-          <label className="block font-serif text-base font-bold text-[#151817] mb-1">
+          <label className="block font-serif text-base font-bold text-[#542F3A] mb-1">
             5. What did I learn?
           </label>
           <p className="text-xs text-stone-500 mb-2.5 font-normal">
@@ -257,13 +257,13 @@ export const WeeklyReviewView: React.FC<WeeklyReviewViewProps> = ({
             value={learned}
             onChange={(e) => setLearned(e.target.value)}
             placeholder="Key insight to carry forward..."
-            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
           />
         </div>
 
         {/* Prompt 6 */}
         <div className="p-5 rounded-3xl bg-white border border-stone-200/90 shadow-2xs">
-          <label className="block font-serif text-base font-bold text-[#151817] mb-1">
+          <label className="block font-serif text-base font-bold text-[#542F3A] mb-1">
             6. What needs to change?
           </label>
           <p className="text-xs text-stone-500 mb-2.5 font-normal">
@@ -274,13 +274,13 @@ export const WeeklyReviewView: React.FC<WeeklyReviewViewProps> = ({
             value={needsToChange}
             onChange={(e) => setNeedsToChange(e.target.value)}
             placeholder="One practical adjustment for next week..."
-            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
           />
         </div>
 
         {/* Prompt 7 */}
         <div className="p-5 rounded-3xl bg-white border border-stone-200/90 shadow-2xs">
-          <label className="block font-serif text-base font-bold text-[#151817] mb-1">
+          <label className="block font-serif text-base font-bold text-[#542F3A] mb-1">
             7. What are my three most important actions for next week?
           </label>
           <p className="text-xs text-stone-500 mb-2.5 font-normal">
@@ -291,7 +291,7 @@ export const WeeklyReviewView: React.FC<WeeklyReviewViewProps> = ({
             value={topActions}
             onChange={(e) => setTopActions(e.target.value)}
             placeholder="1. ...&#10;2. ...&#10;3. ..."
-            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
           />
         </div>
       </div>

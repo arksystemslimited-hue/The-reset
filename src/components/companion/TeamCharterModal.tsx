@@ -94,20 +94,20 @@ export const TeamCharterModal: React.FC<TeamCharterModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs">
-      <div className="w-full max-w-3xl bg-[#FAF8F5] rounded-3xl border border-stone-200/90 shadow-2xl p-6 sm:p-9 text-[#151817] max-h-[92vh] overflow-y-auto">
+      <div className="w-full max-w-3xl bg-[#F7F2EA] rounded-3xl border border-stone-200/90 shadow-2xl p-6 sm:p-9 text-[#292725] max-h-[92vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-start justify-between border-b border-stone-200 pb-4 mb-6">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="p-1 rounded-md bg-[#1B3629] text-white">
+              <span className="p-1 rounded-md bg-[#542F3A] text-white">
                 <FileText className="w-4 h-4" />
               </span>
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#1B3629]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#C96B4B]">
                 Team Reset Charter Generator
               </span>
               <span className="text-xs text-stone-400 font-mono">v{charter.version}</span>
             </div>
-            <h3 className="font-serif text-2xl sm:text-3xl font-bold">{teamName} Charter</h3>
+            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#542F3A]">{teamName} Charter</h3>
             <p className="text-xs text-stone-500 font-normal">
               Shared direction, mutual agreements, and collective continuity protocols for the 90-day journey.
             </p>
@@ -133,8 +133,8 @@ export const TeamCharterModal: React.FC<TeamCharterModalProps> = ({
         </div>
 
         {notice && (
-          <div className="mb-4 p-3.5 rounded-2xl bg-[#1B3629] text-white text-xs sm:text-sm flex items-center gap-2 shadow-md">
-            <Sparkles className="w-4 h-4 text-[#D4AF37]" />
+          <div className="mb-4 p-3.5 rounded-2xl bg-[#542F3A] text-white text-xs sm:text-sm flex items-center gap-2 shadow-md">
+            <Sparkles className="w-4 h-4 text-[#D8B985]" />
             <span>{notice}</span>
           </div>
         )}
@@ -142,7 +142,7 @@ export const TeamCharterModal: React.FC<TeamCharterModalProps> = ({
         <form onSubmit={handleSave} className="space-y-6">
           {/* Section 1: Group Purpose */}
           <div className="p-5 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-2">
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#1B3629]">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#542F3A]">
               1. Group Purpose & Shared Direction
             </label>
             <p className="text-[11px] text-stone-500 font-normal">
@@ -153,13 +153,13 @@ export const TeamCharterModal: React.FC<TeamCharterModalProps> = ({
               value={purpose}
               onChange={(e) => setPurpose(e.target.value)}
               placeholder="Our team commits to intentional alignment..."
-              className="w-full p-3 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs sm:text-sm"
+              className="w-full p-3 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
             />
           </div>
 
           {/* Section 2: 3 to 5 Priorities */}
           <div className="p-5 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-2">
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#1B3629]">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#542F3A]">
               2. 3 to 5 Core 90-Day Team Priorities
             </label>
             <p className="text-[11px] text-stone-500 font-normal">
@@ -170,13 +170,13 @@ export const TeamCharterModal: React.FC<TeamCharterModalProps> = ({
               value={sharedPriorities}
               onChange={(e) => setSharedPriorities(e.target.value)}
               placeholder="1. Priority One (Owner)&#10;2. Priority Two (Owner)&#10;3. Priority Three (Owner)"
-              className="w-full p-3 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs sm:text-sm"
+              className="w-full p-3 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
             />
           </div>
 
           {/* Section 3: Start, Stop, Continue, Change */}
           <div className="p-5 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-3">
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#1B3629]">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#542F3A]">
               3. Actions to Start, Stop, Continue & Change
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -228,7 +228,7 @@ export const TeamCharterModal: React.FC<TeamCharterModalProps> = ({
 
           {/* Section 4: Working Norms & Review Schedule */}
           <div className="p-5 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-3">
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#1B3629]">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#542F3A]">
               4. Shared Working Norms & Review Rhythm
             </label>
             <div className="space-y-3">
@@ -239,7 +239,7 @@ export const TeamCharterModal: React.FC<TeamCharterModalProps> = ({
                   value={workingNorms}
                   onChange={(e) => setWorkingNorms(e.target.value)}
                   placeholder="e.g. Psychological safety, transparent roadblocks, respectful listening"
-                  className="w-full p-2.5 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs"
+                  className="w-full p-2.5 rounded-xl border border-stone-300 bg-white text-xs focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
                 />
               </div>
 
@@ -250,7 +250,7 @@ export const TeamCharterModal: React.FC<TeamCharterModalProps> = ({
                   value={reviewSchedule}
                   onChange={(e) => setReviewSchedule(e.target.value)}
                   placeholder="e.g. Every second Tuesday at 10:00 AM"
-                  className="w-full p-2.5 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs"
+                  className="w-full p-2.5 rounded-xl border border-stone-300 bg-white text-xs focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
                 />
               </div>
             </div>
@@ -258,7 +258,7 @@ export const TeamCharterModal: React.FC<TeamCharterModalProps> = ({
 
           {/* Section 5: Continuity & Recovery Process */}
           <div className="p-5 rounded-2xl bg-white border border-stone-200 shadow-2xs space-y-2">
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#1B3629]">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#542F3A]">
               5. Collective Continuity & Recovery Process
             </label>
             <p className="text-[11px] text-stone-500 font-normal">
@@ -269,7 +269,7 @@ export const TeamCharterModal: React.FC<TeamCharterModalProps> = ({
               value={continuityRecovery}
               onChange={(e) => setContinuityRecovery(e.target.value)}
               placeholder="When an action slips, the owner flags 'Needs support' without fear. The team assists in restructuring."
-              className="w-full p-3 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs"
+              className="w-full p-3 rounded-xl border border-stone-300 bg-white text-xs focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
             />
           </div>
 
@@ -296,14 +296,14 @@ export const TeamCharterModal: React.FC<TeamCharterModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider"
+              className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-[#292725] cursor-pointer"
             >
               Close
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="w-2/3 py-3 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md cursor-pointer"
+              className="w-2/3 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md cursor-pointer transition-colors"
             >
               <Save className="w-4 h-4" />
               <span>{saving ? 'Saving...' : 'Save & Update Charter'}</span>

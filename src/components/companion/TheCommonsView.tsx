@@ -160,12 +160,12 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200/90 pb-5">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] font-bold tracking-widest uppercase text-[#193B2B] bg-[#ECFCCB] px-2.5 py-0.5 rounded-md">
+            <span className="text-[10px] font-bold tracking-widest uppercase text-[#542F3A] bg-[#542F3A]/10 px-2.5 py-0.5 rounded-md">
               The Commons
             </span>
             <span className="text-xs text-stone-500">Shared Curated Library</span>
           </div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#151817] tracking-tight">
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#542F3A] tracking-tight">
             Discover Ideas That Change Direction
           </h2>
           <p className="text-xs sm:text-sm text-stone-600 mt-1 max-w-xl">
@@ -176,16 +176,16 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
         <button
           onClick={() => setShareModalOpen(true)}
           type="button"
-          className="self-start sm:self-auto px-5 py-2.5 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider transition-all shadow-sm cursor-pointer flex items-center gap-2 shrink-0 active:scale-[0.98]"
+          className="self-start sm:self-auto px-5 py-2.5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer flex items-center gap-2 shrink-0 active:scale-[0.98]"
         >
-          <Plus className="w-4 h-4 text-[#A3E635]" />
+          <Plus className="w-4 h-4 text-white" />
           <span>Share a Resource</span>
         </button>
       </div>
 
       {notice && (
-        <div className="p-3.5 rounded-2xl bg-[#ECFCCB] border border-[#A3E635] text-[#193B2B] text-xs sm:text-sm flex items-center gap-2.5 shadow-2xs">
-          <CheckCircle2 className="w-4 h-4 text-[#193B2B] shrink-0" />
+        <div className="p-3.5 rounded-2xl bg-[#542F3A] text-white text-xs sm:text-sm flex items-center gap-2.5 shadow-2xs">
+          <CheckCircle2 className="w-4 h-4 text-[#D8B985] shrink-0" />
           <span>{notice}</span>
         </div>
       )}
@@ -193,8 +193,8 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
       {/* Curated Stage Collections Preview */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h4 className="font-display text-sm font-bold text-[#151817] flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#193B2B]" />
+          <h4 className="font-serif text-sm font-bold text-[#542F3A] flex items-center gap-2">
+            <Layers className="w-4 h-4 text-[#542F3A]" />
             <span>Curated Collections</span>
           </h4>
           <span className="text-[11px] text-stone-500 font-medium">Stage &amp; Topic Guides</span>
@@ -204,7 +204,7 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
           {collections.map((col) => (
             <div
               key={col.id}
-              className="p-3.5 rounded-2xl bg-white border border-stone-200/90 shadow-2xs hover:border-[#193B2B]/40 transition-colors flex items-center gap-3"
+              className="p-3.5 rounded-2xl bg-white border border-stone-200/90 shadow-2xs hover:border-[#542F3A]/40 transition-colors flex items-center gap-3"
             >
               <img
                 src={col.coverImage}
@@ -212,11 +212,11 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
                 className="w-12 h-12 rounded-xl object-cover shrink-0"
               />
               <div className="overflow-hidden">
-                <h5 className="font-display text-xs font-bold text-[#151817] truncate leading-tight">
+                <h5 className="font-serif text-xs font-bold text-[#292725] truncate leading-tight">
                   {col.title}
                 </h5>
                 <p className="text-[10px] text-stone-500 truncate mt-0.5">{col.category}</p>
-                <span className="text-[10px] font-semibold text-[#193B2B]">
+                <span className="text-[10px] font-bold text-[#C96B4B]">
                   {col.itemCount} items
                 </span>
               </div>
@@ -245,11 +245,11 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
                 onClick={() => setActiveType(item.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold tracking-wide transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
                   isActive
-                    ? 'bg-[#193B2B] text-white shadow-xs'
+                    ? 'bg-[#542F3A] text-white shadow-xs'
                     : 'text-stone-700 hover:text-stone-950 hover:bg-white/60'
                 }`}
               >
-                {Icon && <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#A3E635]' : 'text-stone-500'}`} />}
+                {Icon && <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#D8B985]' : 'text-stone-500'}`} />}
                 <span>{item.label}</span>
               </button>
             );
@@ -264,7 +264,7 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search ideas, topics, authors..."
-            className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs focus:outline-none focus:ring-1 focus:ring-[#193B2B]"
+            className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
           />
         </div>
       </div>
@@ -286,7 +286,7 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
                   loading="lazy"
                 />
               ) : (
-                <div className="w-full h-full bg-[#193B2B] flex items-center justify-center text-[#ECFCCB]">
+                <div className="w-full h-full bg-[#542F3A] flex items-center justify-center text-[#F7F2EA]">
                   {getTypeIcon(item.type)}
                 </div>
               )}
@@ -309,7 +309,7 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
                 onClick={() => handleToggleBookmark(item.id)}
                 className={`absolute top-2.5 right-2.5 p-1.5 rounded-full backdrop-blur-md transition-colors cursor-pointer ${
                   item.isBookmarked
-                    ? 'bg-[#193B2B] text-[#A3E635]'
+                    ? 'bg-[#542F3A] text-[#D8B985]'
                     : 'bg-black/40 text-white hover:bg-black/60'
                 }`}
                 title={item.isBookmarked ? 'Saved to bookmarks' : 'Save for later'}
@@ -331,7 +331,7 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
                   )}
                 </div>
 
-                <h4 className="font-display text-base font-bold text-[#151817] leading-snug line-clamp-2 mb-1.5">
+                <h4 className="font-serif text-base font-bold text-[#542F3A] leading-snug line-clamp-2 mb-1.5">
                   {item.title}
                 </h4>
 
@@ -340,7 +340,7 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
                 </p>
 
                 {/* Member Recommendation Quote */}
-                <div className="p-2.5 rounded-xl bg-[#FAF9F6] border border-stone-200/70 mb-3">
+                <div className="p-2.5 rounded-xl bg-[#F7F2EA] border border-stone-200/70 mb-3">
                   <p className="text-[11px] text-stone-700 italic line-clamp-2">
                     &ldquo;{item.recommendation}&rdquo;
                   </p>
@@ -354,10 +354,10 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedResource(item)}
-                  className="text-xs font-bold text-[#193B2B] hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-bold text-[#C96B4B] hover:text-[#B05537] hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <span>View Details</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#193B2B]" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#C96B4B]" />
                 </button>
 
                 <a
@@ -431,7 +431,7 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
             </p>
 
             <div className="p-4 rounded-2xl bg-white border border-stone-200/90 shadow-2xs mb-5">
-              <span className="text-[10px] uppercase font-bold text-[#193B2B] tracking-wider block mb-1">
+              <span className="text-[10px] uppercase font-bold text-[#C96B4B] tracking-wider block mb-1">
                 Member Recommendation Note
               </span>
               <p className="text-xs text-stone-800 italic leading-relaxed">
@@ -471,10 +471,10 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
                 href={selectedResource.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 py-2.5 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 <span>Open Resource</span>
-                <ExternalLink className="w-3.5 h-3.5 text-[#A3E635]" />
+                <ExternalLink className="w-3.5 h-3.5 text-white" />
               </a>
             </div>
           </div>
@@ -486,19 +486,19 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <form
             onSubmit={handleShareSubmit}
-            className="w-full max-w-lg bg-[#FAF9F6] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#151817] max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-lg bg-[#F7F2EA] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#292725] max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-[#ECFCCB] text-[#193B2B]">
-                  <Share2 className="w-5 h-5 text-[#193B2B]" />
+                <div className="p-2 rounded-xl bg-[#542F3A]/10 text-[#542F3A]">
+                  <Share2 className="w-5 h-5 text-[#542F3A]" />
                 </div>
-                <h3 className="font-display text-xl sm:text-2xl font-bold">Share a Resource</h3>
+                <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#542F3A]">Share a Resource</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShareModalOpen(false)}
-                className="text-stone-400 hover:text-stone-700"
+                className="text-stone-400 hover:text-stone-700 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -632,14 +632,14 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShareModalOpen(false)}
-                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white text-xs font-semibold uppercase tracking-wider"
+                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white text-xs font-semibold uppercase tracking-wider text-[#292725] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-2/3 py-3 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider shadow-md cursor-pointer flex items-center justify-center gap-2"
+                className="w-2/3 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shadow-md cursor-pointer flex items-center justify-center gap-2 transition-colors"
               >
                 {submitting ? 'Sharing...' : 'Publish to Commons'}
               </button>

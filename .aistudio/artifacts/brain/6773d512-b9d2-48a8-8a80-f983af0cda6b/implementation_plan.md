@@ -1,66 +1,63 @@
-# Registration Notifications & Official WhatsApp Channel Integration
+# MyReset Brand Color System & Social Share Preview Card
 
-Implementation plan to configure instant organizer email notifications whenever a participant registers for the 30-Day Reset, and integrate the official WhatsApp Channel link (`https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B`) across all key user touchpoints.
+Implementation plan to bring the full brand design system into the **MyReset (`/companion`)** member workspace using **Deep Reset Merlot contrast cards with Burnt Clay action buttons**, and generate a rich **branded social preview card (1200x630)** for WhatsApp, LinkedIn, X/Twitter, and iMessage link sharing.
 
 ---
 
 ### User Review & Critical Decisions
 
 > [!IMPORTANT]
-> The following choices were clarified and confirmed during Phase 1:
-> - **Organizer Alert Recipient**: Instant notification emails will be dispatched to **`thereset.startwiser@gmail.com`** whenever a user submits their 30-Day Reset registration.
-> - **WhatsApp Channel Placement**: The official channel link (`https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B`) will be prominently placed across:
->   1. The **post-registration confirmation screen** as an immediate next step.
->   2. The **automated registration confirmation email** sent to the registrant.
->   3. The **floating WhatsApp action widget** on all pages.
->   4. The **public website footer** in the community & contact sections.
+> The following choices were confirmed in Phase 1:
+> - **Social Link Preview Style**: Generate and configure a **branded social preview card** featuring the authentic African community hero gathering photograph, official The Reset logo mark, and primary tagline *"A space for Becoming · Your growth, in motion."*
+> - **MyReset Color Treatment**: The member workspace will feature **Deep Reset Merlot (`#542F3A`) high-contrast cards** paired with **Burnt Clay (`#C96B4B`) primary action buttons**, Warm Canvas (`#F7F2EA`) surfaces, and Soft Peach (`#E9BBA7`) accents, removing all legacy emerald/lime hues.
 
 ---
 
 ### 1. Overview & Core Concept
 
 - **What It Delivers**:
-  1. **Real-time Organizer Visibility**: As soon as a user registers on the website, the server records the record and immediately dispatches an alert email to `thereset.startwiser@gmail.com` with the participant's full name, email address, phone/WhatsApp number, timestamp, and payment status.
-  2. **Community Cohort Continuity**: The official WhatsApp Channel link is woven seamlessly into the member journey so every registered participant can immediately subscribe to receive daily prompts, gathering updates, and cohort announcements.
+  1. **Cohesive Member Space**: Transforms the private personal growth companion (`/companion`) to mirror the warmth, maturity, and confidence of the public redesign, centering on Deep Reset Merlot focus containers, Burnt Clay milestone triggers, and Warm Canvas typography.
+  2. **Rich Link Unfurling**: When users share `https://thereset.co.ke/` (or any sub-route) on WhatsApp, Twitter/X, Slack, Facebook, or LinkedIn, social crawlers will display a dedicated, high-resolution 1200×630 OpenGraph card with the African gathering scene and official wordmark.
 
 ---
 
 ### 2. User Experience & Visual Design
 
-#### A. Registration Confirmation Screen (`RegistrationForm.tsx`)
-- After successful registration and M-Pesa payment instructions, a prominent **Official WhatsApp Channel Card** is rendered:
-  - Header: *"Join The Reset WhatsApp Channel"*
-  - Descriptor: *"Stay in motion. Receive daily morning reflection prompts, live gathering reminders, and cohort updates throughout your 30-day journey."*
-  - Action Button: Burnt Clay & WhatsApp green badge button opening `https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B` in a new tab with standard `rel="noopener noreferrer"`.
+#### A. MyReset Member Space (`src/components/companion/`)
+- **Dashboard Focal Container (`HomeDashboard.tsx`)**:
+  - Main Focus Card: Deep Reset Merlot (`bg-[#542F3A]`) with Warm Canvas typography, Soft Peach (`#E9BBA7`) kickers, and Burnt Clay (`#C96B4B`) "Next Step" buttons.
+  - Active Step Card (`MyNextStepCard.tsx`): Merlot header border, Burnt Clay completion pill, Warm Canvas background.
+  - Goal & Habit Tracker: Progress bars in Burnt Clay with Soft Peach secondary track (replacing lime/green).
+- **Plan & Goals (`MyPlanView.tsx`)**:
+  - Segmented View Tabs: Merlot pill indicators, Burnt Clay active states.
+  - Goal cards: Deep Merlot contrast badges, Burnt Clay "+ Add Action" and edit triggers.
+- **Community & Wellbeing (`CommunityView.tsx`, `WellbeingView.tsx`)**:
+  - Circle memberships: Burnt Clay "Joined" badge, Merlot discussion headers.
+- **Modal Dialogs (`CompanionAuthModal.tsx`, `GoalCreationWizard.tsx`, `RecoveryFlowModal.tsx`)**:
+  - Consistent Warm Canvas background, Merlot headers, and Burnt Clay submit buttons.
 
-#### B. Floating WhatsApp Widget (`FloatingWhatsApp.tsx`)
-- Enhance the floating button so users can:
-  - Quickly join the **Official WhatsApp Channel** for announcements.
-  - Or tap to start a direct inquiry chat with the organizers (`+254 722 161 957`).
-
-#### C. Website Footer (`Footer.tsx`)
-- Add a prominent, verified link in the footer contact column:
-  - Icon: WhatsApp green logo.
-  - Label: *"The Reset WhatsApp Channel"* pointing to `https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B`.
-
-#### D. Email Templates (`api/send-email.ts`)
-- **Participant Confirmation Email**: Enhanced with a branded call-to-action button: *"Join The Reset WhatsApp Channel"* with instructions on receiving daily prompts.
-- **Organizer Notification Alert**: A clean, high-contrast HTML notification sent to `thereset.startwiser@gmail.com`:
-  - Subject: `🔔 New 30-Day Reset Registration: [Name]`
-  - Fields: Participant Name, Email, Phone, Timestamp, Registration ID, and direct links to view the admin registrations dashboard.
+#### B. Branded Social Share Card & OpenGraph Integration
+- **Asset Generation**:
+  - Generate a 1200×630 (16:9 / 1.91:1) photographic social share card asset (`the_reset_social_share_card`) featuring:
+    - The authentic African community garden gathering.
+    - Prominent The Reset wordmark and brand symbol.
+    - Taglines: *"A space for Becoming"* and *"Your growth, in motion."*
+  - Save directly to `public/the-reset-og-share.png` and `public/the-reset-preview.jpg`.
+- **OpenGraph & Twitter Tag Sync**:
+  - `index.html`: Ensure `og:image`, `og:image:width: 1200`, `og:image:height: 630`, `twitter:card: summary_large_image`, and `twitter:image` resolve to the branded preview asset.
+  - `server-seo.ts`: Ensure dynamic crawler requests for `/`, `/discover`, `/experiences`, etc. serve the new share card image URL and meta tags.
+  - `src/utils/seo.ts`: Keep client-side route transitions in sync.
 
 ---
 
-### 3. Key Product Decisions & Trade-Offs
+### 3. Key Technical Decisions & Trade-Offs
 
-- **Decision 1: Dual Email Dispatch in Registration Endpoint**
-  - *Chosen Approach*: When `/api/register` processes a registration, it triggers both:
-    1. Transactional confirmation to the registrant.
-    2. Organizer alert to `thereset.startwiser@gmail.com`.
-  - *Why*: Ensures the organizer receives instantaneous notification in real time without needing to manually poll or refresh the admin dashboard.
-- **Decision 2: Client-side Fallback Redundancy**
-  - *Chosen Approach*: If client-side fallback dispatch is invoked in `RegistrationForm.tsx`, it also triggers the organizer notification endpoint to ensure zero lost alerts.
-  - *Why*: Protects against transient network glitches between server mail transports.
+- **Decision 1: Static Pre-render in `public/` for Social Crawlers**
+  - *Chosen Approach*: Write the generated image asset directly to `public/the-reset-og-share.png` and `public/the-reset-preview.jpg`.
+  - *Why*: Social media crawlers (WhatsApp, Facebook, Twitter, iMessage) don't execute client-side JavaScript; they require a static, instantly accessible image file referenced in the raw HTML `<head>`.
+- **Decision 2: Deep Merlot Contrast in MyReset**
+  - *Chosen Approach*: Use Deep Reset Merlot (`#542F3A`) as the background for the primary daily focus container and stage banners, contrasted with Warm Canvas (`#F7F2EA`) text and Burnt Clay (`#C96B4B`) buttons.
+  - *Why*: Delivers an intentional, mature workspace that commands focus without feeling clinical or sterile.
 
 ---
 
@@ -68,23 +65,22 @@ Implementation plan to configure instant organizer email notifications whenever 
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│ User Submits RegistrationForm                          │
-│ (Name, Email, WhatsApp Phone)                          │
+│ Social Link Shared (WhatsApp, Twitter, LinkedIn)      │
 └───────────────────────────┬────────────────────────────┘
                             │
                             ▼
 ┌────────────────────────────────────────────────────────┐
-│ POST /api/register                                     │
-│ 1. Persist to data/registrations.json & Firestore      │
-│ 2. Send Participant Email (with WhatsApp Channel link) │
-│ 3. Send Organizer Alert Email to thereset.startwiser   │
-└───────────────────────────┬────────────────────────────┘
-                            │
-                            ▼
+│ Crawlers read raw HTML from server-seo.ts & index.html │
+│ - og:image -> /the-reset-og-share.png (1200x630)       │
+│ - og:title -> "The Reset | A space for Becoming"       │
+│ - twitter:card -> summary_large_image                  │
+└────────────────────────────────────────────────────────┘
+
 ┌────────────────────────────────────────────────────────┐
-│ UI Confirmation State Renders                          │
-│ - Payment instructions (Paybill 542542)                │
-│ - [NEW] "Join The Reset WhatsApp Channel" CTA Card    │
+│ Member Space (MyReset /companion)                      │
+│ - HomeDashboard: Deep Reset Merlot focus container     │
+│ - Action Controls: Burnt Clay (#C96B4B) buttons        │
+│ - Cards: Warm Canvas & Soft Peach accents             │
 └────────────────────────────────────────────────────────┘
 ```
 
@@ -92,16 +88,15 @@ Implementation plan to configure instant organizer email notifications whenever 
 
 ### 5. Execution Steps (Post-Approval)
 
-1. **Email Template Updates (`api/send-email.ts`)**:
-   - Add `organizer_registration_alert` template to render clean organizer notification emails.
-   - Update `registration_confirmation` template to include the WhatsApp Channel link and button.
-2. **Server Registration Logic (`server.ts`)**:
-   - Update `/api/register` to dispatch the organizer alert to `thereset.startwiser@gmail.com`.
-3. **Registration Form UI (`src/components/RegistrationForm.tsx`)**:
-   - Add the WhatsApp Channel invite card to the submission confirmation screen.
-4. **Floating WhatsApp Widget (`src/components/FloatingWhatsApp.tsx`)**:
-   - Update to feature the official WhatsApp Channel link with option for direct inquiries.
-5. **Footer Links (`src/components/Footer.tsx`)**:
-   - Add the official WhatsApp Channel link under the contact & community section.
-6. **Verification**:
-   - Run `lint_applet` and `compile_applet` to ensure full build success.
+1. **Social Share Card Generation**:
+   - Generate high-fidelity social share card asset using `generate_image`.
+   - Ensure the image is mirrored at `public/the-reset-og-share.png` and `public/the-reset-preview.jpg`.
+2. **Meta Tags Configuration (`index.html` & `server-seo.ts`)**:
+   - Update `index.html` and `server-seo.ts` with the new share preview image, titles, and descriptions.
+3. **MyReset Sub-Components Theming (`src/components/companion/`)**:
+   - Update `HomeDashboard.tsx` to use Deep Reset Merlot focus card with Burnt Clay buttons.
+   - Update `MyNextStepCard.tsx` to replace green accents with Burnt Clay and Merlot.
+   - Update `MyPlanView.tsx`, `CommunityView.tsx`, and `WellbeingView.tsx`.
+   - Update `GoalCreationWizard.tsx` and `CompanionAuthModal.tsx`.
+4. **Verification**:
+   - Run `lint_applet` and `compile_applet`.

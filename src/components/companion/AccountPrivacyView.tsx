@@ -254,10 +254,10 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200 pb-4">
         <div>
-          <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-[#1B3629]">
+          <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-[#542F3A]">
             Account & Security
           </span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#151817]">
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#542F3A]">
             Notifications, Reminders &amp; Privacy
           </h2>
           <p className="text-xs sm:text-sm text-stone-600 font-normal mt-0.5">
@@ -276,8 +276,8 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
       </div>
 
       {notice && (
-        <div className="p-3.5 rounded-2xl bg-[#1B3629] text-white text-xs sm:text-sm flex items-center gap-2 shadow-md">
-          <Sparkles className="w-4 h-4 text-[#D4AF37]" />
+        <div className="p-3.5 rounded-2xl bg-[#542F3A] text-white text-xs sm:text-sm flex items-center gap-2 shadow-md">
+          <Sparkles className="w-4 h-4 text-[#E9BBA7]" />
           <span>{notice}</span>
         </div>
       )}
@@ -287,12 +287,12 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-4 border-b border-stone-100">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#193B2B] bg-[#ECFCCB] px-2.5 py-0.5 rounded-md">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#542F3A] bg-[#E9BBA7]/30 border border-[#E9BBA7]/60 px-2.5 py-0.5 rounded-md">
                 {profile.enrolmentStatus || 'FREE_MEMBER'}
               </span>
               <span className="text-xs text-stone-500">• {profile.cohort || 'General Community'}</span>
             </div>
-            <h3 className="font-serif text-xl font-bold text-[#151817] mt-1">
+            <h3 className="font-serif text-xl font-bold text-[#542F3A] mt-1">
               {profile.enrolmentStatus === 'ENROLLED_INDIVIDUAL' || profile.enrolmentStatus === 'ENROLLED_TEAM'
                 ? 'Full Programme Member'
                 : 'Free Community Membership'}
@@ -308,9 +308,9 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
             <button
               onClick={() => setUpgradeModalOpen(true)}
               type="button"
-              className="px-5 py-2.5 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider shadow-sm cursor-pointer shrink-0 flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shadow-sm cursor-pointer shrink-0 flex items-center gap-2 transition-colors"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#A3E635]" />
+              <Sparkles className="w-3.5 h-3.5 text-white" />
               <span>Upgrade to Cohort</span>
             </button>
           )}
@@ -328,7 +328,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="How you appear to community members"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:border-[#C96B4B] focus:ring-1 focus:ring-[#C96B4B] outline-hidden"
               />
             </div>
 
@@ -354,7 +354,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               placeholder="e.g. Founder scaling venture architecture and reclaiming sleep rhythm."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:border-[#C96B4B] focus:ring-1 focus:ring-[#C96B4B] outline-hidden"
             />
           </div>
 
@@ -372,11 +372,11 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                     onClick={() => toggleInterest(interest)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
                       isSelected
-                        ? 'bg-[#193B2B] text-white'
+                        ? 'bg-[#542F3A] text-white shadow-2xs'
                         : 'bg-stone-100 hover:bg-stone-200 text-stone-700'
                     }`}
                   >
-                    {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-[#A3E635]" />}
+                    {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-[#E9BBA7]" />}
                     <span>{interest}</span>
                   </button>
                 );
@@ -388,9 +388,9 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
             <button
               type="submit"
               disabled={savingProfile}
-              className="px-4 py-2 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider shadow-2xs cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shadow-2xs cursor-pointer flex items-center gap-1.5 transition-colors"
             >
-              <Save className="w-3.5 h-3.5 text-[#A3E635]" />
+              <Save className="w-3.5 h-3.5 text-white" />
               <span>{savingProfile ? 'Saving...' : 'Save Profile'}</span>
             </button>
           </div>
@@ -400,13 +400,13 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
       {/* UPGRADE MODAL */}
       {upgradeModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-lg bg-[#FAF9F6] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#151817]">
+          <div className="w-full max-w-lg bg-[#F7F2EA] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#292725]">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-[#ECFCCB] text-[#193B2B]">
-                  <Sparkles className="w-5 h-5 text-[#193B2B]" />
+                <div className="p-2 rounded-xl bg-[#542F3A]/10 text-[#542F3A]">
+                  <Sparkles className="w-5 h-5 text-[#542F3A]" />
                 </div>
-                <h3 className="font-serif text-2xl font-bold">Join Active Cohort</h3>
+                <h3 className="font-serif text-2xl font-bold text-[#542F3A]">Join Active Cohort</h3>
               </div>
               <button
                 type="button"
@@ -424,7 +424,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
             <div className="space-y-4 mb-6">
               <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs flex items-center justify-between">
                 <div>
-                  <h4 className="font-bold text-sm text-[#151817]">Individual Cohort Track</h4>
+                  <h4 className="font-bold text-sm text-[#292725]">Individual Cohort Track</h4>
                   <p className="text-xs text-stone-500 mt-0.5">
                     Personal goal architecture, weekly review cadence, and private well-being audits.
                   </p>
@@ -433,15 +433,15 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                   type="button"
                   disabled={upgrading}
                   onClick={() => handleUpgradeToCohort('individual')}
-                  className="px-4 py-2 rounded-xl bg-[#193B2B] text-white text-xs font-semibold uppercase tracking-wider shrink-0 cursor-pointer hover:bg-[#13241C]"
+                  className="px-4 py-2 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
                 >
                   Select Individual
                 </button>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border border-[#A3E635]/60 shadow-2xs flex items-center justify-between">
+              <div className="p-4 rounded-2xl bg-white border border-[#C96B4B]/40 shadow-2xs flex items-center justify-between">
                 <div>
-                  <h4 className="font-bold text-sm text-[#151817]">Team / Organization Track</h4>
+                  <h4 className="font-bold text-sm text-[#292725]">Team / Organization Track</h4>
                   <p className="text-xs text-stone-500 mt-0.5">
                     Shared team priorities, collective working charter, and team accountability circles.
                   </p>
@@ -450,7 +450,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                   type="button"
                   disabled={upgrading}
                   onClick={() => handleUpgradeToCohort('team')}
-                  className="px-4 py-2 rounded-xl bg-[#193B2B] text-white text-xs font-semibold uppercase tracking-wider shrink-0 cursor-pointer hover:bg-[#13241C]"
+                  className="px-4 py-2 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
                 >
                   Select Team
                 </button>
@@ -460,7 +460,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
             <button
               type="button"
               onClick={() => setUpgradeModalOpen(false)}
-              className="w-full py-2.5 rounded-xl border border-stone-300 bg-white text-xs font-semibold uppercase tracking-wider"
+              className="w-full py-2.5 rounded-xl border border-stone-300 bg-white text-xs font-semibold uppercase tracking-wider hover:bg-stone-50 transition-colors"
             >
               Keep Free Membership for Now
             </button>
@@ -472,15 +472,15 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
       <form onSubmit={handleSavePreferences} className="p-6 sm:p-8 rounded-3xl bg-white border border-stone-200/90 shadow-2xs space-y-6">
         <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-[#1B3629]/10 text-[#1B3629] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#542F3A]/10 text-[#542F3A] flex items-center justify-center">
               <Bell className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-serif text-xl font-bold text-[#151817]">Reminder Preferences</h3>
+              <h3 className="font-serif text-xl font-bold text-[#542F3A]">Reminder Preferences</h3>
               <p className="text-xs text-stone-500">Choose when and how The Reset reaches you with gentle nudges.</p>
             </div>
           </div>
-          <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase tracking-wider">
+          <span className="px-2.5 py-1 rounded-full bg-[#E9BBA7]/30 border border-[#E9BBA7]/60 text-[#542F3A] text-[10px] font-bold uppercase tracking-wider">
             Active
           </span>
         </div>
@@ -498,7 +498,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                 onClick={() => toggleDay(d)}
                 className={`w-11 h-10 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   selectedDays.includes(d)
-                    ? 'bg-[#1B3629] text-white shadow-2xs'
+                    ? 'bg-[#542F3A] text-white shadow-2xs'
                     : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
                 }`}
               >
@@ -518,7 +518,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
               type="time"
               value={reminderTime}
               onChange={(e) => setReminderTime(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs sm:text-sm font-mono focus:outline-[#1B3629]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs sm:text-sm font-mono focus:border-[#C96B4B] focus:ring-1 focus:ring-[#C96B4B] outline-hidden"
             />
           </div>
 
@@ -529,7 +529,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
             <select
               value={frequency}
               onChange={(e) => setFrequency(e.target.value as any)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs sm:text-sm focus:outline-[#1B3629]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs sm:text-sm focus:border-[#C96B4B] focus:ring-1 focus:ring-[#C96B4B] outline-hidden"
             >
               <option value="daily">Daily rhythm (Selected days)</option>
               <option value="weekdays">Weekdays only (Mon-Fri)</option>
@@ -552,11 +552,11 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                   type="checkbox"
                   checked={emailReminders}
                   onChange={(e) => setEmailReminders(e.target.checked)}
-                  className="w-4 h-4 rounded text-[#1B3629] focus:ring-[#1B3629] mt-0.5"
+                  className="w-4 h-4 rounded text-[#C96B4B] focus:ring-[#C96B4B] mt-0.5"
                 />
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <Mail className="w-3.5 h-3.5 text-[#1B3629]" />
+                    <Mail className="w-3.5 h-3.5 text-[#542F3A]" />
                     <span className="text-xs sm:text-sm font-bold text-stone-900">
                       Email Notifications
                     </span>
@@ -571,7 +571,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                 type="button"
                 onClick={handleSendTestEmail}
                 disabled={sendingTestEmail || !emailReminders}
-                className="self-start sm:self-auto px-3.5 py-2 rounded-xl border border-[#1B3629]/20 bg-white hover:bg-stone-50 text-[#1B3629] text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs transition-all"
+                className="self-start sm:self-auto px-3.5 py-2 rounded-xl border border-[#542F3A]/20 bg-white hover:bg-stone-50 text-[#542F3A] text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs transition-all"
               >
                 {sendingTestEmail ? (
                   <>
@@ -613,7 +613,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                   type="checkbox"
                   checked={whatsappReminders}
                   onChange={(e) => setWhatsappReminders(e.target.checked)}
-                  className="w-4 h-4 rounded text-[#1B3629] focus:ring-[#1B3629] mt-0.5"
+                  className="w-4 h-4 rounded text-[#C96B4B] focus:ring-[#C96B4B] mt-0.5"
                 />
                 <div>
                   <div className="flex items-center gap-1.5">
@@ -658,7 +658,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                   value={whatsappPhone}
                   onChange={(e) => setWhatsappPhone(e.target.value)}
                   placeholder="e.g. +254 722 161 957"
-                  className="w-full sm:w-80 px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-mono focus:outline-[#1B3629]"
+                  className="w-full sm:w-80 px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-mono focus:border-[#C96B4B] focus:ring-1 focus:ring-[#C96B4B] outline-hidden"
                 />
                 <span className="block text-[10px] text-stone-500 mt-1">
                   Supports Kenyan numbers (07xx / 254xx) and all international phone formats.
@@ -702,9 +702,9 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
           <button
             type="submit"
             disabled={saving}
-            className="py-3 px-6 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider shadow-sm flex items-center gap-2 cursor-pointer transition-colors"
+            className="py-3 px-6 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shadow-sm flex items-center gap-2 cursor-pointer transition-colors"
           >
-            <Save className="w-4 h-4 text-[#D4AF37]" />
+            <Save className="w-4 h-4 text-white" />
             <span>{saving ? 'Saving...' : 'Save All Preferences'}</span>
           </button>
 
@@ -719,11 +719,11 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
       <div className="p-6 sm:p-8 rounded-3xl bg-white border border-stone-200/90 shadow-2xs space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#ECFCCB] text-[#193B2B] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#542F3A]/10 text-[#542F3A] flex items-center justify-center">
               <FileText className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-serif text-xl font-bold text-[#151817]">My Article Contributions</h3>
+              <h3 className="font-serif text-xl font-bold text-[#542F3A]">My Article Contributions</h3>
               <p className="text-xs text-stone-500">
                 Share practical frameworks, reflections, and insights with The Reset community.
               </p>
@@ -736,9 +736,9 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
               setActiveEditingSub(null);
               setSubmissionModalOpen(true);
             }}
-            className="px-4 py-2 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+            className="px-4 py-2 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
           >
-            <Plus className="w-3.5 h-3.5 text-[#A3E635]" />
+            <Plus className="w-3.5 h-3.5 text-white" />
             <span>Write New Article</span>
           </button>
         </div>
@@ -759,7 +759,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 text-xs text-stone-500">
-                    <span className="font-semibold text-[#193B2B]">{sub.category}</span>
+                    <span className="font-semibold text-[#542F3A]">{sub.category}</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono text-[11px]">
                       {new Date(sub.updatedAt || sub.createdAt).toLocaleDateString('en-GB')}
@@ -799,7 +799,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                       }}
                       className="px-3 py-1.5 rounded-lg border border-stone-300 hover:bg-stone-50 text-xs font-semibold text-stone-800 flex items-center gap-1 cursor-pointer"
                     >
-                      <Edit3 className="w-3 h-3 text-[#193B2B]" />
+                      <Edit3 className="w-3 h-3 text-[#542F3A]" />
                       <span>{sub.status === 'changes_requested' ? 'Revise' : 'Edit'}</span>
                     </button>
                   )}
@@ -813,8 +813,8 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
       {/* Data Ownership & Export */}
       <div className="p-6 sm:p-8 rounded-3xl bg-white border border-stone-200/90 shadow-2xs space-y-5">
         <div className="flex items-center gap-2">
-          <Shield className="w-4 h-4 text-[#1B3629]" />
-          <h3 className="font-serif text-xl font-bold text-[#151817]">Data Ownership & Export</h3>
+          <Shield className="w-4 h-4 text-[#542F3A]" />
+          <h3 className="font-serif text-xl font-bold text-[#542F3A]">Data Ownership & Export</h3>
         </div>
 
         <p className="text-xs text-stone-600 font-normal leading-relaxed">
@@ -827,7 +827,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
             type="button"
             className="px-4 py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-stone-700 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-[#1B3629]" />
+            <Download className="w-3.5 h-3.5 text-[#542F3A]" />
             <span>Download All Data (JSON)</span>
           </button>
 

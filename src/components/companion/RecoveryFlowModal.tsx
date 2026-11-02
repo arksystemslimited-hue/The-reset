@@ -97,23 +97,23 @@ export const RecoveryFlowModal: React.FC<RecoveryFlowModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-      <div className="w-full max-w-xl bg-[#FAF8F5] rounded-3xl border border-stone-200/90 shadow-2xl p-6 sm:p-8 text-[#151817] max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-xl bg-[#F7F2EA] rounded-3xl border border-stone-200/90 shadow-2xl p-6 sm:p-8 text-[#292725] max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-emerald-100 text-[#1B3629]">
+            <div className="p-2 rounded-xl bg-[#542F3A]/10 text-[#542F3A]">
               <LifeBuoy className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#1B3629]">
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#C96B4B]">
                 The Reset Recovery Flow
               </span>
-              <h3 className="font-serif text-2xl font-bold">Gentle Re-Alignment</h3>
+              <h3 className="font-serif text-2xl font-bold text-[#542F3A]">Gentle Re-Alignment</h3>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 transition-colors"
+            className="p-1.5 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -121,7 +121,7 @@ export const RecoveryFlowModal: React.FC<RecoveryFlowModalProps> = ({
 
         {/* Signature Prompt */}
         <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs mb-6">
-          <p className="font-serif text-base sm:text-lg font-semibold text-[#1B3629] leading-snug">
+          <p className="font-serif text-base sm:text-lg font-semibold text-[#542F3A] leading-snug">
             &ldquo;Life happens. You can adjust the plan without giving up on what matters.&rdquo;
           </p>
           <p className="text-xs text-stone-500 mt-1.5 font-normal">
@@ -131,8 +131,8 @@ export const RecoveryFlowModal: React.FC<RecoveryFlowModalProps> = ({
 
         {completedNotice ? (
           <div className="py-8 text-center animate-in zoom-in-95">
-            <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto mb-3" />
-            <p className="font-serif text-xl font-bold text-[#151817] mb-1">{completedNotice}</p>
+            <CheckCircle2 className="w-12 h-12 text-[#C96B4B] mx-auto mb-3" />
+            <p className="font-serif text-xl font-bold text-[#542F3A] mb-1">{completedNotice}</p>
             <p className="text-xs text-stone-500">Returning to your dashboard...</p>
           </div>
         ) : (
@@ -150,7 +150,7 @@ export const RecoveryFlowModal: React.FC<RecoveryFlowModalProps> = ({
                     onClick={() => setSelectedReason(r.id)}
                     className={`p-3 rounded-xl border text-left text-xs font-medium transition-all cursor-pointer ${
                       selectedReason === r.id
-                        ? 'border-[#1B3629] bg-[#1B3629] text-white shadow-xs'
+                        ? 'border-[#542F3A] bg-[#542F3A] text-white shadow-xs'
                         : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300'
                     }`}
                   >
@@ -166,7 +166,7 @@ export const RecoveryFlowModal: React.FC<RecoveryFlowModalProps> = ({
                     value={customReason}
                     onChange={(e) => setCustomReason(e.target.value)}
                     placeholder="Describe in your own words..."
-                    className="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs"
+                    className="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
                   />
                 </div>
               )}
@@ -185,11 +185,11 @@ export const RecoveryFlowModal: React.FC<RecoveryFlowModalProps> = ({
                     onClick={() => setSelectedPath('reschedule')}
                     className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
                       selectedPath === 'reschedule'
-                        ? 'border-[#1B3629] bg-white shadow-xs'
+                        ? 'border-[#542F3A] bg-white shadow-xs'
                         : 'border-stone-200 bg-white/60 hover:bg-white'
                     }`}
                   >
-                    <Clock className="w-4 h-4 text-[#1B3629] mt-0.5 shrink-0" />
+                    <Clock className="w-4 h-4 text-[#542F3A] mt-0.5 shrink-0" />
                     <div className="w-full">
                       <p className="text-xs font-semibold text-stone-900">Reschedule the action</p>
                       <p className="text-[11px] text-stone-500">Pick a new calm date when bandwidth opens up.</p>
@@ -199,7 +199,7 @@ export const RecoveryFlowModal: React.FC<RecoveryFlowModalProps> = ({
                             type="date"
                             value={newDate}
                             onChange={(e) => setNewDate(e.target.value)}
-                            className="px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-[#FAF8F5]"
+                            className="px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:outline-hidden focus:ring-1 focus:ring-[#C96B4B]"
                           />
                         </div>
                       )}
@@ -211,11 +211,11 @@ export const RecoveryFlowModal: React.FC<RecoveryFlowModalProps> = ({
                     onClick={() => setSelectedPath('shrink')}
                     className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
                       selectedPath === 'shrink'
-                        ? 'border-[#1B3629] bg-white shadow-xs'
+                        ? 'border-[#542F3A] bg-white shadow-xs'
                         : 'border-stone-200 bg-white/60 hover:bg-white'
                     }`}
                   >
-                    <Minimize2 className="w-4 h-4 text-[#1B3629] mt-0.5 shrink-0" />
+                    <Minimize2 className="w-4 h-4 text-[#542F3A] mt-0.5 shrink-0" />
                     <div className="w-full">
                       <p className="text-xs font-semibold text-stone-900">Reduce to a 5-minute micro-step</p>
                       <p className="text-[11px] text-stone-500">Lower the threshold of effort so momentum restarts.</p>
@@ -226,7 +226,7 @@ export const RecoveryFlowModal: React.FC<RecoveryFlowModalProps> = ({
                             value={smallerTitle}
                             onChange={(e) => setSmallerTitle(e.target.value)}
                             placeholder="e.g. Spend just 5 minutes reviewing notes"
-                            className="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-[#FAF8F5]"
+                            className="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:outline-hidden focus:ring-1 focus:ring-[#C96B4B]"
                           />
                         </div>
                       )}
@@ -239,11 +239,11 @@ export const RecoveryFlowModal: React.FC<RecoveryFlowModalProps> = ({
                       onClick={() => setSelectedPath('pause')}
                       className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
                         selectedPath === 'pause'
-                          ? 'border-[#1B3629] bg-white shadow-xs'
+                          ? 'border-[#542F3A] bg-white shadow-xs'
                           : 'border-stone-200 bg-white/60 hover:bg-white'
                       }`}
                     >
-                      <PauseCircle className="w-4 h-4 text-[#1B3629] mt-0.5 shrink-0" />
+                      <PauseCircle className="w-4 h-4 text-[#542F3A] mt-0.5 shrink-0" />
                       <div>
                         <p className="text-xs font-semibold text-stone-900">Pause this goal temporarily</p>
                         <p className="text-[11px] text-stone-500">Take this off your active plate without deleting it.</p>
@@ -257,11 +257,11 @@ export const RecoveryFlowModal: React.FC<RecoveryFlowModalProps> = ({
                       onClick={() => setSelectedPath('revise')}
                       className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
                         selectedPath === 'revise'
-                          ? 'border-[#1B3629] bg-white shadow-xs'
+                          ? 'border-[#542F3A] bg-white shadow-xs'
                           : 'border-stone-200 bg-white/60 hover:bg-white'
                       }`}
                     >
-                      <Edit3 className="w-4 h-4 text-[#1B3629] mt-0.5 shrink-0" />
+                      <Edit3 className="w-4 h-4 text-[#542F3A] mt-0.5 shrink-0" />
                       <div className="w-full">
                         <p className="text-xs font-semibold text-stone-900">Revise the goal to fit your reality</p>
                         <p className="text-[11px] text-stone-500">Update what 90-day progress means for you.</p>
@@ -272,7 +272,7 @@ export const RecoveryFlowModal: React.FC<RecoveryFlowModalProps> = ({
                               value={revisedGoalTitle}
                               onChange={(e) => setRevisedGoalTitle(e.target.value)}
                               placeholder={matchedGoal.title}
-                              className="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-[#FAF8F5]"
+                              className="w-full px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:outline-hidden focus:ring-1 focus:ring-[#C96B4B]"
                             />
                           </div>
                         )}
@@ -285,11 +285,11 @@ export const RecoveryFlowModal: React.FC<RecoveryFlowModalProps> = ({
                     onClick={() => setSelectedPath('partner')}
                     className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
                       selectedPath === 'partner'
-                        ? 'border-[#1B3629] bg-white shadow-xs'
+                        ? 'border-[#542F3A] bg-white shadow-xs'
                         : 'border-stone-200 bg-white/60 hover:bg-white'
                     }`}
                   >
-                    <HeartHandshake className="w-4 h-4 text-[#1B3629] mt-0.5 shrink-0" />
+                    <HeartHandshake className="w-4 h-4 text-[#542F3A] mt-0.5 shrink-0" />
                     <div>
                       <p className="text-xs font-semibold text-stone-900">Ask an accountability partner for support</p>
                       <p className="text-[11px] text-stone-500">Copy an easy message to send to your team or friend.</p>
@@ -304,7 +304,7 @@ export const RecoveryFlowModal: React.FC<RecoveryFlowModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider"
+                className="w-1/3 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-[#292725] cursor-pointer"
               >
                 Cancel
               </button>
@@ -312,7 +312,7 @@ export const RecoveryFlowModal: React.FC<RecoveryFlowModalProps> = ({
                 type="button"
                 disabled={!selectedPath || submitting}
                 onClick={handleApplyResolution}
-                className="w-2/3 py-3 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md disabled:opacity-40 cursor-pointer"
+                className="w-2/3 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs sm:text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md disabled:opacity-40 cursor-pointer transition-colors"
               >
                 {submitting ? 'Updating Plan...' : 'Apply Recovery Step'}
               </button>

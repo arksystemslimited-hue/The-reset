@@ -183,17 +183,17 @@ export function getRouteSeo(reqPath: string): RouteSeoInfo {
 
   // Default: Homepage (/)
   return {
-    title: 'The Reset | Personal Growth, Well-Being & Community',
+    title: 'The Reset | A space for Becoming — Your growth, in motion',
     description:
-      'The Reset helps you reflect, build better habits, strengthen your well-being and work towards meaningful goals through guided experiences, practical resources and a supportive community.',
+      'A personal growth community that brings individuals together through meaningful experiences, practical learning, and intentional action across GROW, DISCOVER, CONNECT, and MOVE.',
     canonicalUrl: 'https://thereset.co.ke/',
     ogType: 'website',
     ogImage: 'https://thereset.co.ke/the-reset-og-share.png',
     noindex: false,
     semanticContentSnippet: `
-      <h1>The Reset | Personal Growth, Well-Being & Community</h1>
-      <p>A guided 30-day year-end experience and 90-day continuity platform starting 15 November 2026.</p>
-      <p>"Don't start over. Start wiser."</p>
+      <h1>The Reset | A space for Becoming</h1>
+      <p>A personal growth community bringing individuals together through meaningful experiences, practical learning, and intentional action across GROW, DISCOVER, CONNECT, and MOVE.</p>
+      <p>"Your growth, in motion."</p>
     `,
   };
 }

@@ -229,24 +229,24 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
   if (!action) {
     return (
       <div className="p-7 sm:p-9 rounded-3xl bg-white border border-stone-200/90 shadow-xs text-center">
-        <div className="w-12 h-12 rounded-2xl bg-[#ECFCCB] text-[#193B2B] flex items-center justify-center mx-auto mb-3 border border-[#A3E635]/40">
-          <Sparkles className="w-6 h-6 text-[#193B2B]" />
+        <div className="w-12 h-12 rounded-2xl bg-[#E9BBA7]/30 text-[#542F3A] flex items-center justify-center mx-auto mb-3 border border-[#E9BBA7]/60">
+          <Sparkles className="w-6 h-6 text-[#542F3A]" />
         </div>
-        <span className="text-[10px] uppercase font-bold tracking-widest text-[#193B2B] bg-[#ECFCCB]/80 px-2.5 py-0.5 rounded-md inline-block mb-2">
+        <span className="text-[10px] uppercase font-bold tracking-widest text-[#542F3A] bg-[#E9BBA7]/40 px-2.5 py-0.5 rounded-md inline-block mb-2">
           Daily Intention
         </span>
-        <h3 className="font-display text-xl sm:text-2xl font-bold text-[#151817]">
+        <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#542F3A]">
           What matters most today?
         </h3>
-        <p className="text-xs sm:text-sm text-stone-600 max-w-md mx-auto mt-1 mb-5 font-normal">
+        <p className="text-xs sm:text-sm text-[#292725]/80 max-w-md mx-auto mt-1 mb-5 font-normal">
           Choose one meaningful action. You don&apos;t have to do everything today.
         </p>
         <button
           onClick={onAddNewAction}
           type="button"
-          className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white font-semibold text-xs uppercase tracking-wider transition-all shadow-sm cursor-pointer active:scale-[0.98]"
+          className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer active:scale-[0.98]"
         >
-          <Plus className="w-4 h-4 text-[#A3E635]" />
+          <Plus className="w-4 h-4 text-white" />
           <span>Choose my next step</span>
         </button>
       </div>
@@ -256,8 +256,8 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
   return (
     <>
       {celebrationMessage && (
-        <div className="mb-4 p-3.5 rounded-2xl bg-[#193B2B] text-white text-xs sm:text-sm flex items-center gap-2.5 shadow-md animate-in slide-in-from-top-2">
-          <Sparkles className="w-4 h-4 text-[#A3E635] shrink-0" />
+        <div className="mb-4 p-3.5 rounded-2xl bg-[#542F3A] text-white text-xs sm:text-sm flex items-center gap-2.5 shadow-md animate-in slide-in-from-top-2">
+          <Sparkles className="w-4 h-4 text-[#E9BBA7] shrink-0" />
           <span className="font-medium">{celebrationMessage}</span>
         </div>
       )}
@@ -265,49 +265,49 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
       {/* Main Focus Card */}
       <section
         aria-labelledby="next-step-title"
-        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-white to-[#FAF8F5] border-2 border-[#193B2B]/20 shadow-md p-6 sm:p-8 transition-all hover:border-[#193B2B]/35"
+        className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-white to-[#F7F2EA] border-2 border-[#542F3A]/20 shadow-md p-6 sm:p-8 transition-all hover:border-[#542F3A]/40"
       >
         {/* Subtle decorative glow */}
-        <div className="absolute top-0 right-0 w-36 h-36 bg-[#193B2B]/5 rounded-bl-full pointer-events-none" />
+        <div className="absolute top-0 right-0 w-36 h-36 bg-[#542F3A]/5 rounded-bl-full pointer-events-none" />
 
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-[#193B2B] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em]">
+            <span className="px-3 py-1 rounded-full bg-[#542F3A] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em]">
               What matters most today
             </span>
             {action.size === 'micro' && (
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#193B2B] text-[10px] font-semibold">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#E9BBA7]/40 text-[#542F3A] text-[10px] font-bold">
                 Micro-step
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-600 bg-stone-100/80 px-3 py-1 rounded-full">
-            <Calendar className="w-3.5 h-3.5 text-[#193B2B]" />
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#54504B] bg-stone-100/80 px-3 py-1 rounded-full">
+            <Calendar className="w-3.5 h-3.5 text-[#542F3A]" />
             <span className="tabular-nums">{formatDue(action.dueDate)}</span>
           </div>
         </div>
 
-        <p className="text-xs text-stone-500 mb-3 font-normal">
+        <p className="text-xs text-[#54504B] mb-3 font-normal">
           Choose one meaningful action. You don&apos;t have to do everything today.
         </p>
 
         {/* Action Title */}
         <h3
           id="next-step-title"
-          className="font-serif text-2xl sm:text-3xl md:text-[34px] font-bold text-[#151817] leading-snug tracking-tight mb-2.5"
+          className="font-serif text-2xl sm:text-3xl md:text-[34px] font-bold text-[#542F3A] leading-snug tracking-tight mb-2.5"
         >
           {action.title}
         </h3>
 
         {/* Supported Goal Tag */}
-        <div className="flex items-center gap-2 text-xs text-stone-500 mb-6">
+        <div className="flex items-center gap-2 text-xs text-[#54504B] mb-6">
           <span className="font-medium text-stone-400">Supports:</span>
-          <span className="font-semibold text-stone-800">
+          <span className="font-semibold text-[#292725]">
             {action.goalTitle || matchedGoal?.title || '90-Day Anchor Priority'}
           </span>
           {matchedGoal?.category && (
-            <span className="hidden sm:inline px-2 py-0.5 rounded-md bg-stone-200/60 text-[10px] font-medium text-stone-700">
+            <span className="hidden sm:inline px-2 py-0.5 rounded-md bg-[#E9BBA7]/30 text-[10px] font-semibold text-[#542F3A]">
               {matchedGoal.category}
             </span>
           )}
@@ -319,9 +319,9 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
           <button
             onClick={() => setConfirmDoneOpen(true)}
             type="button"
-            className="px-6 py-3.5 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+            className="px-6 py-3.5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white font-bold text-xs sm:text-sm tracking-wider uppercase transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
           >
-            <CheckCircle2 className="w-4 h-4 text-[#A3E635]" />
+            <CheckCircle2 className="w-4 h-4 text-white" />
             <span>Mark as Done</span>
           </button>
 
@@ -376,20 +376,20 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
       {/* CONFIRM DONE MODAL */}
       {confirmDoneOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-[#FAF8F5] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#151817]">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-[#1B3629] flex items-center justify-center mb-4">
+          <div className="w-full max-w-md bg-[#F7F2EA] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#292725]">
+            <div className="w-12 h-12 rounded-2xl bg-[#542F3A]/10 text-[#542F3A] flex items-center justify-center mb-4">
               <CheckCircle2 className="w-6 h-6" />
             </div>
-            <h4 className="font-serif text-2xl font-bold mb-2">Confirm Completion</h4>
+            <h4 className="font-serif text-2xl font-bold text-[#542F3A] mb-2">Confirm Completion</h4>
             <p className="text-xs sm:text-sm text-stone-600 mb-5 leading-relaxed font-normal">
-              Have you finished <strong className="text-stone-900">&ldquo;{action.title}&rdquo;</strong>?
+              Have you finished <strong className="text-[#542F3A]">&ldquo;{action.title}&rdquo;</strong>?
               Confirming will log your completion timestamp and update your 90-day goal momentum.
             </p>
             <div className="flex gap-3">
               <button
                 type="button"
                 onClick={() => setConfirmDoneOpen(false)}
-                className="w-1/2 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider"
+                className="w-1/2 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-[#292725] cursor-pointer"
               >
                 Not Yet
               </button>
@@ -397,7 +397,7 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
                 type="button"
                 disabled={submitting}
                 onClick={handleConfirmDone}
-                className="w-1/2 py-3 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md cursor-pointer"
+                className="w-1/2 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md cursor-pointer transition-colors"
               >
                 {submitting ? 'Updating...' : 'Yes, Done'}
               </button>
@@ -411,17 +411,17 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
           <form
             onSubmit={handleRescheduleSubmit}
-            className="w-full max-w-md bg-[#FAF8F5] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#151817]"
+            className="w-full max-w-md bg-[#F7F2EA] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#292725]"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <Clock className="w-5 h-5 text-[#1B3629]" />
-                <h4 className="font-serif text-xl sm:text-2xl font-bold">Move to Another Day</h4>
+                <Clock className="w-5 h-5 text-[#542F3A]" />
+                <h4 className="font-serif text-xl sm:text-2xl font-bold text-[#542F3A]">Move to Another Day</h4>
               </div>
               <button
                 type="button"
                 onClick={() => setMoveModalOpen(false)}
-                className="text-stone-400 hover:text-stone-700"
+                className="text-stone-400 hover:text-stone-700 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -447,14 +447,14 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
               <button
                 type="button"
                 onClick={() => setMoveModalOpen(false)}
-                className="w-1/2 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider"
+                className="w-1/2 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-[#292725]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-1/2 py-3 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md cursor-pointer"
+                className="w-1/2 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md cursor-pointer"
               >
                 {submitting ? 'Saving...' : 'Confirm Date'}
               </button>
@@ -468,12 +468,12 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
           <form
             onSubmit={handleMakeSmallerSubmit}
-            className="w-full max-w-md bg-[#FAF8F5] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#151817]"
+            className="w-full max-w-md bg-[#F7F2EA] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#292725]"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <Minimize2 className="w-5 h-5 text-[#1B3629]" />
-                <h4 className="font-serif text-xl sm:text-2xl font-bold">Make It Smaller</h4>
+                <Minimize2 className="w-5 h-5 text-[#542F3A]" />
+                <h4 className="font-serif text-xl sm:text-2xl font-bold text-[#542F3A]">Make It Smaller</h4>
               </div>
               <button
                 type="button"
@@ -497,7 +497,7 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
                 value={smallerTitle}
                 onChange={(e) => setSmallerTitle(e.target.value)}
                 placeholder="e.g. Read only 2 pages instead of whole chapter"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
               />
             </div>
 
@@ -505,14 +505,14 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
               <button
                 type="button"
                 onClick={() => setSmallerModalOpen(false)}
-                className="w-1/2 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider"
+                className="w-1/2 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-[#292725]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-1/2 py-3 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md cursor-pointer"
+                className="w-1/2 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md cursor-pointer transition-colors"
               >
                 {submitting ? 'Saving...' : 'Replace with Micro-Step'}
               </button>
@@ -526,12 +526,12 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
           <form
             onSubmit={handleHelpSubmit}
-            className="w-full max-w-md bg-[#FAF8F5] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#151817]"
+            className="w-full max-w-md bg-[#F7F2EA] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#292725]"
           >
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <HelpCircle className="w-5 h-5 text-[#1B3629]" />
-                <h4 className="font-serif text-xl sm:text-2xl font-bold">Support & Assistance</h4>
+                <HelpCircle className="w-5 h-5 text-[#542F3A]" />
+                <h4 className="font-serif text-xl sm:text-2xl font-bold text-[#542F3A]">Support & Assistance</h4>
               </div>
               <button
                 type="button"
@@ -555,7 +555,7 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
                 value={helpNote}
                 onChange={(e) => setHelpNote(e.target.value)}
                 placeholder="Describe where you feel stuck or what feedback would unlock this action"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
               />
             </div>
 
@@ -563,12 +563,12 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
               <button
                 type="button"
                 onClick={copyPartnerText}
-                className="py-2.5 px-3 rounded-xl border border-dashed border-stone-300 bg-stone-50 hover:bg-white text-stone-700 text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="py-2.5 px-3 rounded-xl border border-dashed border-stone-300 bg-white hover:bg-stone-50 text-stone-700 text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 {partnerMessageCopied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    <span className="text-emerald-700 font-medium">Copied Note!</span>
+                    <Check className="w-3.5 h-3.5 text-[#C96B4B]" />
+                    <span className="text-[#C96B4B] font-bold">Copied Note!</span>
                   </>
                 ) : (
                   <>
@@ -592,14 +592,14 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
               <button
                 type="button"
                 onClick={() => setHelpModalOpen(false)}
-                className="w-1/2 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider"
+                className="w-1/2 py-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-[#292725]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-1/2 py-3 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md cursor-pointer"
+                className="w-1/2 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-md cursor-pointer transition-colors"
               >
                 {submitting ? 'Saving...' : 'Save Private Note'}
               </button>
@@ -611,14 +611,14 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
       {/* QUICK REMIND ME MODAL */}
       {remindModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-md bg-[#FAF8F5] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-7 text-[#151817] animate-in zoom-in-95">
+          <div className="w-full max-w-md bg-[#F7F2EA] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-7 text-[#292725] animate-in zoom-in-95">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-[#1B3629]/10 text-[#1B3629] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-[#542F3A]/10 text-[#542F3A] flex items-center justify-center">
                   <Bell className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="font-serif text-xl font-bold">Step Reminders</h4>
+                  <h4 className="font-serif text-xl font-bold text-[#542F3A]">Step Reminders</h4>
                   <p className="text-xs text-stone-500">Nudge yourself via WhatsApp or Email.</p>
                 </div>
               </div>
@@ -681,7 +681,7 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
                   value={customPhone}
                   onChange={(e) => setCustomPhone(e.target.value)}
                   placeholder="e.g. +254 722 161 957"
-                  className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-[#FAF8F5] text-xs font-mono"
+                  className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-mono focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
                 />
                 <button
                   type="button"
@@ -706,7 +706,7 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
               {/* Email Option */}
               <div className="p-4 rounded-2xl bg-white border border-stone-200 space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-[#1B3629]" />
+                  <Mail className="w-4 h-4 text-[#542F3A]" />
                   <span className="text-xs font-bold text-stone-900">Email Reminder</span>
                 </div>
                 <p className="text-xs text-stone-600">
@@ -716,7 +716,7 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
                   type="button"
                   onClick={handleQuickEmailReminder}
                   disabled={sendingReminder === 'email' || !profile?.email}
-                  className="w-full py-2.5 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-2xs"
+                  className="w-full py-2.5 rounded-xl bg-[#542F3A] hover:bg-[#3D222A] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-2xs"
                 >
                   {sendingReminder === 'email' ? (
                     <>
@@ -736,7 +736,7 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
             <button
               type="button"
               onClick={() => setRemindModalOpen(false)}
-              className="w-full py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-stone-700"
+              className="w-full py-2.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold uppercase tracking-wider text-[#292725]"
             >
               Close
             </button>

@@ -78,23 +78,23 @@ export const CompanionAuthModal: React.FC<CompanionAuthModalProps> = ({ isOpen, 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-[#FAF8F5] rounded-3xl border border-stone-200/90 shadow-2xl p-6 sm:p-8">
+      <div className="relative w-full max-w-md bg-[#F7F2EA] rounded-3xl border border-stone-200/90 shadow-2xl p-6 sm:p-8">
         {/* Close Button */}
         <button
           onClick={onClose}
           type="button"
           aria-label="Close modal"
-          className="absolute top-5 right-5 p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 transition-colors"
+          className="absolute top-5 right-5 p-2 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Header */}
         <div className="text-center mb-6">
-          <span className="inline-block px-3 py-1 rounded-full bg-[#1B3629]/10 text-[#1B3629] text-[11px] font-semibold tracking-wider uppercase mb-2">
+          <span className="inline-block px-3 py-1 rounded-full bg-[#542F3A]/10 text-[#542F3A] text-[11px] font-bold tracking-wider uppercase mb-2">
             The Reset Companion
           </span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#151817]">
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#542F3A]">
             {mode === 'signup'
               ? 'Begin Your Companion'
               : mode === 'forgot'
@@ -180,7 +180,7 @@ export const CompanionAuthModal: React.FC<CompanionAuthModalProps> = ({ isOpen, 
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Jane Doe"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm text-[#151817] focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm text-[#292725] focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
                 />
               </div>
             </div>
@@ -198,7 +198,7 @@ export const CompanionAuthModal: React.FC<CompanionAuthModalProps> = ({ isOpen, 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@domain.com"
-                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm text-[#151817] focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
+                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm text-[#292725] focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
               />
             </div>
           </div>
@@ -213,7 +213,7 @@ export const CompanionAuthModal: React.FC<CompanionAuthModalProps> = ({ isOpen, 
                   <button
                     type="button"
                     onClick={() => setMode('forgot')}
-                    className="text-[11px] text-[#2F5D47] hover:underline"
+                    className="text-[11px] text-[#C96B4B] hover:underline font-semibold cursor-pointer"
                   >
                     Forgot password?
                   </button>
@@ -227,7 +227,7 @@ export const CompanionAuthModal: React.FC<CompanionAuthModalProps> = ({ isOpen, 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm text-[#151817] focus:outline-none focus:ring-2 focus:ring-[#1B3629]"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm text-[#292725] focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
                 />
               </div>
             </div>
@@ -236,7 +236,7 @@ export const CompanionAuthModal: React.FC<CompanionAuthModalProps> = ({ isOpen, 
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 py-3 px-4 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer active:scale-[0.99]"
+            className="w-full mt-2 py-3.5 px-4 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white font-bold text-xs sm:text-sm tracking-wider uppercase transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer active:scale-[0.99]"
           >
             {loading ? (
               <span>Processing...</span>
@@ -267,7 +267,7 @@ export const CompanionAuthModal: React.FC<CompanionAuthModalProps> = ({ isOpen, 
                   setMode('signup');
                   setError(null);
                 }}
-                className="font-semibold text-[#1B3629] hover:underline cursor-pointer"
+                className="font-bold text-[#C96B4B] hover:underline cursor-pointer"
               >
                 Create your account
               </button>
@@ -281,7 +281,7 @@ export const CompanionAuthModal: React.FC<CompanionAuthModalProps> = ({ isOpen, 
                   setMode('signin');
                   setError(null);
                 }}
-                className="font-semibold text-[#1B3629] hover:underline cursor-pointer"
+                className="font-bold text-[#C96B4B] hover:underline cursor-pointer"
               >
                 Sign in here
               </button>
