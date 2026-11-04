@@ -121,12 +121,12 @@ export const ManageCommunityModal: React.FC<ManageCommunityModalProps> = ({
     <div className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       <div className="bg-white rounded-2xl border border-stone-200 shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-[#FAF9F6]">
+        <div className="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-[#F7F2EA]">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#193B2B]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#542F3A]">
               Circle Owner &amp; Moderator Controls
             </span>
-            <h2 className="font-display text-xl font-bold text-stone-900">
+            <h2 className="font-serif text-xl font-bold text-[#542F3A]">
               Manage {community.name}
             </h2>
           </div>
@@ -156,7 +156,7 @@ export const ManageCommunityModal: React.FC<ManageCommunityModalProps> = ({
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:border-[#193B2B]"
+              className="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm focus:outline-hidden focus:border-[#C96B4B]"
             />
           </div>
 
@@ -168,7 +168,7 @@ export const ManageCommunityModal: React.FC<ManageCommunityModalProps> = ({
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as CommunityCategory)}
-                className="w-full px-3 py-2 rounded-lg border border-stone-300 text-xs focus:outline-none focus:border-[#193B2B]"
+                className="w-full px-3 py-2 rounded-lg border border-stone-300 text-xs focus:outline-hidden focus:border-[#C96B4B]"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -184,7 +184,7 @@ export const ManageCommunityModal: React.FC<ManageCommunityModalProps> = ({
               <select
                 value={visibility}
                 onChange={(e) => setVisibility(e.target.value as CommunityVisibility)}
-                className="w-full px-3 py-2 rounded-lg border border-stone-300 text-xs focus:outline-none focus:border-[#193B2B]"
+                className="w-full px-3 py-2 rounded-lg border border-stone-300 text-xs focus:outline-hidden focus:border-[#C96B4B]"
               >
                 <option value="open">Open (Instant Join for All Members)</option>
                 <option value="request">By Request (Moderator Approval)</option>
@@ -202,7 +202,7 @@ export const ManageCommunityModal: React.FC<ManageCommunityModalProps> = ({
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-stone-300 text-xs focus:outline-none focus:border-[#193B2B]"
+              className="w-full px-3 py-2 rounded-lg border border-stone-300 text-xs focus:outline-hidden focus:border-[#C96B4B]"
             />
           </div>
 
@@ -303,9 +303,9 @@ export const ManageCommunityModal: React.FC<ManageCommunityModalProps> = ({
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2 bg-[#193B2B] hover:bg-[#13241C] text-white rounded-lg font-bold tracking-wider uppercase flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="px-5 py-2 bg-[#C96B4B] hover:bg-[#B05537] text-white rounded-lg font-bold tracking-wider uppercase flex items-center gap-1.5 cursor-pointer disabled:opacity-60 shadow-xs"
               >
-                <Save className="w-3.5 h-3.5 text-[#A3E635]" />
+                <Save className="w-3.5 h-3.5 text-white" />
                 <span>Save Changes</span>
               </button>
             </div>

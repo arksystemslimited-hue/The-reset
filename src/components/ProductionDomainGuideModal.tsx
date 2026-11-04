@@ -46,7 +46,7 @@ export const ProductionDomainGuideModal: React.FC<ProductionDomainGuideModalProp
         {/* Modal Header */}
         <div className="px-6 py-5 bg-[#FAF8F5] border-b border-stone-200 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#1B3629]/10 text-[#1B3629] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#542F3A]/10 text-[#542F3A] flex items-center justify-center">
               <Globe className="w-5 h-5" />
             </div>
             <div>
@@ -110,7 +110,7 @@ export const ProductionDomainGuideModal: React.FC<ProductionDomainGuideModalProp
           <div className="p-4 rounded-xl border border-stone-200 bg-white space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#1B3629] text-white flex items-center justify-center font-bold text-[10px]">
+                <span className="w-5 h-5 rounded-full bg-[#542F3A] text-white flex items-center justify-center font-bold text-[10px]">
                   1
                 </span>
                 <h4 className="font-bold text-stone-900 text-sm">
@@ -121,7 +121,7 @@ export const ProductionDomainGuideModal: React.FC<ProductionDomainGuideModalProp
                 href="https://console.firebase.google.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#1B3629] hover:underline font-semibold flex items-center gap-1 text-[11px]"
+                className="text-[#C96B4B] hover:underline font-semibold flex items-center gap-1 text-[11px]"
               >
                 <span>Open Firebase</span>
                 <ExternalLink className="w-3 h-3" />
@@ -165,7 +165,7 @@ export const ProductionDomainGuideModal: React.FC<ProductionDomainGuideModalProp
           <div className="p-4 rounded-xl border border-stone-200 bg-white space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#1B3629] text-white flex items-center justify-center font-bold text-[10px]">
+                <span className="w-5 h-5 rounded-full bg-[#542F3A] text-white flex items-center justify-center font-bold text-[10px]">
                   2
                 </span>
                 <h4 className="font-bold text-stone-900 text-sm">
@@ -176,7 +176,7 @@ export const ProductionDomainGuideModal: React.FC<ProductionDomainGuideModalProp
                 href="https://vercel.com/dashboard"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#1B3629] hover:underline font-semibold flex items-center gap-1 text-[11px]"
+                className="text-[#C96B4B] hover:underline font-semibold flex items-center gap-1 text-[11px]"
               >
                 <span>Open Vercel</span>
                 <ExternalLink className="w-3 h-3" />
@@ -244,7 +244,7 @@ export const ProductionDomainGuideModal: React.FC<ProductionDomainGuideModalProp
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 bg-[#1B3629] hover:bg-[#13241C] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+            className="px-5 py-2 bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-xs"
           >
             Got It
           </button>

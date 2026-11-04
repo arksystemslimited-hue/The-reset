@@ -65,7 +65,7 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({ onReserveClick }
                 className="p-5 rounded-2xl bg-[#FAF8F5] border border-stone-200/90 hover:border-stone-300 transition-colors duration-200 flex flex-col justify-between"
               >
                 <div>
-                  <div className="w-9 h-9 rounded-xl bg-white border border-stone-200/90 text-[#1B3629] flex items-center justify-center mb-3">
+                  <div className="w-9 h-9 rounded-xl bg-white border border-stone-200/90 text-[#542F3A] flex items-center justify-center mb-3">
                     <Icon className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <p className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider">
@@ -85,7 +85,7 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({ onReserveClick }
         <button
           onClick={onReserveClick}
           type="button"
-          className="w-full sm:w-auto px-8 py-3.5 sm:py-4 bg-[#1B3629] hover:bg-[#13241C] text-white font-semibold text-xs sm:text-sm tracking-[0.14em] uppercase rounded-xl shadow-md hover:shadow-lg transition-all duration-200 inline-flex items-center justify-center gap-2.5 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#1B3629] focus-visible:ring-offset-2 min-h-[48px] cursor-pointer"
+          className="w-full sm:w-auto px-8 py-3.5 sm:py-4 bg-[#C96B4B] hover:bg-[#B05537] text-white font-bold text-xs sm:text-sm tracking-[0.14em] uppercase rounded-xl shadow-md hover:shadow-lg transition-all duration-200 inline-flex items-center justify-center gap-2.5 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#C96B4B] focus-visible:ring-offset-2 min-h-[48px] cursor-pointer"
         >
           <span>Reserve Your Spot</span>
           <ArrowDown className="w-4 h-4" aria-hidden="true" />

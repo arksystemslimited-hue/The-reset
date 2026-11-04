@@ -45,7 +45,7 @@ export async function sendWelcomeEmail(params: SendWelcomeEmailParams): Promise<
     amount = 'KSh 1,000',
     paybill = '542542',
     accountNo = '02407742106150',
-    whatsAppNumber = '+254 722 161 957',
+    whatsAppNumber = '+254 708 649 608',
   } = params;
 
   const firstName = toName ? toName.split(' ')[0] : 'there';
@@ -112,7 +112,7 @@ export async function sendWelcomeEmail(params: SendWelcomeEmailParams): Promise<
     `• Amount: ${amount}`,
     ``,
     `Once you complete payment, please forward your M-Pesa confirmation message or drop us a quick text on WhatsApp:`,
-    `👉 WhatsApp Line: ${whatsAppNumber} (https://wa.me/254722161957)`,
+    `👉 WhatsApp Line: ${whatsAppNumber} (https://wa.me/254708649608)`,
     ``,
     `------------------------------------------------------------`,
     `📢 STEP 3: JOIN THE RESET WHATSAPP CHANNEL`,

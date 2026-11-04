@@ -225,7 +225,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             {/* Next Weekly Review Card */}
             <div className="p-3 rounded-xl bg-stone-50 border border-stone-200/70 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <Calendar className="w-4 h-4 text-[#193B2B]" />
+                <Calendar className="w-4 h-4 text-[#542F3A]" />
                 <div>
                   <p className="text-xs font-semibold text-stone-900">Next Weekly Review</p>
                   <p className="text-[10px] text-stone-500">Every Sunday • 3-5 gentle minutes</p>
@@ -234,7 +234,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               <button
                 onClick={() => onNavigateTab('plan')}
                 type="button"
-                className="px-3 py-1.5 rounded-lg bg-[#193B2B] text-white text-[11px] font-semibold hover:bg-[#13241C] transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[#C96B4B] text-white text-[11px] font-bold hover:bg-[#B05537] transition-colors cursor-pointer shadow-2xs"
               >
                 Review
               </button>
@@ -249,7 +249,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               onClick={() => onNavigateTab('profile')}
               type="button"
-              className="text-[#193B2B] font-medium hover:underline cursor-pointer"
+              className="text-[#C96B4B] font-semibold hover:underline cursor-pointer"
             >
               Adjust
             </button>
@@ -263,7 +263,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         <div className="p-5 sm:p-6 rounded-3xl bg-white border border-stone-200/90 shadow-2xs flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-[#193B2B] bg-[#ECFCCB] px-2 py-0.5 rounded-md">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-[#542F3A] bg-[#E9BBA7]/30 border border-[#E9BBA7]/60 px-2 py-0.5 rounded-md">
                 Upcoming Gathering
               </span>
               <span className="text-xs text-stone-500 font-medium">Sun, 8 Nov · 18:00 WAT</span>
@@ -278,7 +278,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               />
             </div>
 
-            <h4 className="font-display text-base sm:text-lg font-bold text-[#151817] leading-snug mb-1">
+            <h4 className="font-serif text-base sm:text-lg font-bold text-[#542F3A] leading-snug mb-1">
               The Reset Monthly Alignment Circle
             </h4>
             <p className="text-xs text-stone-600 line-clamp-2">
@@ -291,10 +291,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               onClick={() => onNavigateTab('community')}
               type="button"
-              className="text-xs font-bold text-[#193B2B] hover:underline flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-[#C96B4B] hover:text-[#B05537] hover:underline flex items-center gap-1 cursor-pointer"
             >
               <span>RSVP &amp; Details</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#A3E635]" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#C96B4B]" />
             </button>
           </div>
         </div>
@@ -303,7 +303,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         <div className="p-5 sm:p-6 rounded-3xl bg-white border border-stone-200/90 shadow-2xs flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-blue-800 bg-blue-50 px-2 py-0.5 rounded-md">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-[#542F3A] bg-[#542F3A]/10 border border-[#542F3A]/15 px-2 py-0.5 rounded-md">
                 From The Commons
               </span>
               <span className="text-xs text-stone-500 font-medium">Recommended for REFLECT</span>
@@ -318,7 +318,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               />
             </div>
 
-            <h4 className="font-display text-base sm:text-lg font-bold text-[#151817] leading-snug mb-1">
+            <h4 className="font-serif text-base sm:text-lg font-bold text-[#542F3A] leading-snug mb-1">
               The Art of Slowing Down in a Fast World
             </h4>
             <p className="text-xs text-stone-600 line-clamp-2">
@@ -331,10 +331,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <button
               onClick={() => onNavigateTab('community')}
               type="button"
-              className="text-xs font-bold text-[#193B2B] hover:underline flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-[#C96B4B] hover:text-[#B05537] hover:underline flex items-center gap-1 cursor-pointer"
             >
               <span>Explore The Commons</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#A3E635]" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#C96B4B]" />
             </button>
           </div>
         </div>

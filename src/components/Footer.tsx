@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowUp, ArrowRight, MessageCircle, Mail, Compass } from 'lucide-react';
+import { ArrowUp, ArrowRight, Mail, Compass } from 'lucide-react';
+import { WhatsAppIcon } from './icons/WhatsAppIcon';
 
 interface FooterProps {
   onReserveClick: () => void;
@@ -175,19 +176,19 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick, onNavigatePage }
                   rel="noopener noreferrer"
                   className="hover:text-white transition-colors inline-flex items-center gap-1.5 text-white font-medium"
                 >
-                  <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
+                  <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
                   <span>Join our WhatsApp Channel</span>
                 </a>
               </li>
               <li>
                 <a
-                  href="https://wa.me/254722161957"
+                  href="https://wa.me/254708649608"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-white transition-colors inline-flex items-center gap-1.5"
                 >
-                  <MessageCircle className="w-3.5 h-3.5 text-[#E9BBA7]" />
-                  <span>Direct Chat: +254 722 161 957</span>
+                  <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
+                  <span>Direct Chat: +254 708 649 608</span>
                 </a>
               </li>
               <li>

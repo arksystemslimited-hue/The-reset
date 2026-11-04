@@ -33,9 +33,9 @@ export const AudienceSection: React.FC = () => {
           {points.map((point, index) => (
             <li
               key={index}
-              className="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-white border border-stone-200/90 shadow-2xs hover:border-[#1B3629]/40 transition-colors duration-200"
+              className="flex items-start gap-4 p-4 sm:p-5 rounded-2xl bg-white border border-stone-200/90 shadow-2xs hover:border-[#C96B4B]/40 transition-colors duration-200"
             >
-              <div className="mt-0.5 w-5 h-5 rounded-full bg-[#1B3629]/10 text-[#1B3629] flex items-center justify-center shrink-0">
+              <div className="mt-0.5 w-5 h-5 rounded-full bg-[#542F3A]/10 text-[#542F3A] flex items-center justify-center shrink-0">
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
               </div>
               <span className="text-sm sm:text-base text-stone-800 leading-snug font-medium">
@@ -47,7 +47,7 @@ export const AudienceSection: React.FC = () => {
 
         {/* Reassuring note */}
         <div className="p-6 rounded-2xl bg-[#F4EFEB] border border-stone-200/90 text-stone-800 flex items-start gap-3.5 shadow-2xs">
-          <ArrowUpRight className="w-5 h-5 text-[#1B3629] shrink-0 mt-0.5" aria-hidden="true" />
+          <ArrowUpRight className="w-5 h-5 text-[#C96B4B] shrink-0 mt-0.5" aria-hidden="true" />
           <p className="text-sm sm:text-base leading-relaxed text-[#242927] italic font-serif">
             &ldquo;You don&apos;t need to have everything figured out. You only need to be willing to reflect honestly and take intentional steps forward.&rdquo;
           </p>

@@ -459,11 +459,11 @@ export const CompanionApp: React.FC<CompanionAppProps> = ({ onBackToPublic }) =>
         {/* Auth Gate Card */}
         <div className="max-w-md mx-auto w-full my-auto py-8">
           <div className="p-8 sm:p-10 rounded-3xl bg-white border border-stone-200/90 shadow-xl text-center space-y-5">
-            <div className="w-14 h-14 rounded-2xl bg-[#F7F2EA] border border-stone-200 flex items-center justify-center mx-auto shadow-2xs p-2">
+            <div className="w-16 h-16 rounded-full bg-[#542F3A] border-2 border-[#D8B985]/60 flex items-center justify-center mx-auto shadow-md p-1">
               <img
-                src="/the-reset-symbol.png"
-                alt="The Reset symbol"
-                className="w-10 h-10 object-contain"
+                src="/assets/aistudio/Luxury_Phoenix_Reset_Emblem_46546196.png"
+                alt="The Reset official logo"
+                className="w-14 h-14 object-contain rounded-full"
               />
             </div>
 

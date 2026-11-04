@@ -72,7 +72,7 @@ export const TakeawaysSection: React.FC = () => {
                 className="p-5 sm:p-6 rounded-2xl bg-[#FAF8F5] border border-stone-200/90 hover:border-stone-300 transition-colors duration-200 flex flex-col justify-between"
               >
                 <div>
-                  <div className="w-10 h-10 rounded-xl bg-white border border-stone-200 text-[#1B3629] flex items-center justify-center mb-3.5 shadow-2xs">
+                  <div className="w-10 h-10 rounded-xl bg-white border border-stone-200 text-[#542F3A] flex items-center justify-center mb-3.5 shadow-2xs">
                     <Icon className="w-5 h-5" aria-hidden="true" />
                   </div>
                   <h3 className="text-sm sm:text-base font-bold text-stone-900 mb-2 leading-snug">

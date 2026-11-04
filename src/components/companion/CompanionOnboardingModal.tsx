@@ -177,16 +177,16 @@ export const CompanionOnboardingModal: React.FC<CompanionOnboardingModalProps> =
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="w-full max-w-xl bg-[#FAF9F6] rounded-3xl border border-stone-200/90 shadow-2xl p-6 sm:p-8 text-[#151817]">
+      <div className="w-full max-w-xl bg-[#F7F2EA] rounded-3xl border border-stone-200/90 shadow-2xl p-6 sm:p-8 text-[#292725]">
         {/* Header & Step Indicator */}
         <div className="flex items-center justify-between mb-5 border-b border-stone-200 pb-3">
           <div className="flex items-center gap-2.5">
             <img
-              src="/the-reset-symbol.png"
-              alt="The Reset symbol"
-              className="w-6 h-6 object-contain"
+              src="/assets/aistudio/Luxury_Phoenix_Reset_Emblem_46546196.png"
+              alt="The Reset official logo"
+              className="w-7 h-7 object-contain rounded-full shadow-2xs"
             />
-            <span className="text-xs font-bold uppercase tracking-wider text-[#193B2B]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#542F3A]">
               Welcome to The Reset
             </span>
           </div>
@@ -210,7 +210,7 @@ export const CompanionOnboardingModal: React.FC<CompanionOnboardingModalProps> =
         {step === 1 && (
           <div className="space-y-4">
             <div>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#151817]">
+              <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#542F3A]">
                 Where would you like to begin?
               </h3>
               <p className="text-xs sm:text-sm text-stone-600 mt-1 font-normal">
@@ -229,13 +229,13 @@ export const CompanionOnboardingModal: React.FC<CompanionOnboardingModalProps> =
                     onClick={() => setSelectedFocus(item.id)}
                     className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
                       isSelected
-                        ? 'border-[#193B2B] bg-white ring-2 ring-[#193B2B]/15 shadow-2xs'
+                        ? 'border-[#C96B4B] bg-white ring-2 ring-[#C96B4B]/20 shadow-2xs'
                         : 'border-stone-200 bg-white/60 hover:bg-white hover:border-stone-300'
                     }`}
                   >
                     <div
                       className={`p-2 rounded-xl shrink-0 ${
-                        isSelected ? 'bg-[#193B2B] text-[#ECFCCB]' : 'bg-stone-100 text-stone-600'
+                        isSelected ? 'bg-[#542F3A] text-white' : 'bg-stone-100 text-stone-600'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -254,10 +254,10 @@ export const CompanionOnboardingModal: React.FC<CompanionOnboardingModalProps> =
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="px-6 py-3 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all shadow-sm active:scale-[0.98]"
+                className="px-6 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all shadow-sm active:scale-[0.98]"
               >
                 <span>Continue</span>
-                <ChevronRight className="w-4 h-4 text-[#A3E635]" />
+                <ChevronRight className="w-4 h-4 text-white" />
               </button>
             </div>
           </div>
@@ -267,7 +267,7 @@ export const CompanionOnboardingModal: React.FC<CompanionOnboardingModalProps> =
         {step === 2 && (
           <div className="space-y-4">
             <div>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#151817]">
+              <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#542F3A]">
                 What does meaningful progress look like?
               </h3>
               <p className="text-xs sm:text-sm text-stone-600 mt-1 font-normal">
@@ -285,12 +285,12 @@ export const CompanionOnboardingModal: React.FC<CompanionOnboardingModalProps> =
                     onClick={() => setProgressVision(template)}
                     className={`w-full p-3 rounded-xl border text-left text-xs font-medium transition-all cursor-pointer flex items-center justify-between ${
                       isSelected
-                        ? 'border-[#193B2B] bg-white text-stone-900 shadow-2xs font-semibold'
+                        ? 'border-[#C96B4B] bg-white text-stone-900 shadow-2xs font-semibold ring-1 ring-[#C96B4B]'
                         : 'border-stone-200 bg-white/50 text-stone-700 hover:bg-white'
                     }`}
                   >
                     <span>{template}</span>
-                    {isSelected && <Check className="w-4 h-4 text-[#193B2B] shrink-0" />}
+                    {isSelected && <Check className="w-4 h-4 text-[#C96B4B] shrink-0" />}
                   </button>
                 );
               })}
@@ -305,7 +305,7 @@ export const CompanionOnboardingModal: React.FC<CompanionOnboardingModalProps> =
                 value={progressVision}
                 onChange={(e) => setProgressVision(e.target.value)}
                 placeholder="Describe your 90-day progress picture..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#193B2B]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]"
               />
             </div>
 
@@ -320,10 +320,10 @@ export const CompanionOnboardingModal: React.FC<CompanionOnboardingModalProps> =
               <button
                 type="button"
                 onClick={() => setStep(3)}
-                className="px-6 py-3 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all shadow-sm active:scale-[0.98]"
+                className="px-6 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all shadow-sm active:scale-[0.98]"
               >
                 <span>Continue</span>
-                <ChevronRight className="w-4 h-4 text-[#A3E635]" />
+                <ChevronRight className="w-4 h-4 text-white" />
               </button>
             </div>
           </div>
@@ -333,7 +333,7 @@ export const CompanionOnboardingModal: React.FC<CompanionOnboardingModalProps> =
         {step === 3 && (
           <div className="space-y-4">
             <div>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#151817]">
+              <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#542F3A]">
                 How do you prefer to move forward?
               </h3>
               <p className="text-xs sm:text-sm text-stone-600 mt-1 font-normal">
@@ -352,13 +352,13 @@ export const CompanionOnboardingModal: React.FC<CompanionOnboardingModalProps> =
                     onClick={() => setSelectedMode(mode.id as any)}
                     className={`w-full p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
                       isSelected
-                        ? 'border-[#193B2B] bg-white ring-2 ring-[#193B2B]/15 shadow-2xs'
+                        ? 'border-[#C96B4B] bg-white ring-2 ring-[#C96B4B]/20 shadow-2xs'
                         : 'border-stone-200 bg-white/60 hover:bg-white hover:border-stone-300'
                     }`}
                   >
                     <div
                       className={`p-2 rounded-xl shrink-0 ${
-                        isSelected ? 'bg-[#193B2B] text-[#ECFCCB]' : 'bg-stone-100 text-stone-600'
+                        isSelected ? 'bg-[#542F3A] text-white' : 'bg-stone-100 text-stone-600'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -367,7 +367,7 @@ export const CompanionOnboardingModal: React.FC<CompanionOnboardingModalProps> =
                       <p className="font-bold text-xs sm:text-sm text-stone-900">{mode.title}</p>
                       <p className="text-[11px] text-stone-500 leading-snug mt-0.5">{mode.desc}</p>
                     </div>
-                    {isSelected && <Check className="w-4 h-4 text-[#193B2B] shrink-0 mt-1" />}
+                    {isSelected && <Check className="w-4 h-4 text-[#C96B4B] shrink-0 mt-1" />}
                   </button>
                 );
               })}
@@ -386,10 +386,10 @@ export const CompanionOnboardingModal: React.FC<CompanionOnboardingModalProps> =
                 type="button"
                 onClick={() => completeWithData(false)}
                 disabled={saving}
-                className="px-6 py-3 rounded-xl bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all shadow-md active:scale-[0.98] disabled:opacity-50"
+                className="px-6 py-3 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-all shadow-md active:scale-[0.98] disabled:opacity-50"
               >
                 <span>{saving ? 'Saving...' : 'Enter My Reset'}</span>
-                <ArrowRight className="w-4 h-4 text-[#A3E635]" />
+                <ArrowRight className="w-4 h-4 text-white" />
               </button>
             </div>
           </div>

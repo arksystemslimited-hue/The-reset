@@ -42,7 +42,7 @@ export const ScrollProgressBar: React.FC = () => {
       className="fixed top-0 left-0 right-0 z-50 h-[3px] pointer-events-none bg-stone-200/40"
     >
       <div
-        className="h-full bg-gradient-to-r from-[#1B3629] via-[#2F5D47] to-[#C5A059] transition-[width] duration-75 ease-out shadow-[0_0_8px_rgba(47,93,71,0.3)]"
+        className="h-full bg-gradient-to-r from-[#542F3A] via-[#C96B4B] to-[#D8B985] transition-[width] duration-75 ease-out shadow-[0_0_8px_rgba(201,107,75,0.35)]"
         style={{ width: `${scrollProgress}%` }}
       />
     </div>

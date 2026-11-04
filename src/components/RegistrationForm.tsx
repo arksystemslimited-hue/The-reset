@@ -11,6 +11,7 @@ import {
   Mail,
   Send,
 } from 'lucide-react';
+import { WhatsAppIcon } from './icons/WhatsAppIcon';
 import { sendWelcomeEmail } from '../services/gmail';
 import { getCachedAccessToken } from '../services/firebaseAuth';
 
@@ -59,7 +60,7 @@ export const RegistrationForm: React.FC = () => {
       return;
     }
     if (!trimmedPhone || trimmedPhone.length < 8) {
-      setErrorMsg('Please enter a valid WhatsApp or mobile number (e.g. 0722... or +254...).');
+      setErrorMsg('Please enter a valid WhatsApp or mobile number (e.g. 0708... or +254...).');
       return;
     }
 
@@ -348,7 +349,7 @@ export const RegistrationForm: React.FC = () => {
                 {emailSent ? (
                   <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
                 ) : (
-                  <Mail className="w-4 h-4 text-[#1B3629] shrink-0 mt-0.5" aria-hidden="true" />
+                  <Mail className="w-4 h-4 text-[#542F3A] shrink-0 mt-0.5" aria-hidden="true" />
                 )}
                 <div className="flex-1">
                   <p className="font-semibold text-stone-900 text-sm">
@@ -527,7 +528,7 @@ export const RegistrationForm: React.FC = () => {
                 rel="noopener noreferrer"
                 className="w-full py-3.5 px-4 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs sm:text-sm tracking-wide rounded-xl shadow-md flex items-center justify-center gap-2 transition-all duration-150 active:scale-[0.99] min-h-[46px]"
               >
-                <MessageCircle className="w-4 h-4 fill-white" aria-hidden="true" />
+                <WhatsAppIcon className="w-4 h-4 text-white" aria-hidden="true" />
                 <span>Join Official WhatsApp Channel</span>
               </a>
             </div>
@@ -535,22 +536,22 @@ export const RegistrationForm: React.FC = () => {
             {/* Direct WhatsApp Action for Payment Confirmation */}
             <div className="space-y-3 mb-6">
               <a
-                href={`https://wa.me/254722161957?text=${waMessage}`}
+                href={`https://wa.me/254708649608?text=${waMessage}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-3 sm:py-3.5 px-4 bg-white hover:bg-[#F7F2EA] text-[#542F3A] border border-[#E2D9C8] font-semibold text-xs sm:text-sm rounded-xl shadow-2xs flex items-center justify-center gap-2 transition-all duration-150 active:scale-[0.99] min-h-[44px]"
               >
-                <MessageCircle className="w-4 h-4 text-[#25D366]" aria-hidden="true" />
-                <span>Forward Payment Confirmation (+254 722 161 957)</span>
+                <WhatsAppIcon className="w-4 h-4 text-[#25D366]" aria-hidden="true" />
+                <span>Forward Payment Confirmation (+254 708 649 608)</span>
               </a>
 
               <p className="text-center text-xs text-[#54504B]">
                 WhatsApp contact for questions or verification:{' '}
                 <a
-                  href="tel:+254722161957"
+                  href="tel:+254708649608"
                   className="font-bold text-[#542F3A] hover:underline"
                 >
-                  +254 722 161 957
+                  +254 708 649 608
                 </a>
               </p>
             </div>

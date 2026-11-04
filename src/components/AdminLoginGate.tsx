@@ -158,17 +158,17 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-[#F7F2EA] flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-2xl border border-stone-200 p-8 shadow-sm text-center">
         {/* Brand Icon */}
-        <div className="w-12 h-12 rounded-full bg-[#193B2B]/10 text-[#193B2B] mx-auto flex items-center justify-center mb-4">
+        <div className="w-12 h-12 rounded-full bg-[#542F3A]/10 text-[#542F3A] mx-auto flex items-center justify-center mb-4">
           <ShieldCheck className="w-6 h-6" />
         </div>
 
-        <span className="text-xs font-semibold uppercase tracking-widest text-[#193B2B] mb-1 block">
+        <span className="text-xs font-semibold uppercase tracking-widest text-[#542F3A] mb-1 block">
           Administrative Control
         </span>
-        <h1 className="font-display text-2xl font-bold text-stone-900 mb-2">
+        <h1 className="font-serif text-2xl font-bold text-[#542F3A] mb-2">
           The Reset · Editorial &amp; Management Portal
         </h1>
         <p className="text-stone-500 text-xs mb-6">
@@ -267,7 +267,7 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
                     if (errorMessage) setErrorMessage(null);
                   }}
                   placeholder="Enter admin passcode"
-                  className="w-full px-3.5 py-3 pr-10 text-sm bg-stone-50 border border-stone-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#193B2B]/20 focus:border-[#193B2B] transition-all"
+                  className="w-full px-3.5 py-3 pr-10 text-sm bg-stone-50 border border-stone-300 rounded-xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/20 focus:border-[#C96B4B] transition-all"
                 />
                 <button
                   type="button"
@@ -283,7 +283,7 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
             <button
               type="submit"
               disabled={isSubmitting || !passcode}
-              className="w-full flex items-center justify-center gap-2 px-5 py-3.5 bg-[#193B2B] hover:bg-[#132E22] text-white rounded-xl font-medium text-sm transition-all shadow-sm active:scale-[0.99] disabled:opacity-50 cursor-pointer min-h-[48px]"
+              className="w-full flex items-center justify-center gap-2 px-5 py-3.5 bg-[#C96B4B] hover:bg-[#B05537] text-white rounded-xl font-bold text-sm transition-all shadow-sm active:scale-[0.99] disabled:opacity-50 cursor-pointer min-h-[48px]"
             >
               {isSubmitting ? (
                 <>

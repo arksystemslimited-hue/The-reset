@@ -173,7 +173,7 @@ export function buildWelcomeEmailContent(name: string, isTest = false) {
     `• Amount: KSh 1,000`,
     ``,
     `Once you complete payment, please forward your M-Pesa confirmation message or drop us a quick text on WhatsApp:`,
-    `👉 WhatsApp Line: +254 722 161 957 (https://wa.me/254722161957)`,
+    `👉 WhatsApp Line: +254 708 649 608 (https://wa.me/254708649608)`,
     ``,
     `------------------------------------------------------------`,
     `📢 STEP 3: JOIN THE RESET WHATSAPP CHANNEL`,
@@ -353,11 +353,11 @@ export function buildWelcomeEmailContent(name: string, isTest = false) {
 
       <!-- WhatsApp Confirmation Action Button -->
       <div style="text-align: center; margin-bottom: 28px;">
-        <a href="https://wa.me/254722161957?text=Hi!%20I%20have%20completed%20payment%20for%20The%20Reset%20%E2%80%94%20Q4%20Edition." target="_blank" style="display: inline-block; background-color: #542F3A; color: #ffffff; text-decoration: none; padding: 14px 26px; border-radius: 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(84, 47, 58, 0.25);">
+        <a href="https://wa.me/254708649608?text=Hi!%20I%20have%20completed%20payment%20for%20The%20Reset%20%E2%80%94%20Q4%20Edition." target="_blank" style="display: inline-block; background-color: #542F3A; color: #ffffff; text-decoration: none; padding: 14px 26px; border-radius: 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(84, 47, 58, 0.25);">
           💬 Send Payment Confirmation on WhatsApp
         </a>
         <p style="font-size: 12px; color: #78716C; margin-top: 10px; margin-bottom: 0;">
-          Or message us directly at <a href="tel:+254722161957" style="color: #542F3A; font-weight: 700;">+254 722 161 957</a> with any questions.
+          Or message us directly at <a href="tel:+254708649608" style="color: #542F3A; font-weight: 700;">+254 708 649 608</a> with any questions.
         </p>
       </div>
 

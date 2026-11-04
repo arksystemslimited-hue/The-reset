@@ -121,10 +121,10 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-200">
       {/* Header */}
       <div className="border-b border-stone-200 pb-4">
-        <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-[#1B3629]">
+        <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-[#542F3A]">
           Foundation Pillars • Mandatory Components
         </span>
-        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#151817]">
+        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#542F3A]">
           Financial & Health Well-Being
         </h2>
         <p className="text-xs sm:text-sm text-stone-600 font-normal mt-0.5">
@@ -139,7 +139,7 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
           onClick={() => setActiveTab('financial')}
           className={`flex items-center gap-2 px-5 py-3 rounded-2xl border text-xs sm:text-sm font-semibold tracking-wide transition-all cursor-pointer ${
             activeTab === 'financial'
-              ? 'border-[#1B3629] bg-[#1B3629] text-white shadow-sm'
+              ? 'border-[#542F3A] bg-[#542F3A] text-white shadow-sm'
               : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300'
           }`}
         >
@@ -152,7 +152,7 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
           onClick={() => setActiveTab('health')}
           className={`flex items-center gap-2 px-5 py-3 rounded-2xl border text-xs sm:text-sm font-semibold tracking-wide transition-all cursor-pointer ${
             activeTab === 'health'
-              ? 'border-[#1B3629] bg-[#1B3629] text-white shadow-sm'
+              ? 'border-[#542F3A] bg-[#542F3A] text-white shadow-sm'
               : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300'
           }`}
         >
@@ -162,8 +162,8 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
       </div>
 
       {savedNotice && (
-        <div className="p-3.5 rounded-2xl bg-[#1B3629] text-white text-xs sm:text-sm flex items-center gap-2 shadow-md">
-          <Sparkles className="w-4 h-4 text-[#D4AF37]" />
+        <div className="p-3.5 rounded-2xl bg-[#542F3A] text-white text-xs sm:text-sm flex items-center gap-2 shadow-md">
+          <Sparkles className="w-4 h-4 text-[#E9BBA7]" />
           <span>{savedNotice}</span>
         </div>
       )}
@@ -284,7 +284,7 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="py-3 px-6 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+              className="py-3 px-6 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>{saving ? 'Saving...' : 'Save Financial Plan'}</span>
@@ -298,7 +298,7 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
         <form onSubmit={handleSaveHealth} className="space-y-6">
           {/* Non-clinical Disclaimer */}
           <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs flex items-start gap-3">
-            <Lock className="w-5 h-5 text-[#2F5D47] shrink-0 mt-0.5" />
+            <Lock className="w-5 h-5 text-[#542F3A] shrink-0 mt-0.5" />
             <div className="text-xs text-stone-600 leading-relaxed font-normal">
               <strong className="text-stone-900 block font-semibold mb-0.5">Non-Clinical Educational Framework</strong>
               This template does not diagnose conditions, prescribe treatments, or provide medical advice. No medical records or clinical diagnoses are required. All entries remain strictly confidential.
@@ -394,7 +394,7 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="py-3 px-6 rounded-xl bg-[#1B3629] hover:bg-[#13241C] text-white text-xs sm:text-sm font-semibold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+              className="py-3 px-6 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs sm:text-sm font-bold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>{saving ? 'Saving...' : 'Save Health Plan'}</span>

@@ -77,10 +77,10 @@ export const MyPlanView: React.FC<MyPlanViewProps> = ({
       {/* Plan Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200 pb-4">
         <div>
-          <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-[#193B2B]">
+          <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-[#542F3A]">
             My Plan • 90-Day Continuity & Personal Growth
           </span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#151817]">
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#542F3A]">
             Your Intentions, Reviews & Well-Being
           </h2>
           <p className="text-xs sm:text-sm text-stone-600 font-normal mt-0.5">
@@ -101,16 +101,16 @@ export const MyPlanView: React.FC<MyPlanViewProps> = ({
               onClick={() => setActiveSubTab(tab.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer shrink-0 ${
                 isActive
-                  ? 'bg-[#193B2B] text-white shadow-xs'
+                  ? 'bg-[#542F3A] text-white shadow-xs'
                   : 'text-stone-700 hover:text-stone-950 hover:bg-white/60'
               }`}
             >
-              <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#A3E635]' : 'text-stone-500'}`} />
+              <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#E9BBA7]' : 'text-stone-500'}`} />
               <span>{tab.label}</span>
               {typeof tab.count === 'number' && (
                 <span
                   className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
-                    isActive ? 'bg-white/20 text-[#ECFCCB]' : 'bg-stone-300/70 text-stone-700'
+                    isActive ? 'bg-white/20 text-[#E9BBA7]' : 'bg-stone-300/70 text-stone-800'
                   }`}
                 >
                   {tab.count}

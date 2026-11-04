@@ -64,9 +64,9 @@ export const CompanionNav: React.FC<CompanionNavProps> = ({
 
             <div className="flex items-center gap-2.5">
               <img
-                src="/the-reset-symbol.png"
-                alt="The Reset brand symbol"
-                className="w-7 h-7 sm:w-8 sm:h-8 object-contain"
+                src="/assets/aistudio/Luxury_Phoenix_Reset_Emblem_46546196.png"
+                alt="The Reset logo"
+                className="w-7 h-7 sm:w-8 sm:h-8 object-contain rounded-full shadow-2xs"
               />
               <div>
                 <div className="flex items-center gap-2">

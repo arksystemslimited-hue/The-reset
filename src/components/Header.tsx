@@ -45,11 +45,11 @@ export const Header: React.FC<HeaderProps> = ({
           className="group flex items-center gap-3 text-white hover:text-[#F7F2EA] transition-colors whitespace-nowrap shrink-0"
         >
           <img
-            src="/the-reset-symbol.png"
-            alt="The Reset logo symbol"
-            className="w-8 h-8 sm:w-9 sm:h-9 object-contain brightness-0 invert"
-            width={36}
-            height={36}
+            src="/assets/aistudio/Luxury_Phoenix_Reset_Emblem_46546196.png"
+            alt="The Reset logo"
+            className="w-9 h-9 sm:w-10 sm:h-10 object-contain rounded-full shadow-md ring-1 ring-white/30"
+            width={40}
+            height={40}
           />
           <div className="flex flex-col">
             <span className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-white">

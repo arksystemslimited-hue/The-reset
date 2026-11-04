@@ -62,7 +62,7 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
           url: 'https://thereset.co.ke',
           logo: {
             '@type': 'ImageObject',
-            url: 'https://thereset.co.ke/the-reset-symbol.png',
+            url: 'https://thereset.co.ke/assets/aistudio/Luxury_Phoenix_Reset_Emblem_46546196.png',
           },
         },
         keywords: article.keywords.join(', '),

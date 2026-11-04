@@ -7,6 +7,7 @@ import {
   Calendar,
   BookOpen,
 } from 'lucide-react';
+import { WhatsAppIcon } from './icons/WhatsAppIcon';
 import { updatePageSeo } from '../utils/seo';
 
 interface FaqPageProps {
@@ -100,12 +101,13 @@ export const FaqPage: React.FC<FaqPageProps> = ({
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <a
-            href="https://wa.me/254722161957"
+            href="https://wa.me/254708649608"
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto px-6 py-3 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-semibold text-xs uppercase tracking-wider rounded-xl transition-all shadow-sm"
+            className="w-full sm:w-auto px-6 py-3 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-semibold text-xs uppercase tracking-wider rounded-xl transition-all shadow-sm flex items-center justify-center gap-2"
           >
-            Chat on WhatsApp
+            <WhatsAppIcon className="w-4 h-4 text-white" />
+            <span>Chat on WhatsApp</span>
           </a>
           <button
             onClick={onNavigateRegister}

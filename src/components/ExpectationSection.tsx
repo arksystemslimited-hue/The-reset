@@ -84,10 +84,10 @@ export const ExpectationSection: React.FC = () => {
           {weeks.map((item, idx) => (
             <div
               key={idx}
-              className="p-5 sm:p-6 rounded-2xl bg-white border border-stone-200/90 shadow-2xs hover:border-[#1B3629]/40 transition-all duration-200 flex flex-col justify-between"
+              className="p-5 sm:p-6 rounded-2xl bg-white border border-stone-200/90 shadow-2xs hover:border-[#C96B4B]/40 transition-all duration-200 flex flex-col justify-between"
             >
               <div>
-                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#2F5D47] block mb-2">
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#C96B4B] block mb-2">
                   {item.week}
                 </span>
                 <h3 className="font-serif text-xl font-bold text-stone-900 mb-1">
@@ -107,7 +107,7 @@ export const ExpectationSection: React.FC = () => {
         {/* Delivery Formats */}
         <div className="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-8 shadow-xs">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-stone-500 mb-6 pb-2 border-b border-stone-100">
-            <Compass className="w-3.5 h-3.5 text-[#2F5D47]" aria-hidden="true" />
+            <Compass className="w-3.5 h-3.5 text-[#C96B4B]" aria-hidden="true" />
             <span>How You Will Learn &amp; Engage</span>
           </div>
 
@@ -116,7 +116,7 @@ export const ExpectationSection: React.FC = () => {
               const Icon = format.icon;
               return (
                 <div key={idx} className="flex items-start gap-3.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#FAF8F5] border border-stone-200 text-[#1B3629] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#FAF8F5] border border-stone-200 text-[#542F3A] flex items-center justify-center shrink-0 mt-0.5">
                     <Icon className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <div>

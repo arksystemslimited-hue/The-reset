@@ -315,31 +315,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-stone-900 pb-20">
       {/* Top Bar */}
-      <header className="bg-[#193B2B] text-white border-b border-emerald-950 sticky top-0 z-30 shadow-md">
+      <header className="bg-[#542F3A] text-white border-b border-[#3E222A] sticky top-0 z-30 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
               onClick={onNavigateHome}
-              className="p-1.5 rounded-lg text-emerald-200 hover:text-white hover:bg-emerald-900/60 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               title="Return to public website"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2">
-              <span className="font-display font-bold text-lg tracking-tight">The Reset</span>
-              <span className="text-[10px] font-semibold tracking-wider uppercase bg-[#A3E635] text-[#193B2B] px-2 py-0.5 rounded font-mono">
+              <span className="font-serif font-bold text-lg tracking-tight">The Reset</span>
+              <span className="text-[10px] font-semibold tracking-wider uppercase bg-[#C96B4B] text-white px-2 py-0.5 rounded font-mono">
                 Admin CMS
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-block text-xs text-emerald-200/80 font-mono">
+            <span className="hidden sm:inline-block text-xs text-white/70 font-mono">
               {currentAdminEmail}
             </span>
             <button
               onClick={handleLogout}
-              className="px-3 py-1.5 bg-emerald-900/60 hover:bg-emerald-800 text-xs font-semibold rounded-lg text-emerald-100 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-xs font-semibold rounded-lg text-white transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Log Out</span>
@@ -348,13 +348,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
 
         {/* Tab Navigation */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto text-xs font-semibold border-t border-emerald-900/50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto text-xs font-semibold border-t border-white/10">
           <button
             onClick={() => setActiveTab('overview')}
             className={`py-3 px-4 border-b-2 transition-all whitespace-nowrap cursor-pointer ${
               activeTab === 'overview'
-                ? 'border-[#A3E635] text-white font-bold'
-                : 'border-transparent text-emerald-200/70 hover:text-white'
+                ? 'border-[#C96B4B] text-white font-bold'
+                : 'border-transparent text-white/70 hover:text-white'
             }`}
           >
             Overview &amp; Registrations
@@ -363,8 +363,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onClick={() => setActiveTab('articles')}
             className={`py-3 px-4 border-b-2 transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'articles'
-                ? 'border-[#A3E635] text-white font-bold'
-                : 'border-transparent text-emerald-200/70 hover:text-white'
+                ? 'border-[#C96B4B] text-white font-bold'
+                : 'border-transparent text-white/70 hover:text-white'
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
@@ -374,14 +374,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onClick={() => setActiveTab('submissions')}
             className={`py-3 px-4 border-b-2 transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'submissions'
-                ? 'border-[#A3E635] text-white font-bold'
-                : 'border-transparent text-emerald-200/70 hover:text-white'
+                ? 'border-[#C96B4B] text-white font-bold'
+                : 'border-transparent text-white/70 hover:text-white'
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5" />
             <span>Submissions Queue</span>
             {pendingSubmissionsCount > 0 && (
-              <span className="ml-1 bg-[#A3E635] text-[#193B2B] text-[10px] font-bold px-1.5 py-0.2 rounded-full font-mono">
+              <span className="ml-1 bg-[#C96B4B] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full font-mono">
                 {pendingSubmissionsCount}
               </span>
             )}
@@ -390,8 +390,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onClick={() => setActiveTab('communities')}
             className={`py-3 px-4 border-b-2 transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'communities'
-                ? 'border-[#A3E635] text-white font-bold'
-                : 'border-transparent text-emerald-200/70 hover:text-white'
+                ? 'border-[#C96B4B] text-white font-bold'
+                : 'border-transparent text-white/70 hover:text-white'
             }`}
           >
             <Users className="w-3.5 h-3.5" />
@@ -401,8 +401,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onClick={() => setActiveTab('audit_logs')}
             className={`py-3 px-4 border-b-2 transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'audit_logs'
-                ? 'border-[#A3E635] text-white font-bold'
-                : 'border-transparent text-emerald-200/70 hover:text-white'
+                ? 'border-[#C96B4B] text-white font-bold'
+                : 'border-transparent text-white/70 hover:text-white'
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
@@ -443,7 +443,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-1">
                   Estimated Revenue
                 </span>
-                <p className="font-display text-3xl font-bold text-[#193B2B] tabular-nums">
+                <p className="font-serif text-3xl font-bold text-[#542F3A] tabular-nums">
                   KSh {metrics?.estimatedRevenue?.toLocaleString() ?? 0}
                 </p>
                 <span className="text-xs text-stone-500 mt-1 block">Based on KSh 1,000 / spot</span>
@@ -452,7 +452,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-1">
                   Conversion Rate
                 </span>
-                <p className="font-display text-3xl font-bold text-stone-900 tabular-nums">
+                <p className="font-serif text-3xl font-bold text-stone-900 tabular-nums">
                   {metrics?.conversionRate ?? 0}%
                 </p>
                 <span className="text-xs text-stone-500 mt-1 block">{metrics?.totalViews ?? 0} total visitors</span>
@@ -461,7 +461,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-1">
                   Active Content
                 </span>
-                <p className="font-display text-3xl font-bold text-stone-900 tabular-nums">
+                <p className="font-serif text-3xl font-bold text-stone-900 tabular-nums">
                   {articles.filter((a) => a.status === 'published').length}
                 </p>
                 <span className="text-xs text-stone-500 mt-1 block">Published Insights Articles</span>
@@ -472,7 +472,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="bg-white rounded-2xl border border-stone-200 p-6 shadow-xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-stone-900">
+                  <h3 className="font-serif text-lg font-bold text-stone-900">
                     Participant Registrations
                   </h3>
                   <p className="text-xs text-stone-500">
@@ -487,7 +487,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       placeholder="Search name, email, phone..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-stone-300 w-48 sm:w-64 focus:outline-none focus:border-[#193B2B]"
+                      className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-stone-300 w-48 sm:w-64 focus:outline-hidden focus:border-[#C96B4B]"
                     />
                   </div>
                   <button
@@ -548,7 +548,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             {/* Email Test Card */}
             <div className="bg-white rounded-2xl border border-stone-200 p-6 shadow-xs">
-              <h3 className="font-display text-base font-bold text-stone-900 mb-1">
+              <h3 className="font-serif text-base font-bold text-stone-900 mb-1">
                 SMTP Dispatch Diagnostics
               </h3>
               <p className="text-xs text-stone-500 mb-4">
@@ -561,14 +561,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   value={testEmail}
                   onChange={(e) => setTestEmail(e.target.value)}
                   placeholder="recipient@example.com"
-                  className="px-4 py-2 text-xs rounded-lg border border-stone-300 flex-1 focus:outline-none focus:border-[#193B2B]"
+                  className="px-4 py-2 text-xs rounded-lg border border-stone-300 flex-1 focus:outline-hidden focus:border-[#C96B4B]"
                 />
                 <button
                   type="submit"
                   disabled={isSendingTest}
-                  className="px-5 py-2 bg-[#193B2B] text-white text-xs font-semibold rounded-lg hover:bg-[#13241C] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 bg-[#C96B4B] text-white text-xs font-bold rounded-lg hover:bg-[#B05537] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shadow-xs"
                 >
-                  {isSendingTest ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5 text-[#A3E635]" />}
+                  {isSendingTest ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5 text-white" />}
                   <span>Dispatch Test Email</span>
                 </button>
               </form>
@@ -588,7 +588,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
               <div>
-                <h3 className="font-display text-xl font-bold text-stone-900">
+                <h3 className="font-serif text-xl font-bold text-stone-900">
                   Editorial Articles Management
                 </h3>
                 <p className="text-xs text-stone-500">
@@ -600,9 +600,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   setEditingArticle(null);
                   setIsEditorOpen(true);
                 }}
-                className="px-4 py-2.5 bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs flex items-center gap-2 cursor-pointer"
+                className="px-4 py-2.5 bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs flex items-center gap-2 cursor-pointer"
               >
-                <Plus className="w-4 h-4 text-[#A3E635]" />
+                <Plus className="w-4 h-4 text-white" />
                 <span>Compose New Article</span>
               </button>
             </div>
@@ -651,7 +651,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   placeholder="Search articles by title or category..."
                   value={articleSearch}
                   onChange={(e) => setArticleSearch(e.target.value)}
-                  className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-[#193B2B]"
+                  className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-stone-300 bg-white focus:outline-hidden focus:border-[#C96B4B]"
                 />
               </div>
             </div>
@@ -712,7 +712,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               setEditingArticle(art);
                               setIsEditorOpen(true);
                             }}
-                            className="p-1.5 text-stone-600 hover:text-[#193B2B] hover:bg-stone-100 rounded-md transition-colors cursor-pointer"
+                            className="p-1.5 text-stone-600 hover:text-[#542F3A] hover:bg-stone-100 rounded-md transition-colors cursor-pointer"
                             title="Edit article"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -777,7 +777,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 pb-3">
                       <div>
                         <div className="flex items-center gap-2 text-xs text-stone-500 mb-1">
-                          <span className="font-semibold text-[#193B2B]">{sub.category}</span>
+                          <span className="font-semibold text-[#542F3A]">{sub.category}</span>
                           <span aria-hidden="true">·</span>
                           <span>Submitted by <strong>{sub.authorName}</strong> ({sub.authorEmail})</span>
                           <span aria-hidden="true">·</span>
@@ -824,9 +824,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           setReviewModalSub(sub);
                           setReviewerNoteInput(sub.reviewerNotes || '');
                         }}
-                        className="px-4 py-2 bg-[#193B2B] text-white text-xs font-semibold rounded-lg hover:bg-[#13241C] transition-colors cursor-pointer flex items-center gap-1.5"
+                        className="px-4 py-2 bg-[#C96B4B] text-white text-xs font-bold rounded-lg hover:bg-[#B05537] transition-colors cursor-pointer flex items-center gap-1.5 shadow-xs"
                       >
-                        <Edit3 className="w-3.5 h-3.5 text-[#A3E635]" />
+                        <Edit3 className="w-3.5 h-3.5 text-white" />
                         <span>Review &amp; Moderate</span>
                       </button>
                     </div>
@@ -859,7 +859,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs text-stone-500">
-                      <span className="font-semibold text-[#193B2B]">{comm.category}</span>
+                      <span className="font-semibold text-[#542F3A]">{comm.category}</span>
                       <span className="font-mono text-[11px]">{comm.memberCount} members</span>
                     </div>
                     <h4 className="font-display text-base font-bold text-stone-900">{comm.name}</h4>
@@ -1020,7 +1020,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 value={reviewerNoteInput}
                 onChange={(e) => setReviewerNoteInput(e.target.value)}
                 placeholder="Constructive feedback or changes requested before publishing..."
-                className="w-full p-3 rounded-lg border border-stone-300 text-xs focus:outline-none focus:border-[#193B2B]"
+                className="w-full p-3 rounded-lg border border-stone-300 text-xs focus:outline-hidden focus:border-[#C96B4B]"
               />
             </div>
 
@@ -1045,9 +1045,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 type="button"
                 onClick={() => handleReviewDecision('approved')}
                 disabled={isReviewing}
-                className="px-4 py-1.5 bg-[#193B2B] hover:bg-[#13241C] text-white text-xs font-bold tracking-wider uppercase rounded-lg cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-1.5 bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold tracking-wider uppercase rounded-lg cursor-pointer flex items-center gap-1.5 shadow-xs"
               >
-                <Check className="w-3.5 h-3.5 text-[#A3E635]" />
+                <Check className="w-3.5 h-3.5 text-white" />
                 <span>Approve &amp; Publish</span>
               </button>
             </div>
