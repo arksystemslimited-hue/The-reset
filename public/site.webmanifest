@@ -1,24 +1,19 @@
 {
   "name": "The Reset",
   "short_name": "The Reset",
-  "description": "Your growth, in motion. Small steps. Clear priorities. A life that moves forward.",
+  "description": "A Space for Becoming. Your growth, in motion.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF9F6",
+  "background_color": "#F7F2EA",
   "theme_color": "#542F3A",
   "icons": [
     {
-      "src": "/favicon-32x32.png",
-      "sizes": "32x32",
-      "type": "image/png"
-    },
-    {
-      "src": "/android-chrome-192x192.png",
+      "src": "/assets/aistudio/Luxury_Phoenix_Reset_Emblem_46546196.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/android-chrome-512x512.png",
+      "src": "/assets/aistudio/Luxury_Phoenix_Reset_Emblem_46546196.png",
       "sizes": "512x512",
       "type": "image/png"
     }

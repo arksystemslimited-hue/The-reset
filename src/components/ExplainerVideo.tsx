@@ -9,7 +9,7 @@ export const ExplainerVideo: React.FC = () => {
     >
       <div className="max-w-xl mx-auto text-center">
         {/* Section Kicker */}
-        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#2F5D47] mb-3">
+        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#C96B4B] mb-3">
           <Film className="w-4 h-4" aria-hidden="true" />
           <span>Explainer Video</span>
         </div>

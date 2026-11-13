@@ -2,7 +2,7 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "User profile, track, onboarding status and reminder preferences",
+      "description": "User profile, experience-first membership status, track, onboarding status and reminder preferences",
       "type": "object",
       "properties": {
         "userId": { "type": "string" },
@@ -10,6 +10,13 @@
         "email": { "type": "string" },
         "track": { "type": "string", "enum": ["individual", "team"] },
         "cohort": { "type": "string" },
+        "membershipStatus": {
+          "type": "string",
+          "enum": ["registered", "community_participant", "pending_payment", "annual_member", "membership_expired"]
+        },
+        "communityAccessActive": { "type": "boolean" },
+        "membershipStartDate": { "type": "string" },
+        "membershipExpiryDate": { "type": "string" },
         "teamId": { "type": "string" },
         "onboardingComplete": { "type": "boolean" },
         "reminderDays": { "type": "string" },
@@ -222,6 +229,25 @@
         "timestamp": { "type": "string" }
       },
       "required": ["id", "action", "actorEmail", "targetId", "timestamp"]
+    },
+    "PaymentTransaction": {
+      "title": "PaymentTransaction",
+      "description": "Voluntary annual membership upgrade or renewal transaction submitted for server-side verification",
+      "type": "object",
+      "properties": {
+        "txId": { "type": "string" },
+        "participantId": { "type": "string" },
+        "email": { "type": "string" },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "method": { "type": "string" },
+        "mpesaReference": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending_payment", "verified", "rejected"] },
+        "type": { "type": "string", "enum": ["upgrade", "renewal"] },
+        "createdAt": { "type": "string" },
+        "verifiedAt": { "type": "string" }
+      },
+      "required": ["txId", "email", "amount", "mpesaReference", "status"]
     }
   },
   "firestore": {
@@ -284,6 +310,10 @@
     "/admin_audit_logs/{logId}": {
       "schema": "AdminAuditLog",
       "description": "Administrative actions audit log"
+    },
+    "/payment_transactions/{txId}": {
+      "schema": "PaymentTransaction",
+      "description": "Annual membership payment transaction records awaiting or verified by administration"
     }
   }
 }

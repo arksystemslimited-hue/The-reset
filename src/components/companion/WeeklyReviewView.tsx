@@ -78,17 +78,17 @@ export const WeeklyReviewView: React.FC<WeeklyReviewViewProps> = ({
 
   const handleShareWeeklyReflectionOnWhatsApp = () => {
     const text = [
-      `🌿 *THE RESET COMPANION — Week ${currentWeekNumber} Reflection*`,
+      `*MYRESET — Week ${currentWeekNumber} Reflection*`,
       ``,
-      `🏆 *Proud of:* ${proudOf || 'Showing up consistently and taking mindful action'}`,
-      `💡 *Key Lesson Learned:* ${learned || 'Continuity over perfection'}`,
-      `🔄 *Adjusting:* ${needsToChange || 'Refining daily pace'}`,
+      `*Proud of:* ${proudOf || 'Showing up consistently and taking mindful action'}`,
+      `*Key Lesson Learned:* ${learned || 'Continuity over perfection'}`,
+      `*Adjusting:* ${needsToChange || 'Refining daily pace'}`,
       ``,
-      `🎯 *Top 3 Priorities for Next Week:*`,
+      `*Top 3 Priorities for Next Week:*`,
       `${topActions || '1. Focus on core daily actions'}`,
       ``,
-      `✨ _"Don't start over. Start wiser."_`,
-      `https://thereset.startwiser.com/companion`,
+      `_"A Space for Becoming. Your growth, in motion."_`,
+      `https://thereset.co.ke/companion`,
     ].join('\n');
     const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
@@ -114,10 +114,10 @@ export const WeeklyReviewView: React.FC<WeeklyReviewViewProps> = ({
           <button
             type="button"
             onClick={handleShareWeeklyReflectionOnWhatsApp}
-            className="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100/70 text-xs font-semibold text-emerald-900 transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 rounded-xl border border-[#E9BBA7] bg-[#FAEDE7] hover:bg-[#E9BBA7]/40 text-xs font-semibold text-[#542F3A] transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer"
             title="Share your reflection summary with your accountability partner or group on WhatsApp"
           >
-            <MessageSquare className="w-3.5 h-3.5 text-emerald-700" />
+            <MessageSquare className="w-3.5 h-3.5 text-[#C96B4B]" />
             <span>WhatsApp Summary</span>
           </button>
           <button
@@ -159,8 +159,8 @@ export const WeeklyReviewView: React.FC<WeeklyReviewViewProps> = ({
         </div>
 
         <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-stone-200/80">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Completed Actions</span>
-          <p className="font-serif text-2xl font-bold text-emerald-800 mt-1 tabular-nums">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[#C96B4B]">Completed Actions</span>
+          <p className="font-serif text-2xl font-bold text-[#542F3A] mt-1 tabular-nums">
             {completedActionsList.length}
           </p>
           <p className="text-[11px] text-stone-500 mt-0.5">Real movements logged</p>

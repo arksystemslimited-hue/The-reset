@@ -13,32 +13,37 @@ export const FaqSection: React.FC = () => {
     {
       question: 'What is The Reset?',
       answer:
-        'The Reset is a personal growth community that brings individuals together through meaningful experiences, practical learning, and intentional action. While our flagship 30-Day Reset runs annually starting 15 November, our community gathers year-round through reading circles, topical communities, and peer accountability.',
+        'The Reset is a personal growth and development community that creates opportunities for people to reflect, learn, develop, build meaningful connections, and make intentional progress in their lives across four pillars: GROW, DISCOVER, CONNECT, and MOVE.',
     },
     {
-      question: 'How is The Reset different from conventional courses or wellness apps?',
+      question: 'Do I have to pay to join The Reset?',
       answer:
-        'The Reset does not position people as broken individuals who need fixing. We reject shame-based marketing and hyper-rigid regimes. We provide thoughtful, grounded frameworks for self-awareness, financial wellbeing, sustainable vitality, and quarterly continuity.',
+        'No. Free Community Access is open to everyone at zero cost. When you register for free, you receive your welcome and orientation journey, an introduction to the four pillars (GROW, DISCOVER, CONNECT, MOVE), selected open conversations, The Commons essays, and introductory MyReset access.',
     },
     {
-      question: 'What does the KES 1,000 fee for the 30-Day Reset include?',
+      question: 'How is Free Community Access different from Annual Membership (KES 1,000/year)?',
       answer:
-        'Full participation in the 30-day guided virtual cohort, the comprehensive participant reflection workbook, practical learning sessions, and access to peer accountability circles.',
+        'Free Community Access lets you experience The Reset first with zero payment required. When you are ready, Annual Membership (KES 1,000/year) is a voluntary upgrade that gives official annual member status, one annual participation entitlement in the flagship 30-Day Reset programme, full MyReset member benefits, selected member learning sessions, and eligible workshop discounts.',
     },
     {
-      question: 'Can I participate if my year was difficult or unproductive?',
+      question: 'Is the 30-Day Reset an extra KES 1,000 payment?',
       answer:
-        'Yes, absolutely. The Reset is about learning from your actual experiences, not presenting a curated highlight reel. Setbacks, transitions, and unfinished plans often provide the deepest clarity.',
+        'No. Participation in one annual cohort of The 30-Day Reset is included within your voluntary KES 1,000 Annual Membership.',
     },
     {
-      question: 'What are the Four Pillars of The Reset?',
+      question: 'What is MyReset?',
       answer:
-        'Our platform is built around four interconnected dimensions: GROW (personal development, health, financial wellbeing), DISCOVER (books, workshops, exploration), CONNECT (communities, circles, accountability), and MOVE (goals, practical plans, 90-day progress).',
+        'MyReset is The Reset’s digital personal development workspace (accessible at /companion), designed around ongoing reflection, planning, daily next-step tracking, weekly reviews, and continued progress—starting with introductory access for free participants.',
     },
     {
-      question: 'How do I access the member experience (My Reset)?',
+      question: 'What are The Reset Conversations and The Ship of Theseus series?',
       answer:
-        'All registered members can access My Reset directly from the website header or by visiting /companion. It provides your personal reflection space, joined circles, goal tracking, and community access.',
+        'The Reset Conversations create room for honest dialogue on meaningful questions. Our ongoing Identity series, The Ship of Theseus, explores personal identity, continuity, seasons of transition, and remaining grounded—drawing from philosophy, lived experience, practical reflection, and Scripture.',
+    },
+    {
+      question: 'Do you work with corporates, churches, and organisations?',
+      answer:
+        'Yes. Through The Reset | Organisational Development & Learning, we partner with businesses and corporates (team alignment, personal/professional development, leadership, and workplace resilience) as well as churches and faith-based organisations (ministry team development, leadership & stewardship, personal growth, and retreats).',
     },
   ];
 
@@ -47,7 +52,7 @@ export const FaqSection: React.FC = () => {
   };
 
   return (
-    <section id="faqs" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#F7F2EA] border-t border-[#E2D9C8] scroll-mt-20">
+    <section id="faqs" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white border-t border-[#E2D9C8] scroll-mt-20">
       <div className="max-w-3xl mx-auto">
         <div className="text-center max-w-xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#C96B4B] mb-3">
@@ -58,18 +63,17 @@ export const FaqSection: React.FC = () => {
             Frequently Asked Questions
           </h2>
           <p className="text-[#54504B] text-sm sm:text-base">
-            Clear, honest answers about The Reset community and our flagship guided experiences.
+            Clear answers about The Reset annual membership, programmes, conversations, and institutional services.
           </p>
         </div>
 
-        {/* FAQ Accordion List */}
         <div className="space-y-3.5">
           {faqs.map((faq, index) => {
             const isOpen = openIndex === index;
             return (
               <div
-                key={index}
-                className="rounded-2xl bg-white border border-[#E2D9C8] overflow-hidden transition-all duration-200 shadow-2xs"
+                key={faq.question}
+                className="rounded-2xl bg-[#F7F2EA] border border-[#E2D9C8] overflow-hidden transition-all duration-200 shadow-2xs"
               >
                 <button
                   type="button"
@@ -80,13 +84,13 @@ export const FaqSection: React.FC = () => {
                   <span className="font-display text-base sm:text-lg font-bold text-[#542F3A] leading-snug">
                     {faq.question}
                   </span>
-                  <div className={`p-1.5 rounded-xl bg-[#F7F2EA] text-[#542F3A] transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180 bg-[#C96B4B] text-white' : ''}`}>
-                    <ChevronDown className="w-4 h-4" />
+                  <div className={`p-1.5 rounded-xl border border-[#E2D9C8] transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180 bg-[#C96B4B] text-white border-[#C96B4B]' : 'bg-white text-[#542F3A]'}`}>
+                    <ChevronDown className="w-4 h-4" aria-hidden="true" />
                   </div>
                 </button>
 
                 {isOpen && (
-                  <div className="px-5 sm:px-6 pb-6 pt-1 text-xs sm:text-sm text-[#54504B] leading-relaxed border-t border-[#E2D9C8]/40">
+                  <div className="px-5 sm:px-6 pb-6 pt-3 text-xs sm:text-sm text-[#54504B] leading-relaxed border-t border-[#E2D9C8]/60 bg-white">
                     <p>{faq.answer}</p>
                   </div>
                 )}

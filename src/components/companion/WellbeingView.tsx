@@ -173,7 +173,7 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
         <form onSubmit={handleSaveFinancial} className="space-y-6">
           {/* Privacy & Educational Disclaimer */}
           <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs flex items-start gap-3">
-            <Shield className="w-5 h-5 text-[#2F5D47] shrink-0 mt-0.5" />
+            <Shield className="w-5 h-5 text-[#542F3A] shrink-0 mt-0.5" />
             <div className="text-xs text-stone-600 leading-relaxed font-normal">
               <strong className="text-stone-900 block font-semibold mb-0.5">Strict Educational & Privacy Protocol</strong>
               This tool is an educational planning template, not personalized investment or credit advice. No bank credentials, account numbers, or balances are ever required or stored. Your financial reflections are strictly private to you and never visible to team members or cohort sponsors.

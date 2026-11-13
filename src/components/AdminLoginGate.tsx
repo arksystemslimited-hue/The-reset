@@ -235,7 +235,7 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
                       onClick={handleCopyDomain}
                       className="ml-2 px-2 py-0.5 text-[10px] font-sans font-semibold rounded bg-amber-100 text-amber-800 hover:bg-amber-200 flex items-center gap-1 cursor-pointer"
                     >
-                      {domainCopied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                      {domainCopied ? <Check className="w-3 h-3 text-[#C96B4B]" /> : <Copy className="w-3 h-3" />}
                       <span>{domainCopied ? 'Copied' : 'Copy'}</span>
                     </button>
                   </div>

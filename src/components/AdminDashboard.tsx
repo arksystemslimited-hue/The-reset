@@ -30,7 +30,13 @@ import {
 } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { logout } from '../services/firebaseAuth';
-import { ArticleItem, ArticleSubmission, AdminAuditLogEntry, CommunityItem } from '../types/companion';
+import {
+  ArticleItem,
+  ArticleSubmission,
+  AdminAuditLogEntry,
+  CommunityItem,
+  PaymentTransaction,
+} from '../types/companion';
 import {
   getAllArticles,
   getMemberSubmissions,
@@ -53,6 +59,11 @@ interface AdminDashboardProps {
 interface Metrics {
   totalViews: number;
   totalRegistrations: number;
+  freeParticipantsCount?: number;
+  pendingPaymentsCount?: number;
+  annualMembersCount?: number;
+  expiredMembersCount?: number;
+  verifiedRevenue?: number;
   conversionRate: number;
   estimatedRevenue: number;
   emailConnected: boolean;
@@ -66,6 +77,11 @@ interface Registration {
   name: string;
   email: string;
   phone: string;
+  interestArea?: string;
+  status?: string;
+  communityAccessActive?: boolean;
+  membershipStartDate?: string | null;
+  membershipExpiryDate?: string | null;
   createdAt: string;
   emailDispatched: boolean;
 }
@@ -103,6 +119,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
+  const [transactions, setTransactions] = useState<PaymentTransaction[]>([]);
+  const [verifyingTxId, setVerifyingTxId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState<string>('');
 
@@ -139,18 +157,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const loadAllDashboardData = async () => {
     setIsLoading(true);
     try {
-      // 1. Load registrations & metrics
+      // 1. Load registrations, transactions & metrics
       let loadedRegistrations: Registration[] = [];
       let loadedMetrics: Metrics | null = null;
+      let loadedTransactions: PaymentTransaction[] = [];
       try {
-        const [metricsRes, regRes] = await Promise.all([
+        const [metricsRes, regRes, txRes] = await Promise.all([
           fetch('/api/admin/metrics').catch(() => null),
           fetch('/api/admin/registrations').catch(() => null),
+          fetch('/api/admin/transactions').catch(() => null),
         ]);
         if (metricsRes?.ok) loadedMetrics = await metricsRes.json().catch(() => null);
         if (regRes?.ok) {
           const regData = await regRes.json().catch(() => null);
           loadedRegistrations = regData?.registrations || [];
+        }
+        if (txRes?.ok) {
+          const txData = await txRes.json().catch(() => null);
+          loadedTransactions = txData?.transactions || [];
         }
       } catch {}
 
@@ -164,6 +188,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 name: item.name || '',
                 email: item.email || '',
                 phone: item.phone || '',
+                interestArea: item.interestArea || '',
+                status: item.status || 'community_participant',
                 createdAt: item.timestamp || item.createdAt || new Date().toISOString(),
                 emailDispatched: !!item.emailDispatched,
               }))
@@ -177,11 +203,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         const regCount = loadedRegistrations.length;
         const totalViews = Math.max(localViews, regCount);
         const conversionRate = totalViews > 0 ? Number(((regCount / totalViews) * 100).toFixed(1)) : 0;
+        const annualMembersCount = loadedRegistrations.filter((r) => r.status === 'annual_member').length;
+        const pendingPaymentsCount = loadedTransactions.filter((t) => t.status === 'pending_payment').length;
+        const verifiedRevenue = loadedTransactions
+          .filter((t) => t.status === 'verified')
+          .reduce((sum, t) => sum + (Number(t.amount) || 1000), 0);
         loadedMetrics = {
           totalViews,
           totalRegistrations: regCount,
+          freeParticipantsCount: Math.max(0, regCount - annualMembersCount - pendingPaymentsCount),
+          pendingPaymentsCount,
+          annualMembersCount,
+          expiredMembersCount: 0,
+          verifiedRevenue,
           conversionRate,
-          estimatedRevenue: regCount * 1000,
+          estimatedRevenue: verifiedRevenue,
           emailConnected: true,
           organizerEmail: AUTHORIZED_ADMIN_EMAIL,
           savedAt: null,
@@ -190,6 +226,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }
       setMetrics(loadedMetrics);
       setRegistrations(loadedRegistrations);
+      setTransactions(loadedTransactions);
 
       // 2. Load articles, submissions, communities, audit logs
       const [artList, subList, commList, logList] = await Promise.all([
@@ -204,6 +241,42 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setAuditLogs(logList);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleVerifyTransaction = async (txId: string, decision: 'approved' | 'rejected') => {
+    setVerifyingTxId(txId);
+    try {
+      const res = await fetch('/api/admin/verify-payment', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-passcode': 'thereset77!',
+        },
+        body: JSON.stringify({
+          txId,
+          decision,
+          actorEmail: currentAdminEmail,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success) {
+        setActionNotice(
+          decision === 'approved'
+            ? `Payment verified. Annual Membership (1 year + 30-Day Reset entitlement) activated for ${data.transaction?.email}.`
+            : `Payment ${data.transaction?.mpesaReference} declined. Free Community Access remains active.`
+        );
+        setTimeout(() => setActionNotice(null), 5000);
+        await loadAllDashboardData();
+      } else {
+        setActionNotice(data?.error || 'Could not process payment verification.');
+        setTimeout(() => setActionNotice(null), 4000);
+      }
+    } catch {
+      setActionNotice('Network error while verifying payment.');
+      setTimeout(() => setActionNotice(null), 4000);
+    } finally {
+      setVerifyingTxId(null);
     }
   };
 
@@ -414,8 +487,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* Global Action Notification Toast */}
       {actionNotice && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-          <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl text-xs font-semibold flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <div className="p-3 bg-[#FAEDE7] border border-[#E9BBA7] text-[#542F3A] rounded-xl text-xs font-semibold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-[#C96B4B] shrink-0" />
             <span>{actionNotice}</span>
           </div>
         </div>
@@ -432,40 +505,178 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-1">
-                  Total Registrations
+                  Community Registrants
                 </span>
                 <p className="font-display text-3xl font-bold text-stone-900 tabular-nums">
                   {metrics?.totalRegistrations ?? 0}
                 </p>
-                <span className="text-xs text-stone-500 mt-1 block">Paid Participant Entries</span>
+                <span className="text-xs text-stone-500 mt-1 block">
+                  {metrics?.freeParticipantsCount ?? 0} free participants · {metrics?.conversionRate ?? 0}% conv.
+                </span>
               </div>
               <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-1">
-                  Estimated Revenue
+                  Verified Annual Members
                 </span>
                 <p className="font-serif text-3xl font-bold text-[#542F3A] tabular-nums">
-                  KSh {metrics?.estimatedRevenue?.toLocaleString() ?? 0}
+                  {metrics?.annualMembersCount ?? 0}
                 </p>
-                <span className="text-xs text-stone-500 mt-1 block">Based on KSh 1,000 / spot</span>
-              </div>
-              <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-1">
-                  Conversion Rate
+                <span className="text-xs text-stone-500 mt-1 block">
+                  KES 1,000 / year verified · {metrics?.expiredMembersCount ?? 0} expired
                 </span>
-                <p className="font-serif text-3xl font-bold text-stone-900 tabular-nums">
-                  {metrics?.conversionRate ?? 0}%
-                </p>
-                <span className="text-xs text-stone-500 mt-1 block">{metrics?.totalViews ?? 0} total visitors</span>
               </div>
               <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-1">
-                  Active Content
+                  Verified Revenue
+                </span>
+                <p className="font-serif text-3xl font-bold text-[#542F3A] tabular-nums">
+                  KSh {(metrics?.verifiedRevenue ?? metrics?.estimatedRevenue ?? 0).toLocaleString()}
+                </p>
+                <span className="text-xs text-stone-500 mt-1 block">
+                  Pending Queue: {transactions.filter((t) => t.status === 'pending_payment').length}
+                </span>
+              </div>
+              <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-1">
+                  Active Content &amp; Traffic
                 </span>
                 <p className="font-serif text-3xl font-bold text-stone-900 tabular-nums">
                   {articles.filter((a) => a.status === 'published').length}
                 </p>
-                <span className="text-xs text-stone-500 mt-1 block">Published Insights Articles</span>
+                <span className="text-xs text-stone-500 mt-1 block">
+                  Published Articles · {metrics?.totalViews ?? 0} views
+                </span>
               </div>
+            </div>
+
+            {/* Membership Payment Verification Queue */}
+            <div className="bg-white rounded-2xl border border-stone-200 p-6 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#C96B4B] block">
+                    Server-Verified Upgrade Queue
+                  </span>
+                  <h3 className="font-serif text-lg font-bold text-stone-900">
+                    Annual Membership M-Pesa Verifications
+                  </h3>
+                  <p className="text-xs text-stone-500">
+                    Verify submitted M-Pesa Paybill confirmation codes before activating Annual Member status and The 30-Day Reset entitlement.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={loadAllDashboardData}
+                  className="self-start sm:self-auto px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Refresh Queue</span>
+                </button>
+              </div>
+
+              {transactions.length === 0 ? (
+                <div className="p-6 text-center rounded-xl bg-[#FAF9F6] border border-stone-200 text-xs text-stone-500">
+                  No Annual Membership M-Pesa upgrade submissions yet. Participants join for free and submit a Paybill code here when ready to upgrade.
+                </div>
+              ) : (
+                <div className="overflow-x-auto border border-stone-200 rounded-xl">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-[#FAF9F6] text-stone-600 font-semibold uppercase tracking-wider text-[10px] border-b border-stone-200">
+                      <tr>
+                        <th className="py-3 px-4">Participant</th>
+                        <th className="py-3 px-4">M-Pesa Ref</th>
+                        <th className="py-3 px-4">Type / Amount</th>
+                        <th className="py-3 px-4">Submitted</th>
+                        <th className="py-3 px-4 text-center">Status</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-stone-100">
+                      {[...transactions]
+                        .sort((a, b) => {
+                          if (a.status === 'pending_payment' && b.status !== 'pending_payment') return -1;
+                          if (b.status === 'pending_payment' && a.status !== 'pending_payment') return 1;
+                          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+                        })
+                        .map((tx) => {
+                          const isPendingTx = tx.status === 'pending_payment';
+                          const isBusy = verifyingTxId === tx.txId;
+                          return (
+                            <tr key={tx.txId} className="hover:bg-stone-50/70 transition-colors">
+                              <td className="py-3 px-4">
+                                <p className="font-semibold text-stone-900">{tx.displayName || 'Participant'}</p>
+                                <p className="text-[11px] font-mono text-stone-500">{tx.email}</p>
+                              </td>
+                              <td className="py-3 px-4 font-mono font-bold text-[#542F3A]">{tx.mpesaReference}</td>
+                              <td className="py-3 px-4 text-stone-700">
+                                <span className="uppercase text-[10px] font-bold tracking-wider text-[#C96B4B] block">
+                                  {tx.type}
+                                </span>
+                                <span className="font-mono">KES {Number(tx.amount || 1000).toLocaleString()}</span>
+                              </td>
+                              <td className="py-3 px-4 font-mono text-[11px] text-stone-500">
+                                {new Date(tx.createdAt).toLocaleDateString('en-GB', {
+                                  day: '2-digit',
+                                  month: 'short',
+                                  year: 'numeric',
+                                })}
+                              </td>
+                              <td className="py-3 px-4 text-center">
+                                <span
+                                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                    tx.status === 'verified'
+                                      ? 'bg-[#542F3A] text-white border-[#542F3A]'
+                                      : tx.status === 'rejected'
+                                      ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                      : 'bg-[#FAEDE7] text-[#542F3A] border-[#C96B4B]/40'
+                                  }`}
+                                >
+                                  {tx.status === 'verified'
+                                    ? 'Verified'
+                                    : tx.status === 'rejected'
+                                    ? 'Declined'
+                                    : 'Pending Review'}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 text-right">
+                                {isPendingTx ? (
+                                  <div className="inline-flex items-center gap-2">
+                                    <button
+                                      type="button"
+                                      disabled={isBusy}
+                                      onClick={() => handleVerifyTransaction(tx.txId, 'approved')}
+                                      className="px-3 py-1.5 rounded-lg bg-[#542F3A] hover:bg-[#3E212A] text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50 inline-flex items-center gap-1"
+                                    >
+                                      {isBusy ? (
+                                        <Loader2 className="w-3 h-3 animate-spin" />
+                                      ) : (
+                                        <Check className="w-3 h-3 text-[#D8B985]" />
+                                      )}
+                                      <span>Approve &amp; Activate</span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={isBusy}
+                                      onClick={() => handleVerifyTransaction(tx.txId, 'rejected')}
+                                      className="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                                    >
+                                      Decline
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <span className="text-[11px] text-stone-400 font-mono">
+                                    {tx.verifiedAt
+                                      ? `Processed ${new Date(tx.verifiedAt).toLocaleDateString('en-GB')}`
+                                      : 'Processed'}
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
 
             {/* Registration Table Container */}
@@ -473,10 +684,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="font-serif text-lg font-bold text-stone-900">
-                    Participant Registrations
+                    Community &amp; Membership Directory
                   </h3>
                   <p className="text-xs text-stone-500">
-                    Showing {filteredRegistrations.length} of {registrations.length} total participants
+                    Showing {filteredRegistrations.length} of {registrations.length} total registered participants
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -508,38 +719,61 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <th className="py-3 px-4">Participant</th>
                       <th className="py-3 px-4">Email</th>
                       <th className="py-3 px-4">WhatsApp / Phone</th>
-                      <th className="py-3 px-4">Registration Date</th>
-                      <th className="py-3 px-4 text-center">Status</th>
+                      <th className="py-3 px-4">Interest</th>
+                      <th className="py-3 px-4">Joined</th>
+                      <th className="py-3 px-4 text-center">Membership Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-stone-100">
                     {filteredRegistrations.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="py-8 text-center text-stone-400">
+                        <td colSpan={6} className="py-8 text-center text-stone-400">
                           No registrations found matching your query.
                         </td>
                       </tr>
                     ) : (
-                      filteredRegistrations.map((reg) => (
-                        <tr key={reg.id} className="hover:bg-stone-50/70 transition-colors">
-                          <td className="py-3 px-4 font-semibold text-stone-900">{reg.name}</td>
-                          <td className="py-3 px-4 text-stone-600 font-mono text-[11px]">{reg.email}</td>
-                          <td className="py-3 px-4 text-stone-600 font-mono text-[11px]">{reg.phone || '—'}</td>
-                          <td className="py-3 px-4 text-stone-500 font-mono text-[11px]">
-                            {new Date(reg.createdAt).toLocaleDateString('en-GB', {
-                              day: '2-digit',
-                              month: 'short',
-                              year: 'numeric',
-                            })}
-                          </td>
-                          <td className="py-3 px-4 text-center">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                              <span>Confirmed</span>
-                            </span>
-                          </td>
-                        </tr>
-                      ))
+                      filteredRegistrations.map((reg) => {
+                        const statusVal = reg.status || 'community_participant';
+                        const badgeText =
+                          statusVal === 'annual_member'
+                            ? 'Annual Member'
+                            : statusVal === 'pending_payment'
+                            ? 'Pending Payment'
+                            : statusVal === 'membership_expired'
+                            ? 'Expired'
+                            : 'Community Participant';
+                        const badgeClass =
+                          statusVal === 'annual_member'
+                            ? 'bg-[#542F3A] text-white border-[#542F3A]'
+                            : statusVal === 'pending_payment'
+                            ? 'bg-[#FAEDE7] text-[#C96B4B] border-[#C96B4B]/40'
+                            : statusVal === 'membership_expired'
+                            ? 'bg-stone-100 text-stone-600 border-stone-300'
+                            : 'bg-[#F7F2EA] text-[#542F3A] border-[#D8B985]';
+
+                        return (
+                          <tr key={reg.id} className="hover:bg-stone-50/70 transition-colors">
+                            <td className="py-3 px-4 font-semibold text-stone-900">{reg.name}</td>
+                            <td className="py-3 px-4 text-stone-600 font-mono text-[11px]">{reg.email}</td>
+                            <td className="py-3 px-4 text-stone-600 font-mono text-[11px]">{reg.phone || '—'}</td>
+                            <td className="py-3 px-4 text-stone-600 text-[11px]">{reg.interestArea || '—'}</td>
+                            <td className="py-3 px-4 text-stone-500 font-mono text-[11px]">
+                              {new Date(reg.createdAt).toLocaleDateString('en-GB', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </td>
+                            <td className="py-3 px-4 text-center">
+                              <span
+                                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${badgeClass}`}
+                              >
+                                <span>{badgeText}</span>
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })
                     )}
                   </tbody>
                 </table>
@@ -573,7 +807,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </button>
               </form>
               {testResult && (
-                <p className={`text-xs mt-3 ${testResult.success ? 'text-emerald-700' : 'text-rose-700'}`}>
+                <p className={`text-xs mt-3 ${testResult.success ? 'text-[#542F3A] font-medium' : 'text-rose-700'}`}>
                   {testResult.msg}
                 </p>
               )}
@@ -694,7 +928,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <span
                             className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
                               art.status === 'published'
-                                ? 'bg-emerald-100 text-emerald-800'
+                                ? 'bg-[#FAEDE7] text-[#542F3A]'
                                 : art.status === 'draft'
                                 ? 'bg-amber-100 text-amber-800'
                                 : 'bg-stone-100 text-stone-600'
@@ -722,7 +956,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                               art.status === 'published'
                                 ? 'text-amber-600 hover:bg-amber-50'
-                                : 'text-emerald-700 hover:bg-emerald-50'
+                                : 'text-[#C96B4B] hover:bg-[#FAEDE7]'
                             }`}
                             title={art.status === 'published' ? 'Unpublish to draft' : 'Publish to live site'}
                           >
@@ -790,7 +1024,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       <span
                         className={`inline-block px-2.5 py-1 rounded text-[11px] font-semibold uppercase tracking-wider shrink-0 ${
                           sub.status === 'approved'
-                            ? 'bg-emerald-100 text-emerald-800'
+                            ? 'bg-[#FAEDE7] text-[#542F3A]'
                             : sub.status === 'changes_requested'
                             ? 'bg-amber-100 text-amber-800'
                             : sub.status === 'rejected'

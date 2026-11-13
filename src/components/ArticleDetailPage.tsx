@@ -230,7 +230,7 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
               type="button"
               className="w-full sm:w-auto px-7 py-3.5 bg-[#C96B4B] hover:bg-[#B05537] text-white font-semibold text-xs uppercase tracking-wider rounded-xl shadow-md transition-all active:scale-[0.98] cursor-pointer"
             >
-              Join The 30-Day Reset
+              Join The Reset — It&apos;s Free
             </button>
             <button
               onClick={onNavigateInsights}

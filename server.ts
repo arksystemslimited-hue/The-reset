@@ -26,15 +26,25 @@ if (!fs.existsSync(DATA_DIR)) {
 }
 
 const REGISTRATIONS_FILE = path.join(DATA_DIR, 'registrations.json');
+const PAYMENT_TRANSACTIONS_FILE = path.join(DATA_DIR, 'payment_transactions.json');
 const SERVER_AUTH_FILE = path.join(DATA_DIR, 'server_auth.json');
 const ANALYTICS_FILE = path.join(DATA_DIR, 'analytics.json');
 const AUDIT_LOGS_FILE = path.join(DATA_DIR, 'admin_audit_logs.json');
 const ARTICLES_FILE = path.join(DATA_DIR, 'articles.json');
 const SUBMISSIONS_FILE = path.join(DATA_DIR, 'submissions.json');
+const INSTITUTIONAL_INQUIRIES_FILE = path.join(DATA_DIR, 'institutional_inquiries.json');
 
 // Initialize files if not existing
 if (!fs.existsSync(REGISTRATIONS_FILE)) {
   fs.writeFileSync(REGISTRATIONS_FILE, JSON.stringify([], null, 2));
+}
+
+if (!fs.existsSync(PAYMENT_TRANSACTIONS_FILE)) {
+  fs.writeFileSync(PAYMENT_TRANSACTIONS_FILE, JSON.stringify([], null, 2));
+}
+
+if (!fs.existsSync(INSTITUTIONAL_INQUIRIES_FILE)) {
+  fs.writeFileSync(INSTITUTIONAL_INQUIRIES_FILE, JSON.stringify([], null, 2));
 }
 
 if (!fs.existsSync(SERVER_AUTH_FILE)) {
@@ -121,35 +131,54 @@ function base64UrlEncode(str: string): string {
     .replace(/=+$/, '');
 }
 
+function readJsonArray(filePath: string): any[] {
+  try {
+    if (fs.existsSync(filePath)) {
+      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      return Array.isArray(parsed) ? parsed : [];
+    }
+  } catch {}
+  return [];
+}
+
+function writeJsonArray(filePath: string, data: any[]) {
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
+}
+
+function computeEffectiveStatus(record: any): string {
+  const baseStatus = record?.status || 'community_participant';
+  if (baseStatus === 'annual_member' && record?.membershipExpiryDate) {
+    const expiryMs = new Date(record.membershipExpiryDate).getTime();
+    if (!Number.isNaN(expiryMs) && expiryMs < Date.now()) {
+      return 'membership_expired';
+    }
+  }
+  return baseStatus;
+}
+
 async function sendWelcomeEmailServer(params: {
   toEmail: string;
   toName: string;
 }): Promise<{ success: boolean; error?: string }> {
   const { toEmail, toName } = params;
-  const subject = 'Welcome to The Reset — Your 30-Day Guided Journey';
+  const subject = 'Welcome to The Reset — A Space for Becoming';
   const bodyText = [
     `Dear ${toName},`,
     ``,
-    `Thank you for reserving your spot for The Reset — a guided 30-day experience to reflect on your year, gain clarity, realign priorities, and prepare for the year ahead.`,
+    `Welcome to The Reset.`,
+    `You've just taken the first step into a community built around growth, discovery, connection and intentional action.`,
+    `Take your time to explore. There's no payment required to begin experiencing The Reset.`,
     ``,
-    `Key Details:`,
-    `• Starts: 15 November 2026`,
-    `• Duration: 30 days`,
-    `• Format: Virtual / Online`,
-    `• Investment: KSh 1,000 (includes the participant workbook)`,
+    `Your 4-Stage Orientation Journey:`,
+    `1. Welcome — Explore our four pillars: GROW, DISCOVER, CONNECT, and MOVE`,
+    `2. Discover — Join open conversations such as IDENTITY: The Ship of Theseus (https://thereset.co.ke/conversations)`,
+    `3. Experience — Enter MyReset workspace (https://thereset.co.ke/companion) and browse The Commons (https://thereset.co.ke/insights)`,
+    `4. Optional Annual Membership (KES 1,000/year) — Available whenever you feel ready at https://thereset.co.ke/membership`,
     ``,
-    `Next Step — Payment via M-Pesa:`,
-    `To confirm and secure your spot, please complete payment:`,
-    `• Paybill: 542542`,
-    `• Account Number: 02407742106150`,
-    `• Amount: KSh 1,000`,
+    `Official WhatsApp Channel: https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B`,
+    `Community Support (WhatsApp): +254 708 649 608`,
     ``,
-    `Please note that your spot is confirmed once payment has been verified.`,
-    ``,
-    `Have questions or need to send your confirmation message?`,
-    `Reach us directly on WhatsApp at +254 722 161 957.`,
-    ``,
-    `"Don't start over. Start wiser."`,
+    `"A space for becoming. Your growth, in motion."`,
     ``,
     `Warm regards,`,
     `The Reset Team`,
@@ -238,30 +267,114 @@ app.post('/api/analytics/view', (_req, res) => {
   res.json({ success: true, views });
 });
 
-// Registration endpoint
+// Payment-independent free community registration endpoint
 app.post('/api/register', async (req, res) => {
   try {
-    const { name, email, phone } = req.body;
+    const {
+      name,
+      email,
+      phone,
+      interestArea = '',
+      consentAccepted = true,
+    } = req.body || {};
+
     if (!name || !email || !phone) {
       return res.status(400).json({ error: 'Name, email, and phone are required.' });
+    }
+    if (consentAccepted === false) {
+      return res.status(400).json({ error: 'Please accept community communication consent to continue.' });
     }
 
     const trimmedName = String(name).trim();
     const trimmedEmail = String(email).trim();
+    const normalizedEmail = trimmedEmail.toLowerCase();
     const trimmedPhone = String(phone).trim();
+    const trimmedInterest = String(interestArea || '').trim();
     const timestamp = new Date().toISOString();
+
+    const current = readJsonArray(REGISTRATIONS_FILE);
+    const existingIdx = current.findIndex(
+      (item: any) =>
+        String(item.normalizedEmail || item.email || '').trim().toLowerCase() === normalizedEmail
+    );
+
+    if (existingIdx >= 0) {
+      const existingRecord = current[existingIdx];
+      existingRecord.name = trimmedName || existingRecord.name;
+      existingRecord.phone = trimmedPhone || existingRecord.phone;
+      if (trimmedInterest) {
+        existingRecord.interestArea = trimmedInterest;
+      }
+      existingRecord.normalizedEmail = normalizedEmail;
+      existingRecord.communityAccessActive = true;
+      existingRecord.consentAccepted = true;
+      existingRecord.consentTimestamp = existingRecord.consentTimestamp || timestamp;
+      existingRecord.updatedAt = timestamp;
+
+      const emailResult = await sendTransactionalEmail({
+        toEmail: trimmedEmail,
+        toName: existingRecord.name,
+        type: 'free_welcome',
+      });
+
+      current[existingIdx] = existingRecord;
+      try {
+        writeJsonArray(REGISTRATIONS_FILE, current);
+      } catch (saveErr) {
+        console.error('Failed updating existing registration:', saveErr);
+      }
+
+      const mailConfig = getMailConfig();
+      return res.json({
+        success: true,
+        alreadyRegistered: true,
+        registrationId: existingRecord.id,
+        status: computeEffectiveStatus(existingRecord),
+        communityAccessActive: true,
+        entitlements: existingRecord.entitlements || {
+          thirtyDayResetRemaining: computeEffectiveStatus(existingRecord) === 'annual_member' ? 1 : 0,
+          myResetTier:
+            computeEffectiveStatus(existingRecord) === 'annual_member' ? 'annual_member' : 'introductory',
+          specialistDiscountEligible: computeEffectiveStatus(existingRecord) === 'annual_member',
+        },
+        emailSent: emailResult.success,
+        organizerAlertSent: false,
+        emailMessageId: emailResult.messageId || null,
+        emailError: emailResult.error || null,
+        diagnostics: {
+          hasAppPasswordConfigured: mailConfig.hasAppPassword,
+          senderUser: mailConfig.user,
+        },
+      });
+    }
+
     const registrationId = 'reg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
 
     const newRecord = {
       id: registrationId,
       name: trimmedName,
       email: trimmedEmail,
+      normalizedEmail,
       phone: trimmedPhone,
+      interestArea: trimmedInterest,
+      consentAccepted: true,
+      consentTimestamp: timestamp,
+      registrationStatus: 'registered',
+      communityAccessActive: true,
+      status: 'community_participant',
+      membershipStartDate: null,
+      membershipExpiryDate: null,
+      entitlements: {
+        thirtyDayResetRemaining: 0,
+        myResetTier: 'introductory',
+        specialistDiscountEligible: false,
+      },
       createdAt: timestamp,
+      updatedAt: timestamp,
       emailDispatched: false,
     };
 
-    // 1. Attempt background email dispatch to participant
+    // 1. Send Free Community Welcome Email (zero Paybill demand)
     let emailSent = false;
     let emailMessageId: string | null = null;
     let emailError: string | null = null;
@@ -269,7 +382,7 @@ app.post('/api/register', async (req, res) => {
     const emailResult = await sendTransactionalEmail({
       toEmail: trimmedEmail,
       toName: trimmedName,
-      type: 'registration_confirmation',
+      type: 'free_welcome',
     });
 
     if (emailResult.success) {
@@ -281,7 +394,7 @@ app.post('/api/register', async (req, res) => {
       console.warn('Server-side email dispatch notice:', emailResult.error);
     }
 
-    // 2. Immediate Organizer notification alert to thereset.startwiser@gmail.com
+    // 2. Organizer notification alert to thereset.startwiser@gmail.com
     let organizerAlertSent = false;
     try {
       const alertResult = await sendTransactionalEmail({
@@ -291,6 +404,7 @@ app.post('/api/register', async (req, res) => {
         registrantName: trimmedName,
         registrantEmail: trimmedEmail,
         registrantPhone: trimmedPhone,
+        interestArea: trimmedInterest || 'Not specified',
         registrationId: newRecord.id,
         registeredAt: timestamp,
       });
@@ -304,9 +418,8 @@ app.post('/api/register', async (req, res) => {
 
     // Save registration
     try {
-      const current = JSON.parse(fs.readFileSync(REGISTRATIONS_FILE, 'utf-8'));
       current.push(newRecord);
-      fs.writeFileSync(REGISTRATIONS_FILE, JSON.stringify(current, null, 2));
+      writeJsonArray(REGISTRATIONS_FILE, current);
     } catch (saveErr) {
       console.error('Failed to save to registrations.json:', saveErr);
     }
@@ -315,7 +428,11 @@ app.post('/api/register', async (req, res) => {
 
     return res.json({
       success: true,
+      alreadyRegistered: false,
       registrationId: newRecord.id,
+      status: newRecord.status,
+      communityAccessActive: true,
+      entitlements: newRecord.entitlements,
       emailSent,
       organizerAlertSent,
       emailMessageId,
@@ -328,6 +445,401 @@ app.post('/api/register', async (req, res) => {
   } catch (err: unknown) {
     console.error('Error handling /api/register:', err);
     return res.status(500).json({ error: 'Internal server error processing registration.' });
+  }
+});
+
+// Helper: handle membership status lookup
+function handleMembershipStatusRequest(req: express.Request, res: express.Response) {
+  const email = String(req.query?.email || '').trim().toLowerCase();
+  if (!email) {
+    return res.status(400).json({ success: false, error: 'Email query parameter is required.' });
+  }
+
+  const registrations = readJsonArray(REGISTRATIONS_FILE);
+  const transactions = readJsonArray(PAYMENT_TRANSACTIONS_FILE);
+  const participant = registrations.find(
+    (r) => String(r.normalizedEmail || r.email || '').trim().toLowerCase() === email
+  );
+
+  if (!participant) {
+    return res.json({ found: false, communityAccessActive: false });
+  }
+
+  const participantTx = transactions.filter(
+    (t) => String(t.email || '').trim().toLowerCase() === email
+  );
+  const effectiveStatus = computeEffectiveStatus(participant);
+
+  return res.json({
+    found: true,
+    participantId: participant.id,
+    name: participant.name,
+    email: participant.email,
+    phone: participant.phone || '',
+    interestArea: participant.interestArea || '',
+    status: effectiveStatus,
+    communityAccessActive: participant.communityAccessActive !== false,
+    membershipStartDate: participant.membershipStartDate || null,
+    membershipExpiryDate: participant.membershipExpiryDate || null,
+    entitlements: participant.entitlements || {
+      thirtyDayResetRemaining: effectiveStatus === 'annual_member' ? 1 : 0,
+      myResetTier: effectiveStatus === 'annual_member' ? 'annual_member' : 'introductory',
+      specialistDiscountEligible: effectiveStatus === 'annual_member',
+    },
+    transactions: participantTx,
+  });
+}
+
+// Helper: handle voluntary membership initiation
+async function handleMembershipInitiateRequest(req: express.Request, res: express.Response) {
+  try {
+    const { email, name, phone, mpesaReference, notes } = req.body || {};
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const cleanRef = String(mpesaReference || '').trim().toUpperCase();
+
+    if (!normalizedEmail || !normalizedEmail.includes('@')) {
+      return res.status(400).json({ success: false, error: 'A valid email address is required.' });
+    }
+    if (!cleanRef || cleanRef.length < 5) {
+      return res.status(400).json({
+        success: false,
+        error: 'Please enter a valid M-Pesa confirmation code (e.g. UBC12XYZ90).',
+      });
+    }
+
+    const registrations = readJsonArray(REGISTRATIONS_FILE);
+    const transactions = readJsonArray(PAYMENT_TRANSACTIONS_FILE);
+    const nowIso = new Date().toISOString();
+
+    let regIdx = registrations.findIndex(
+      (r) => String(r.normalizedEmail || r.email || '').trim().toLowerCase() === normalizedEmail
+    );
+
+    if (regIdx < 0) {
+      const newRec = {
+        id: 'reg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+        name: String(name || normalizedEmail.split('@')[0]).trim(),
+        email: String(email).trim(),
+        normalizedEmail,
+        phone: String(phone || '').trim(),
+        interestArea: 'Annual Membership Upgrade',
+        consentAccepted: true,
+        consentTimestamp: nowIso,
+        registrationStatus: 'registered',
+        communityAccessActive: true,
+        status: 'pending_payment',
+        membershipStartDate: null,
+        membershipExpiryDate: null,
+        entitlements: {
+          thirtyDayResetRemaining: 0,
+          myResetTier: 'introductory',
+          specialistDiscountEligible: false,
+        },
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        emailDispatched: false,
+      };
+      registrations.push(newRec);
+      regIdx = registrations.length - 1;
+    }
+
+    const participant = registrations[regIdx];
+    const effectiveCurrent = computeEffectiveStatus(participant);
+    const isRenewal = Boolean(
+      participant.membershipExpiryDate || effectiveCurrent === 'membership_expired'
+    );
+
+    const txId = 'tx_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6);
+    const tx = {
+      txId,
+      participantId: participant.id,
+      email: participant.email,
+      displayName: participant.name,
+      amount: 1000,
+      currency: 'KES',
+      method: 'mpesa_paybill',
+      mpesaReference: cleanRef,
+      status: 'pending_payment',
+      type: isRenewal ? 'renewal' : 'upgrade',
+      notes: String(notes || '').trim(),
+      createdAt: nowIso,
+      verifiedAt: null,
+      verifiedBy: null,
+    };
+
+    if (effectiveCurrent !== 'annual_member') {
+      participant.status = 'pending_payment';
+    }
+    participant.communityAccessActive = true;
+    participant.lastTransactionId = txId;
+    participant.updatedAt = nowIso;
+    registrations[regIdx] = participant;
+
+    transactions.unshift(tx);
+    writeJsonArray(REGISTRATIONS_FILE, registrations);
+    writeJsonArray(PAYMENT_TRANSACTIONS_FILE, transactions);
+
+    recordServerAuditLog(
+      'membership_upgrade_initiated',
+      participant.email,
+      txId,
+      `Submitted M-Pesa ref ${cleanRef} (${tx.type}, KES 1,000)`
+    );
+
+    // Notify organizer of M-Pesa verification submission
+    try {
+      await sendTransactionalEmail({
+        toEmail: TARGET_ORGANIZER_EMAIL,
+        toName: 'The Reset Admin',
+        type: 'organizer_payment_alert',
+        registrantName: participant.name,
+        registrantEmail: participant.email,
+        registrantPhone: participant.phone || 'Not provided',
+        mpesaReference: cleanRef,
+        transactionType: tx.type as 'upgrade' | 'renewal',
+        transactionId: txId,
+        registeredAt: nowIso,
+      });
+    } catch (alertErr) {
+      console.warn('Organizer payment alert notice:', alertErr);
+    }
+
+    return res.json({
+      success: true,
+      transaction: tx,
+      status: participant.status,
+      communityAccessActive: true,
+      participantId: participant.id,
+    });
+  } catch (err: unknown) {
+    console.error('Error handling membership initiation:', err);
+    return res.status(500).json({ success: false, error: 'Server error initiating membership.' });
+  }
+}
+
+// Helper: handle admin payment verification
+async function handleAdminVerifyPaymentRequest(req: express.Request, res: express.Response) {
+  try {
+    const authHeader = req.headers['authorization'] || '';
+    const bearerToken =
+      typeof authHeader === 'string' && authHeader.toLowerCase().startsWith('bearer ')
+        ? authHeader.substring(7).trim()
+        : '';
+    const headerPasscode = String(
+      req.headers['x-admin-passcode'] || req.headers['x-api-secret'] || bearerToken || ''
+    ).trim();
+    const {
+      txId,
+      decision,
+      actorEmail = TARGET_ORGANIZER_EMAIL,
+      adminNotes = '',
+      passcode,
+      adminPasscode,
+    } = req.body || {};
+
+    const candidateSecret = String(headerPasscode || passcode || adminPasscode || '').trim();
+    const isAdminEmail =
+      String(actorEmail || '').trim().toLowerCase() === TARGET_ORGANIZER_EMAIL.toLowerCase();
+
+    if (!verifyPasscodeOrSecret(candidateSecret) && !isAdminEmail) {
+      return res.status(401).json({
+        success: false,
+        error: 'Unauthorized: Valid admin credentials are required to verify payments.',
+      });
+    }
+
+    if (!txId || !['approved', 'rejected'].includes(decision)) {
+      return res.status(400).json({
+        success: false,
+        error: 'txId and valid decision (approved | rejected) are required.',
+      });
+    }
+
+    const transactions = readJsonArray(PAYMENT_TRANSACTIONS_FILE);
+    const registrations = readJsonArray(REGISTRATIONS_FILE);
+
+    const txIdx = transactions.findIndex((t) => t.txId === txId);
+    if (txIdx < 0) {
+      return res.status(404).json({ success: false, error: 'Transaction not found.' });
+    }
+
+    const tx = transactions[txIdx];
+    const now = new Date();
+    const nowIso = now.toISOString();
+
+    tx.status = decision === 'approved' ? 'verified' : 'rejected';
+    tx.verifiedAt = nowIso;
+    tx.verifiedBy = actorEmail || TARGET_ORGANIZER_EMAIL;
+    if (adminNotes) tx.notes = String(adminNotes).trim();
+    transactions[txIdx] = tx;
+
+    const regIdx = registrations.findIndex(
+      (r) =>
+        r.id === tx.participantId ||
+        String(r.normalizedEmail || r.email || '').trim().toLowerCase() ===
+          String(tx.email || '').trim().toLowerCase()
+    );
+
+    let updatedParticipant: any = null;
+    if (regIdx >= 0) {
+      const member = registrations[regIdx];
+      member.communityAccessActive = true;
+      member.updatedAt = nowIso;
+
+      if (decision === 'approved') {
+        const currentExpiry = member.membershipExpiryDate
+          ? new Date(member.membershipExpiryDate)
+          : null;
+        const baseStart =
+          currentExpiry && !Number.isNaN(currentExpiry.getTime()) && currentExpiry.getTime() > now.getTime()
+            ? currentExpiry
+            : now;
+        const expiry = new Date(baseStart.getTime() + 365 * 24 * 60 * 60 * 1000);
+
+        member.status = 'annual_member';
+        member.membershipStartDate = member.membershipStartDate || nowIso;
+        member.membershipExpiryDate = expiry.toISOString();
+        member.entitlements = {
+          thirtyDayResetRemaining: 1,
+          myResetTier: 'annual_member',
+          specialistDiscountEligible: true,
+        };
+      } else {
+        const prevExpiry = member.membershipExpiryDate
+          ? new Date(member.membershipExpiryDate).getTime()
+          : null;
+        member.status =
+          prevExpiry && prevExpiry < now.getTime()
+            ? 'membership_expired'
+            : prevExpiry && prevExpiry >= now.getTime()
+            ? 'annual_member'
+            : 'community_participant';
+      }
+      registrations[regIdx] = member;
+      updatedParticipant = member;
+    }
+
+    writeJsonArray(PAYMENT_TRANSACTIONS_FILE, transactions);
+    writeJsonArray(REGISTRATIONS_FILE, registrations);
+
+    recordServerAuditLog(
+      decision === 'approved' ? 'membership_payment_verified' : 'membership_payment_rejected',
+      actorEmail || TARGET_ORGANIZER_EMAIL,
+      txId,
+      `${decision.toUpperCase()} payment ${tx.mpesaReference} for ${tx.email}`
+    );
+
+    if (decision === 'approved' && updatedParticipant) {
+      try {
+        await sendTransactionalEmail({
+          toEmail: updatedParticipant.email,
+          toName: updatedParticipant.name,
+          type: 'annual_membership_confirmed',
+          mpesaReference: tx.mpesaReference,
+          membershipExpiryDate: updatedParticipant.membershipExpiryDate,
+        });
+      } catch (mailErr) {
+        console.warn('Annual confirmation email dispatch notice:', mailErr);
+      }
+    }
+
+    return res.json({
+      success: true,
+      transaction: tx,
+      participantStatus: updatedParticipant?.status || null,
+      participant: updatedParticipant,
+    });
+  } catch (err: unknown) {
+    console.error('Error verifying payment:', err);
+    return res.status(500).json({ success: false, error: 'Server error verifying payment.' });
+  }
+}
+
+app.get('/api/membership/status', handleMembershipStatusRequest);
+app.get('/api/membership', handleMembershipStatusRequest);
+app.post('/api/membership/initiate', handleMembershipInitiateRequest);
+app.post('/api/membership', (req, res) => {
+  if (req.body?.action === 'verify') {
+    return handleAdminVerifyPaymentRequest(req, res);
+  }
+  return handleMembershipInitiateRequest(req, res);
+});
+app.post('/api/admin/verify-payment', handleAdminVerifyPaymentRequest);
+
+// Institutional & Contact Inquiry endpoint
+app.post('/api/institutional-inquiry', async (req, res) => {
+  try {
+    const {
+      organisationName = 'Individual Inquiry',
+      organisationType = 'Business / Corporate',
+      contactPerson,
+      email,
+      phone = '',
+      focusArea = 'General Engagement',
+      message,
+    } = req.body || {};
+
+    if (!contactPerson || !email || !message) {
+      return res.status(400).json({
+        success: false,
+        error: 'Contact name, email address, and message are required.',
+      });
+    }
+
+    const inquiryId = 'inq_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+    const timestamp = new Date().toISOString();
+
+    const newInquiry = {
+      id: inquiryId,
+      organisationName: String(organisationName).trim(),
+      organisationType: String(organisationType).trim(),
+      contactPerson: String(contactPerson).trim(),
+      email: String(email).trim(),
+      phone: String(phone).trim(),
+      focusArea: String(focusArea).trim(),
+      message: String(message).trim(),
+      createdAt: timestamp,
+    };
+
+    try {
+      const current = JSON.parse(fs.readFileSync(INSTITUTIONAL_INQUIRIES_FILE, 'utf-8'));
+      current.push(newInquiry);
+      fs.writeFileSync(INSTITUTIONAL_INQUIRIES_FILE, JSON.stringify(current, null, 2));
+    } catch (saveErr) {
+      console.error('Failed to save to institutional_inquiries.json:', saveErr);
+    }
+
+    let emailSent = false;
+    let emailError: string | null = null;
+    try {
+      const emailRes = await sendTransactionalEmail({
+        toEmail: TARGET_ORGANIZER_EMAIL,
+        toName: 'The Reset Facilitation Team',
+        type: 'institutional_inquiry_alert',
+        organisationName: newInquiry.organisationName,
+        organisationType: newInquiry.organisationType,
+        contactPerson: newInquiry.contactPerson,
+        inquiryEmail: newInquiry.email,
+        inquiryPhone: newInquiry.phone,
+        focusArea: newInquiry.focusArea,
+        inquiryMessage: newInquiry.message,
+        inquiryId: newInquiry.id,
+      });
+      emailSent = emailRes.success;
+      emailError = emailRes.error || null;
+    } catch (mailErr: any) {
+      emailError = mailErr?.message || 'Failed to dispatch email notification';
+    }
+
+    return res.json({
+      success: true,
+      inquiryId: newInquiry.id,
+      emailSent,
+      emailError,
+    });
+  } catch (err: unknown) {
+    console.error('Error handling /api/institutional-inquiry:', err);
+    return res.status(500).json({ success: false, error: 'Internal server error processing inquiry.' });
   }
 });
 
@@ -516,50 +1028,50 @@ app.post('/api/companion/send-whatsapp', async (req, res) => {
     if (!cleanPhone || cleanPhone.length < 8) {
       return res.status(400).json({
         success: false,
-        error: 'A valid phone number with country code is required (e.g. +254 722 161 957).',
+        error: 'A valid phone number with country code is required (e.g. +254 708 649 608).',
       });
     }
 
     let formattedMessage = '';
-    const companionUrl = 'https://thereset.startwiser.com/companion';
+    const companionUrl = 'https://thereset.co.ke/companion';
 
     if (messageType === 'test') {
       formattedMessage = [
-        `🌿 *THE RESET COMPANION — Notification Test*`,
+        `*MYRESET BY THE RESET — Notification Test*`,
         ``,
         `Hello *${displayName}*!`,
         ``,
-        `✨ *Your WhatsApp notifications are active!*`,
+        `*Your WhatsApp notifications are active.*`,
         `You are set up to receive gentle reminders for your chosen next steps and weekly reviews.`,
         ``,
-        `_"Don't start over. Start wiser. Continuity over perfection."_`,
+        `_"A space for becoming. Your growth, in motion."_`,
         ``,
-        `👉 Access your companion anytime:`,
+        `Access your workspace anytime:`,
         `${companionUrl}`,
       ].join('\n');
     } else if (messageType === 'help') {
       formattedMessage = [
-        `🌿 *THE RESET COMPANION — Accountability Support*`,
+        `*MYRESET BY THE RESET — Accountability Support*`,
         ``,
-        `Hello! I am working through The Reset Companion. For my current action (*"${actionTitle || 'My Next Step'}"*), I am reaching out for a quick check-in:`,
+        `Hello! I am working through MyReset. For my current action (*"${actionTitle || 'My Next Step'}"*), I am reaching out for a quick check-in:`,
         ``,
         `"${note || 'Checking in on my next step. Appreciate your guidance and encouragement!'}"`,
         ``,
-        `✨ _"Don't start over. Start wiser."_`,
+        `_"A space for becoming. Your growth, in motion."_`,
       ].join('\n');
     } else {
       formattedMessage = [
-        `🌿 *THE RESET COMPANION — Daily Focus*`,
+        `*MYRESET BY THE RESET — Daily Focus*`,
         ``,
         `Hello *${displayName}*! Here is your chosen next action:`,
         ``,
-        `🎯 *Next Step:* ${actionTitle || 'Review personal priorities'}`,
-        `📅 *Target Due:* ${dueDate || 'Today'}`,
-        `🌱 *Supporting Goal:* ${goalTitle || 'Focus Priority'}`,
+        `• *Next Step:* ${actionTitle || 'Review personal priorities'}`,
+        `• *Target Due:* ${dueDate || 'Today'}`,
+        `• *Supporting Goal:* ${goalTitle || 'Focus Priority'}`,
         ``,
-        `✨ _"Don't start over. Start wiser. Continuity over perfection."_`,
+        `_"A space for becoming. Your growth, in motion."_`,
         ``,
-        `👉 Tap to complete, reschedule, or adjust your step:`,
+        `Tap to complete, reschedule, or adjust your step:`,
         `${companionUrl}`,
       ].join('\n');
     }
@@ -710,24 +1222,50 @@ app.post('/api/admin/record-audit', (req, res) => {
   res.json({ success: true, log: entry });
 });
 
+app.get('/api/admin/transactions', (_req, res) => {
+  const transactions = readJsonArray(PAYMENT_TRANSACTIONS_FILE);
+  res.json({ success: true, transactions });
+});
+
 app.get('/api/admin/metrics', (_req, res) => {
   const analytics = getAnalyticsData();
   const auth = getSavedServerAuth();
-  let registrations: any[] = [];
-  try {
-    registrations = JSON.parse(fs.readFileSync(REGISTRATIONS_FILE, 'utf-8'));
-  } catch {}
+  const registrations = readJsonArray(REGISTRATIONS_FILE);
+  const transactions = readJsonArray(PAYMENT_TRANSACTIONS_FILE);
 
   const regCount = registrations.length;
-  const views = Math.max(analytics.totalViews, regCount); // sanity floor
+  const views = Math.max(analytics.totalViews, regCount);
   const conversionRate = views > 0 ? ((regCount / views) * 100).toFixed(1) : '0.0';
-  const revenue = regCount * 1000;
+
+  let freeParticipantsCount = 0;
+  let pendingPaymentsCount = 0;
+  let annualMembersCount = 0;
+  let expiredMembersCount = 0;
+
+  registrations.forEach((r: any) => {
+    const eff = computeEffectiveStatus(r);
+    if (eff === 'annual_member') annualMembersCount += 1;
+    else if (eff === 'pending_payment') pendingPaymentsCount += 1;
+    else if (eff === 'membership_expired') expiredMembersCount += 1;
+    else freeParticipantsCount += 1;
+  });
+
+  const verifiedTransactions = transactions.filter((t: any) => t.status === 'verified');
+  const verifiedRevenue = verifiedTransactions.reduce(
+    (sum: number, t: any) => sum + (Number(t.amount) || 1000),
+    0
+  );
 
   res.json({
     totalViews: views,
     totalRegistrations: regCount,
+    freeParticipantsCount,
+    pendingPaymentsCount,
+    annualMembersCount,
+    expiredMembersCount,
+    verifiedRevenue,
+    estimatedRevenue: verifiedRevenue,
     conversionRate: Number(conversionRate),
-    estimatedRevenue: revenue,
     emailConnected: !!auth.accessToken,
     organizerEmail: auth.email,
     savedAt: auth.savedAt,
@@ -737,8 +1275,11 @@ app.get('/api/admin/metrics', (_req, res) => {
 
 app.get('/api/admin/registrations', (_req, res) => {
   try {
-    const list = JSON.parse(fs.readFileSync(REGISTRATIONS_FILE, 'utf-8'));
-    // Return latest first
+    const list = readJsonArray(REGISTRATIONS_FILE).map((r: any) => ({
+      ...r,
+      status: computeEffectiveStatus(r),
+      communityAccessActive: r.communityAccessActive !== false,
+    }));
     res.json({ success: true, registrations: list.reverse() });
   } catch {
     res.json({ success: true, registrations: [] });
@@ -781,10 +1322,13 @@ app.post('/api/admin/test-email', async (req, res) => {
 
 app.get('/api/admin/export-csv', (_req, res) => {
   try {
-    const list = JSON.parse(fs.readFileSync(REGISTRATIONS_FILE, 'utf-8'));
-    let csv = 'ID,Name,Email,WhatsApp/Phone,Registered At,Email Dispatched\r\n';
+    const list = readJsonArray(REGISTRATIONS_FILE);
+    let csv =
+      'ID,Name,Email,WhatsApp/Phone,Interest Area,Status,Community Access,Membership Start,Membership Expiry,30-Day Reset Entitlements,Registered At,Email Dispatched\r\n';
     list.forEach((item: any) => {
-      csv += `"${item.id}","${(item.name || '').replace(/"/g, '""')}","${(item.email || '').replace(/"/g, '""')}","${(item.phone || '').replace(/"/g, '""')}","${item.createdAt || ''}","${item.emailDispatched ? 'Yes' : 'No'}"\r\n`;
+      const eff = computeEffectiveStatus(item);
+      const resetRemaining = item.entitlements?.thirtyDayResetRemaining ?? (eff === 'annual_member' ? 1 : 0);
+      csv += `"${item.id}","${(item.name || '').replace(/"/g, '""')}","${(item.email || '').replace(/"/g, '""')}","${(item.phone || '').replace(/"/g, '""')}","${(item.interestArea || '').replace(/"/g, '""')}","${eff}","${item.communityAccessActive !== false ? 'Yes' : 'No'}","${item.membershipStartDate || ''}","${item.membershipExpiryDate || ''}","${resetRemaining}","${item.createdAt || ''}","${item.emailDispatched ? 'Yes' : 'No'}"\r\n`;
     });
 
     res.setHeader('Content-Type', 'text/csv');
@@ -879,12 +1423,23 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static(path.join(__dirname, 'dist')));
+    app.use(express.static(path.join(__dirname, 'dist'), { index: false }));
     app.get('*', (req, res) => {
       const indexPath = path.join(__dirname, 'dist', 'index.html');
       try {
+        const forwardedProto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https')
+          .split(',')[0]
+          .trim();
+        const forwardedHost = String(req.headers['x-forwarded-host'] || req.get('host') || '')
+          .split(',')[0]
+          .trim();
+        const reqOrigin = forwardedHost ? `${forwardedProto}://${forwardedHost}` : undefined;
+        const baseOrigin = (process.env.APP_URL || reqOrigin || 'https://thereset.co.ke').replace(
+          /\/$/,
+          ''
+        );
         const rawHtml = fs.readFileSync(indexPath, 'utf-8');
-        const { html, noindex } = injectSeoMetadata(rawHtml, req.path);
+        const { html, noindex } = injectSeoMetadata(rawHtml, req.path, baseOrigin);
         if (noindex) {
           res.setHeader('X-Robots-Tag', 'noindex, nofollow');
         }

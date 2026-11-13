@@ -24,12 +24,26 @@ service cloud.firestore {
       return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
-    // User Profile
+    // User Profile — users can manage personal fields but cannot self-assign paid annual_member privileges
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false; // Disallow querying user profiles broadly
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId);
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId)
+        && (!('membershipStatus' in request.resource.data) || request.resource.data.membershipStatus in ['registered', 'community_participant'])
+        && (!('enrolmentStatus' in request.resource.data) || request.resource.data.enrolmentStatus == 'FREE_MEMBER');
+      allow update: if isAdmin() || (
+        isOwner(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'membershipStartDate',
+          'membershipExpiryDate',
+          'entitlements',
+          'enrolmentStatus'
+        ])
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['membershipStatus'])
+          || request.resource.data.membershipStatus in ['registered', 'community_participant', 'pending_payment']
+        )
+      );
       allow delete: if isOwner(userId);
 
       // Private Personal Goals
@@ -110,6 +124,15 @@ service cloud.firestore {
     match /admin_audit_logs/{logId} {
       allow read: if isAdmin();
       allow write: if isAdmin();
+    }
+
+    // Annual Membership Payment Transactions (owner can submit pending_payment; only admin verifies)
+    match /payment_transactions/{txId} {
+      allow read: if isSignedIn() && (resource.data.email.lower() == request.auth.token.email.lower() || isAdmin());
+      allow create: if isSignedIn()
+        && request.resource.data.email.lower() == request.auth.token.email.lower()
+        && request.resource.data.status == 'pending_payment';
+      allow update, delete: if isAdmin();
     }
 
     // Test connection doc

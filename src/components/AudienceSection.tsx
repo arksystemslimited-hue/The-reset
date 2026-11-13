@@ -14,7 +14,7 @@ export const AudienceSection: React.FC = () => {
     <section id="who-its-for" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-[#FAF8F5] scroll-mt-20">
       <div className="max-w-2xl mx-auto">
         {/* Section Kicker */}
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#2F5D47] mb-4">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#C96B4B] mb-4">
           <Users className="w-4 h-4" aria-hidden="true" />
           <span>Intended Participants</span>
         </div>

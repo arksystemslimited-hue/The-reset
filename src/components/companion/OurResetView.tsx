@@ -193,7 +193,7 @@ export const OurResetView: React.FC<OurResetViewProps> = ({
 
       {/* Privacy Notice Banner */}
       <div className="p-3.5 rounded-2xl bg-white border border-stone-200 shadow-2xs flex items-center gap-3 text-xs text-stone-600">
-        <ShieldCheck className="w-4 h-4 text-[#2F5D47] shrink-0" />
+        <ShieldCheck className="w-4 h-4 text-[#542F3A] shrink-0" />
         <span>
           <strong>Shared Work Only:</strong> Team workspaces display collective priorities and voluntarily shared commitments. Your private goals, finances, journals, and health reflections are completely inaccessible to other members.
         </span>

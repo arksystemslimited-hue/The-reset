@@ -3,7 +3,17 @@ import nodemailer from 'nodemailer';
 export interface SendEmailPayload {
   toEmail: string;
   toName?: string;
-  type?: 'registration_confirmation' | 'welcome' | 'test' | 'companion_reminder' | 'organizer_registration_alert' | 'custom';
+  type?:
+    | 'registration_confirmation'
+    | 'free_welcome'
+    | 'welcome'
+    | 'test'
+    | 'companion_reminder'
+    | 'organizer_registration_alert'
+    | 'organizer_payment_alert'
+    | 'annual_membership_confirmed'
+    | 'institutional_inquiry_alert'
+    | 'custom';
   subject?: string;
   text?: string;
   html?: string;
@@ -15,8 +25,22 @@ export interface SendEmailPayload {
   registrantName?: string;
   registrantEmail?: string;
   registrantPhone?: string;
+  interestArea?: string;
   registrationId?: string;
   registeredAt?: string;
+  mpesaReference?: string;
+  transactionId?: string;
+  transactionType?: 'upgrade' | 'renewal';
+  membershipStartDate?: string;
+  membershipExpiryDate?: string;
+  organisationName?: string;
+  organisationType?: string;
+  contactPerson?: string;
+  inquiryEmail?: string;
+  inquiryPhone?: string;
+  focusArea?: string;
+  inquiryMessage?: string;
+  inquiryId?: string;
 }
 
 const DEFAULT_ORGANIZER_EMAIL = 'thereset.startwiser@gmail.com';
@@ -108,85 +132,45 @@ export function createPort587Transporter() {
 export function buildWelcomeEmailContent(name: string, isTest = false) {
   const firstName = name ? name.split(' ')[0] : 'there';
   const subject = isTest
-    ? '✨ Test: Welcome to The Reset — Q4 Edition (30-Day Guided Journey)'
-    : `✨ Welcome to The Reset, ${firstName}! Your 30-Day Guided Journey Starts Nov 15`;
+    ? 'Test: Welcome to The Reset — Free Community Access & Onboarding'
+    : `Welcome to The Reset, ${firstName} — Your Free Community Access`;
 
   const plainText = [
     `Dear ${name},`,
     ``,
-    `WELCOME TO THE RESET — Q4 EDITION! 🎉`,
+    `WELCOME TO THE RESET — A SPACE FOR BECOMING.`,
+    `Your growth, in motion.`,
     ``,
-    `We are thrilled and energized to welcome you to this transformative 30-day experience. Taking intentional time to pause, reflect, and realign is one of the most powerful gifts you can give yourself.`,
-    ``,
-    `Before you rush into another round of new year's resolutions, you are choosing a wiser path: understanding the year you've lived so you can step into the year ahead with genuine clarity, purpose, and focused momentum.`,
-    ``,
-    `"Don't start over. Start wiser."`,
-    ``,
-    `------------------------------------------------------------`,
-    `🌿 WHAT YOU WILL EXPERIENCE OVER THE 30 DAYS`,
-    `------------------------------------------------------------`,
-    `The Reset is built on four comprehensive pillars designed to touch every core dimension of your life:`,
-    ``,
-    `1. REFLECT — Understand Your Year`,
-    `   Unpack your wins, setbacks, and recurring patterns. Identify what to celebrate, what to change, and what lessons are worth carrying forward.`,
-    ``,
-    `2. REBUILD — Financial Wellbeing`,
-    `   Develop an intentional relationship with money, master realistic budgeting, manage everyday expenses, and build a sustainable 90-day financial cushion.`,
-    ``,
-    `3. RESTORE — Health & Wellbeing`,
-    `   Reclaim your vitality through practical, sustainable habits around sleep, movement, everyday nutrition, and stress management.`,
-    ``,
-    `4. REALIGN — Design Your Next Chapter`,
-    `   Bring your insights together, select 3–5 core priorities, and lock in an actionable 90-day plan with clear milestones and accountability.`,
+    `Welcome to The Reset.`,
+    `You've just taken the first step into a community built around growth, discovery, connection and intentional action.`,
+    `Take your time to explore. There's no payment required to begin experiencing The Reset.`,
     ``,
     `------------------------------------------------------------`,
-    `🗓️ THE 4-WEEK JOURNEY AT A GLANCE`,
+    `YOUR FOUR-STAGE WELCOME & ORIENTATION JOURNEY`,
     `------------------------------------------------------------`,
-    `• Week 1: Reflect — Review the year, recognize patterns & capture lessons.`,
-    `• Week 2: Rebuild — Explore financial wellbeing & intentional money habits.`,
-    `• Week 3: Restore — Practical approaches to health, sleep & daily vitality.`,
-    `• Week 4: Realign — Connect insights, set priorities & build your 90-day roadmap.`,
+    `01. WELCOME — Our philosophy & four community pillars:`,
+    `• GROW — Develop personally, professionally and practically.`,
+    `• DISCOVER — Explore identity, purpose, interests and new perspectives.`,
+    `• CONNECT — Build meaningful relationships, conversations and community.`,
+    `• MOVE — Translate reflection and learning into intentional action.`,
     ``,
-    `------------------------------------------------------------`,
-    `📦 WHAT YOU WILL RECEIVE`,
-    `------------------------------------------------------------`,
-    `✓ Daily bite-sized guided reflection prompts that fit into your day`,
-    `✓ Your personal Participant Workbook (exercises, audits & worksheets)`,
-    `✓ Practical learning sessions & guest discussions on money and health`,
-    `✓ An encouraging, supportive community accountability group`,
+    `02. DISCOVER — Explore our open series & programmes:`,
+    `• Conversations (IDENTITY: The Ship of Theseus): https://thereset.co.ke/conversations`,
+    `• Flagship Programme Overview (The 30-Day Reset): https://thereset.co.ke/programmes`,
     ``,
-    `------------------------------------------------------------`,
-    `📍 PROGRAMME ESSENTIALS`,
-    `------------------------------------------------------------`,
-    `• Start Date: 15 November 2026`,
-    `• Duration: 30 Days (Daily steps & check-ins)`,
-    `• Format: Virtual / Online (Accessible from anywhere via phone or laptop)`,
-    `• Participation Fee: KSh 1,000 (Inclusive of the participant workbook)`,
+    `03. EXPERIENCE — Step directly into open community spaces:`,
+    `• MyReset Digital Environment (Introductory Access): https://thereset.co.ke/companion`,
+    `• The Commons Reading & Guide Library: https://thereset.co.ke/insights`,
+    `• Official WhatsApp Channel: https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B`,
     ``,
-    `------------------------------------------------------------`,
-    `💳 STEP 2: CONFIRM YOUR ENROLLMENT VIA M-PESA PAYBILL`,
-    `------------------------------------------------------------`,
-    `Your spot is tentatively reserved. To confirm your enrollment and receive early workbook access, please complete your KSh 1,000 payment:`,
+    `04. OPTIONAL ANNUAL MEMBERSHIP (KES 1,000 / YEAR)`,
+    `When you feel ready, you can voluntarily choose Annual Membership (KES 1,000/year) for official member status, one annual entitlement to The 30-Day Reset cohort, full MyReset benefits, and eligible workshop discounts.`,
+    `Explore Membership Anytime: https://thereset.co.ke/membership`,
     ``,
-    `• Paybill (Business No): 542542`,
-    `• Account Number: 02407742106150`,
-    `• Amount: KSh 1,000`,
-    ``,
-    `Once you complete payment, please forward your M-Pesa confirmation message or drop us a quick text on WhatsApp:`,
-    `👉 WhatsApp Line: +254 708 649 608 (https://wa.me/254708649608)`,
-    ``,
-    `------------------------------------------------------------`,
-    `📢 STEP 3: JOIN THE RESET WHATSAPP CHANNEL`,
-    `------------------------------------------------------------`,
-    `Stay connected, in motion, and inspired! Receive daily morning reflection prompts, live salon reminders, and cohort updates directly on WhatsApp:`,
-    `👉 Official WhatsApp Channel: https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B`,
-    ``,
-    `We can't wait to walk this intentional journey with you. Get ready for a month of breakthrough clarity, deep alignment, and purposeful action!`,
-    ``,
-    `With warmth, energy, and excitement,`,
+    `With warmth and intention,`,
     `The Reset Team`,
     `thereset.startwiser@gmail.com`,
-    `WhatsApp: +254 722 161 957`,
+    `WhatsApp Support: +254 708 649 608 (https://wa.me/254708649608)`,
     `WhatsApp Channel: https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B`,
   ].join('\r\n');
 
@@ -198,14 +182,14 @@ export function buildWelcomeEmailContent(name: string, isTest = false) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${subject}</title>
 </head>
-<body style="margin: 0; padding: 28px 12px; background-color: #FAF8F5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #151817; line-height: 1.65; -webkit-font-smoothing: antialiased;">
-  <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; border: 1px solid #EAE3D8; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(27, 54, 41, 0.08);">
+<body style="margin: 0; padding: 28px 12px; background-color: #F7F2EA; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #292725; line-height: 1.65; -webkit-font-smoothing: antialiased;">
+  <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; border: 1px solid #E2D9C8; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(84, 47, 58, 0.08);">
     
     <!-- Hero Header Banner -->
-    <div style="background-color: #1B3629; background: linear-gradient(135deg, #13241C 0%, #1B3629 60%, #234837 100%); padding: 38px 28px; text-align: center; color: #ffffff;">
-      <span style="display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2.5px; color: #DFCA9B; margin-bottom: 8px;">The Reset — Q4 Edition</span>
-      <h1 style="margin: 0 0 10px 0; font-size: 26px; font-weight: 700; font-family: Georgia, 'Times New Roman', serif; line-height: 1.25; color: #ffffff;">Turn the year you've lived into the vision you need.</h1>
-      <p style="margin: 0; font-size: 13px; color: #D1FAE5; font-style: italic; letter-spacing: 0.5px;">&ldquo;Don't start over. Start wiser.&rdquo;</p>
+    <div style="background-color: #542F3A; background: linear-gradient(135deg, #2E171E 0%, #542F3A 60%, #3E212A 100%); padding: 38px 28px; text-align: center; color: #F7F2EA;">
+      <span style="display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2.5px; color: #D8B985; margin-bottom: 8px;">The Reset · Free Community Access</span>
+      <h1 style="margin: 0 0 10px 0; font-size: 26px; font-weight: 700; font-family: Georgia, 'Times New Roman', serif; line-height: 1.25; color: #ffffff;">A Space for Becoming.</h1>
+      <p style="margin: 0; font-size: 13px; color: #E9BBA7; font-style: italic; letter-spacing: 0.5px;">&ldquo;Your growth, in motion.&rdquo;</p>
     </div>
 
     <!-- Main Content Container -->
@@ -213,166 +197,71 @@ export function buildWelcomeEmailContent(name: string, isTest = false) {
       
       <!-- Warm Welcoming Intro -->
       <div style="margin-bottom: 26px;">
-        <p style="font-size: 18px; margin: 0 0 14px 0; font-weight: 700; color: #151817;">
-          Welcome aboard, ${firstName}! 🎉
+        <p style="font-size: 19px; margin: 0 0 12px 0; font-weight: 700; color: #542F3A; font-family: Georgia, serif;">
+          Welcome to The Reset, ${firstName}.
         </p>
-        <p style="font-size: 15px; color: #2B302D; margin: 0 0 14px 0; line-height: 1.65;">
-          We are thrilled and excited to have you join <strong>The Reset — Q4 Edition</strong>! Deciding to pause, reflect, and intentionally align your direction is one of the highest-leverage investments you can make for your personal, leadership, and financial future.
+        <p style="font-size: 15px; color: #292725; margin: 0 0 12px 0; line-height: 1.65;">
+          You&apos;ve just taken the first step into a community built around <strong>growth</strong>, <strong>discovery</strong>, <strong>connection</strong> and <strong>intentional action</strong>.
         </p>
-        <p style="font-size: 14px; color: #4B5551; margin: 0; line-height: 1.65;">
-          While most people rush into January setting hasty resolutions, you are dedicating 30 structured days to understand your experiences, uncover recurring patterns, strengthen your wellbeing, and build an intentional 90-day roadmap for 2027.
+        <p style="font-size: 14px; color: #54504B; margin: 0; line-height: 1.65;">
+          Take your time to explore. <strong>There&apos;s no payment required to begin experiencing The Reset.</strong>
         </p>
       </div>
 
-      <!-- The Four Pillars Section -->
-      <div style="margin-bottom: 28px; background-color: #FAF8F5; border: 1px solid #EAE3D8; border-radius: 16px; padding: 22px 20px;">
+      <!-- 4-Stage Orientation Journey -->
+      <div style="margin-bottom: 26px; background-color: #F7F2EA; border: 1px solid #E2D9C8; border-radius: 16px; padding: 22px 20px;">
         <div style="margin-bottom: 14px;">
-          <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #2F5D47;">The Core Framework</span>
-          <h2 style="margin: 4px 0 0 0; font-size: 17px; font-weight: 700; color: #151817; font-family: Georgia, serif;">Four Pillars. One Intentional Reset.</h2>
+          <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #C96B4B;">Orientation Roadmap</span>
+          <h2 style="margin: 4px 0 0 0; font-size: 17px; font-weight: 700; color: #542F3A; font-family: Georgia, serif;">Your First Steps Inside The Reset</h2>
         </div>
 
-        <div style="display: grid; gap: 12px;">
-          <!-- Pillar 1 -->
-          <div style="background-color: #ffffff; border: 1px solid #E7DFD4; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;">
-            <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 700; color: #1B3629;">
-              🔍 Pillar 1: REFLECT — Understand Your Year
-            </p>
-            <p style="margin: 0; font-size: 12.5px; color: #525B56; line-height: 1.5;">
-              Unpack your wins, challenges, and recurring patterns. Celebrate milestones and clarify what to continue, change, or leave behind.
-            </p>
-          </div>
-
-          <!-- Pillar 2 -->
-          <div style="background-color: #ffffff; border: 1px solid #E7DFD4; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;">
-            <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 700; color: #1B3629;">
-              💰 Pillar 2: REBUILD — Financial Wellbeing
-            </p>
-            <p style="margin: 0; font-size: 12.5px; color: #525B56; line-height: 1.5;">
-              Develop a healthy relationship with money: master everyday budgeting, prioritize savings &amp; debt, and build a realistic 90-day cashflow plan.
-            </p>
-          </div>
-
-          <!-- Pillar 3 -->
-          <div style="background-color: #ffffff; border: 1px solid #E7DFD4; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;">
-            <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 700; color: #1B3629;">
-              🌱 Pillar 3: RESTORE — Health &amp; Wellbeing
-            </p>
-            <p style="margin: 0; font-size: 12.5px; color: #525B56; line-height: 1.5;">
-              Reclaim physical and mental energy with sustainable habits for sleep, nutrition, movement, and stress management.
-            </p>
-          </div>
-
-          <!-- Pillar 4 -->
-          <div style="background-color: #ffffff; border: 1px solid #E7DFD4; border-radius: 10px; padding: 12px 14px;">
-            <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 700; color: #1B3629;">
-              🎯 Pillar 4: REALIGN — Design Your Next Chapter
-            </p>
-            <p style="margin: 0; font-size: 12.5px; color: #525B56; line-height: 1.5;">
-              Connect your reflections, select 3–5 core priorities, and construct an actionable 90-day roadmap with accountability for Q1.
-            </p>
-          </div>
+        <div style="background-color: #ffffff; border: 1px solid #E2D9C8; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;">
+          <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 700; color: #542F3A;">01. WELCOME · Our Four Pillars</p>
+          <p style="margin: 0; font-size: 12.5px; color: #54504B; line-height: 1.5;"><strong>GROW</strong> (personal &amp; practical), <strong>DISCOVER</strong> (identity &amp; purpose), <strong>CONNECT</strong> (relationships &amp; dialogue), and <strong>MOVE</strong> (intentional action).</p>
+        </div>
+        <div style="background-color: #ffffff; border: 1px solid #E2D9C8; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;">
+          <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 700; color: #542F3A;">02. DISCOVER · Conversations &amp; Programmes</p>
+          <p style="margin: 0; font-size: 12.5px; color: #54504B; line-height: 1.5;">Explore <em>IDENTITY: The Ship of Theseus</em> dialogue series and learn how the 4-stage 30-Day Reset anchors long-term continuity.</p>
+        </div>
+        <div style="background-color: #ffffff; border: 1px solid #E2D9C8; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;">
+          <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 700; color: #542F3A;">03. EXPERIENCE · Begin Exploring Free</p>
+          <p style="margin: 0; font-size: 12.5px; color: #54504B; line-height: 1.5;">Step into <a href="https://thereset.co.ke/companion" style="color: #C96B4B; font-weight: 700;">MyReset</a>, read practical guides in <a href="https://thereset.co.ke/insights" style="color: #C96B4B; font-weight: 700;">The Commons</a>, and join community circles.</p>
+        </div>
+        <div style="background-color: #ffffff; border: 1px solid #E2D9C8; border-radius: 10px; padding: 12px 14px;">
+          <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 700; color: #542F3A;">04. MEMBERSHIP INVITATION (Optional Upgrade)</p>
+          <p style="margin: 0; font-size: 12.5px; color: #54504B; line-height: 1.5;">Whenever you are ready, Annual Membership (KES 1,000/year) unlocks official member status, 1 annual 30-Day Reset seat, and member workshop discounts. Never required upfront.</p>
         </div>
       </div>
 
-      <!-- Experience & Format Highlights -->
-      <div style="margin-bottom: 28px; background-color: #ffffff; border: 1px solid #EAE3D8; border-radius: 16px; padding: 20px;">
-        <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #2F5D47; display: block; margin-bottom: 10px;">What's In Store For You</span>
-        <ul style="margin: 0; padding-left: 20px; font-size: 13.5px; color: #363E3B; line-height: 1.7;">
-          <li><strong>Daily Guided Prompts:</strong> Bite-sized, thought-provoking prompts that fit smoothly into your everyday schedule without overwhelm.</li>
-          <li><strong>The Participant Workbook:</strong> Your personal guided journal containing structured exercises, life audits, and 90-day planning templates.</li>
-          <li><strong>Practical Learning Sessions:</strong> Real-world discussions on personal finances and health habits with guest contributors as confirmed.</li>
-          <li><strong>Supportive Community:</strong> Stay committed and motivated alongside peers dedicating focused time to their life direction.</li>
-        </ul>
-      </div>
-
-      <!-- Key Programme Details Card -->
-      <div style="background-color: #FAF8F5; border: 1px solid #EAE3D8; border-radius: 14px; padding: 18px 20px; margin-bottom: 26px;">
-        <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #1B3629; display: block; margin-bottom: 12px;">Programme Particulars</span>
-        <table style="width: 100%; font-size: 13.5px; color: #292524; border-collapse: collapse;">
-          <tr>
-            <td style="padding: 6px 0; color: #78716C; width: 130px; font-weight: 500;">Start Date:</td>
-            <td style="padding: 6px 0; font-weight: 700; color: #151817;">15 November 2026</td>
-          </tr>
-          <tr>
-            <td style="padding: 6px 0; color: #78716C; font-weight: 500;">Duration:</td>
-            <td style="padding: 6px 0; font-weight: 700; color: #151817;">30 Days (Daily steps &amp; check-ins)</td>
-          </tr>
-          <tr>
-            <td style="padding: 6px 0; color: #78716C; font-weight: 500;">Format:</td>
-            <td style="padding: 6px 0; font-weight: 700; color: #151817;">Virtual / Online (Accessible anywhere)</td>
-          </tr>
-          <tr>
-            <td style="padding: 6px 0; color: #78716C; font-weight: 500;">Investment:</td>
-            <td style="padding: 6px 0; font-weight: 700; color: #1B3629;">KSh 1,000 (Workbook included)</td>
-          </tr>
-        </table>
-      </div>
-
-      <!-- Step 2: Payment Instructions Card -->
-      <div style="background-color: #F3F7F4; border: 1.5px solid #2F5D47; border-radius: 16px; padding: 22px 20px; margin-bottom: 26px;">
-        <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: #1B3629; display: block; margin-bottom: 6px;">Step 2: Confirm Spot via M-Pesa Paybill</span>
-        <p style="font-size: 13.5px; color: #234837; margin-top: 0; margin-bottom: 14px;">
-          Your spot is tentatively reserved. To finalize your registration and receive early workbook access:
-        </p>
-        
-        <div style="background-color: #ffffff; border-radius: 12px; padding: 16px; border: 1px solid #D1E2D8; font-family: monospace; font-size: 14px; margin-bottom: 14px;">
-          <div style="margin-bottom: 8px; display: flex; justify-content: space-between;">
-            <span style="color: #65716C; font-family: -apple-system, sans-serif; font-size: 12px; text-transform: uppercase; font-weight: 600;">Paybill (Business No):</span>
-            <span style="font-size: 16px; color: #1B3629; font-weight: 800; font-family: monospace;">542542</span>
-          </div>
-          <div style="margin-bottom: 8px; display: flex; justify-content: space-between;">
-            <span style="color: #65716C; font-family: -apple-system, sans-serif; font-size: 12px; text-transform: uppercase; font-weight: 600;">Account Number:</span>
-            <span style="font-size: 16px; color: #1B3629; font-weight: 800; font-family: monospace;">02407742106150</span>
-          </div>
-          <div style="display: flex; justify-content: space-between;">
-            <span style="color: #65716C; font-family: -apple-system, sans-serif; font-size: 12px; text-transform: uppercase; font-weight: 600;">Amount:</span>
-            <span style="font-size: 16px; color: #1B3629; font-weight: 800; font-family: monospace;">KSh 1,000</span>
-          </div>
-        </div>
-
-        <p style="font-size: 12.5px; color: #234837; margin: 0; line-height: 1.5;">
-          📲 <strong>Quick steps on your phone:</strong> Lipa na M-Pesa &gt; Pay Bill &gt; Enter <strong>542542</strong> &gt; Account <strong>02407742106150</strong> &gt; Amount <strong>1,000</strong> &gt; Enter M-Pesa PIN.
-        </p>
-      </div>
-
-      <!-- Official WhatsApp Channel Invite -->
-      <div style="background-color: #F7F2EA; border: 1.5px solid #C96B4B; border-radius: 16px; padding: 22px 20px; margin-bottom: 26px; text-align: center;">
-        <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: #542F3A; display: block; margin-bottom: 6px;">
-          📢 Step 3: Official Community Broadcast
-        </span>
-        <h3 style="margin: 0 0 8px 0; font-size: 17px; font-weight: 700; color: #542F3A; font-family: Georgia, serif;">
-          Join The Reset WhatsApp Channel
-        </h3>
-        <p style="font-size: 13.5px; color: #54504B; margin: 0 0 16px 0; line-height: 1.5;">
-          Stay in motion throughout the 30 days! Receive daily morning reflection prompts, gathering reminders, and cohort updates.
-        </p>
-        <a href="https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B" target="_blank" style="display: inline-block; background-color: #25D366; color: #ffffff; text-decoration: none; padding: 13px 26px; border-radius: 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.3px; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);">
-          📢 Join The Reset WhatsApp Channel
+      <!-- Direct Action Links -->
+      <div style="text-align: center; margin-bottom: 24px;">
+        <a href="https://thereset.co.ke/companion" target="_blank" style="display: inline-block; background-color: #C96B4B; color: #ffffff; text-decoration: none; padding: 13px 26px; border-radius: 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.3px; margin: 4px;">
+          Enter MyReset Workspace
+        </a>
+        <a href="https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B" target="_blank" style="display: inline-block; background-color: #542F3A; color: #ffffff; text-decoration: none; padding: 13px 26px; border-radius: 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.3px; margin: 4px;">
+          Join WhatsApp Channel
         </a>
       </div>
 
-      <!-- WhatsApp Confirmation Action Button -->
-      <div style="text-align: center; margin-bottom: 28px;">
-        <a href="https://wa.me/254708649608?text=Hi!%20I%20have%20completed%20payment%20for%20The%20Reset%20%E2%80%94%20Q4%20Edition." target="_blank" style="display: inline-block; background-color: #542F3A; color: #ffffff; text-decoration: none; padding: 14px 26px; border-radius: 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(84, 47, 58, 0.25);">
-          💬 Send Payment Confirmation on WhatsApp
-        </a>
-        <p style="font-size: 12px; color: #78716C; margin-top: 10px; margin-bottom: 0;">
-          Or message us directly at <a href="tel:+254708649608" style="color: #542F3A; font-weight: 700;">+254 708 649 608</a> with any questions.
+      <!-- Gentle Support Footer -->
+      <div style="background-color: #F7F2EA; border-radius: 14px; padding: 16px 18px; text-align: center; margin-bottom: 24px; border: 1px solid #E2D9C8;">
+        <p style="font-size: 13px; color: #54504B; margin: 0 0 6px 0;">
+          Want to see what Annual Membership (KES 1,000/year) offers down the road?
         </p>
+        <a href="https://thereset.co.ke/membership" style="color: #542F3A; font-weight: 700; font-size: 13px; text-decoration: underline;">
+          Compare Free Access &amp; Annual Membership &rarr;
+        </a>
       </div>
 
       <!-- Inspiring Sign-off Footer -->
-      <div style="border-top: 1px solid #EAE3D8; padding-top: 24px; text-align: center;">
-        <p style="margin: 0 0 6px 0; font-family: Georgia, serif; font-size: 18px; font-style: italic; color: #1B3629; font-weight: 700;">
-          &ldquo;Don't start over. Start wiser.&rdquo;
+      <div style="border-top: 1px solid #E2D9C8; padding-top: 22px; text-align: center;">
+        <p style="margin: 0 0 6px 0; font-family: Georgia, serif; font-size: 17px; font-style: italic; color: #542F3A; font-weight: 700;">
+          &ldquo;A Space for Becoming. Your growth, in motion.&rdquo;
         </p>
-        <p style="margin: 0 0 16px 0; font-size: 13px; color: #65716C;">
-          Get ready for a month of breakthrough clarity, renewed confidence, and focused momentum.
-        </p>
-        <p style="margin: 0; font-size: 13px; color: #363E3B;">
-          With warmth, energy, and excitement,<br>
-          <strong style="color: #1B3629;">The Reset Team</strong><br>
-          <a href="mailto:thereset.startwiser@gmail.com" style="color: #2F5D47; text-decoration: none;">thereset.startwiser@gmail.com</a>
+        <p style="margin: 0; font-size: 13px; color: #54504B;">
+          With warmth and intention,<br>
+          <strong style="color: #542F3A;">The Reset Team</strong><br>
+          <a href="mailto:thereset.startwiser@gmail.com" style="color: #C96B4B; text-decoration: none;">thereset.startwiser@gmail.com</a> · WhatsApp: <a href="https://wa.me/254708649608" style="color: #542F3A; font-weight: 600;">+254 708 649 608</a>
         </p>
       </div>
 
@@ -382,6 +271,74 @@ export function buildWelcomeEmailContent(name: string, isTest = false) {
 </html>
 `;
 
+  return { subject, plainText, html };
+}
+
+export function buildAnnualMembershipConfirmedEmail(params: {
+  toName: string;
+  membershipStartDate?: string;
+  membershipExpiryDate?: string;
+  mpesaReference?: string;
+}) {
+  const firstName = params.toName ? params.toName.split(' ')[0] : 'there';
+  const startStr = params.membershipStartDate
+    ? new Date(params.membershipStartDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+    : new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const expiryStr = params.membershipExpiryDate
+    ? new Date(params.membershipExpiryDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+    : '1 Year from activation';
+  const subject = `Your Reset Annual Membership Is Active, ${firstName}`;
+
+  const plainText = [
+    `Dear ${params.toName || 'Member'},`,
+    ``,
+    `Congratulations — your Annual Membership payment has been verified and your official Annual Member status is now active.`,
+    ``,
+    `MEMBERSHIP SUMMARY`,
+    `• Status: Annual Member (Active)`,
+    `• Start Date: ${startStr}`,
+    `• Valid Until: ${expiryStr}`,
+    params.mpesaReference ? `• Verified M-Pesa Reference: ${params.mpesaReference}` : null,
+    `• Annual Programme Entitlement: 1 Seat in The 30-Day Reset Flagship Programme`,
+    `• MyReset Workspace Tier: Annual Member`,
+    `• Specialist Workshops: Eligible Member Discounts Active`,
+    ``,
+    `Open MyReset: https://thereset.co.ke/companion`,
+    `Explore Programmes: https://thereset.co.ke/programmes`,
+    ``,
+    `With warmth,`,
+    `The Reset Team`,
+    `thereset.startwiser@gmail.com`,
+  ]
+    .filter(Boolean)
+    .join('\r\n');
+
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${subject}</title></head>
+<body style="margin: 0; padding: 28px 12px; background-color: #F7F2EA; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #292725;">
+  <div style="max-width: 580px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; border: 1px solid #E2D9C8; overflow: hidden;">
+    <div style="background-color: #542F3A; padding: 34px 26px; text-align: center; color: #ffffff;">
+      <span style="display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #D8B985; margin-bottom: 6px;">Official Annual Membership</span>
+      <h1 style="margin: 0; font-size: 24px; font-family: Georgia, serif; color: #ffffff;">Membership Verified &amp; Active</h1>
+    </div>
+    <div style="padding: 28px 24px;">
+      <p style="font-size: 16px; color: #542F3A; font-weight: 700; margin-top: 0;">Thank you, ${firstName}.</p>
+      <p style="font-size: 14px; color: #292725; line-height: 1.6;">Your KES 1,000 Annual Membership contribution has been verified. Your official member status and full annual entitlements are now active.</p>
+      <table style="width: 100%; font-size: 13.5px; background-color: #F7F2EA; border: 1px solid #E2D9C8; border-collapse: collapse; margin: 20px 0;">
+        <tr><td style="padding: 10px 14px; border-bottom: 1px solid #E2D9C8; color: #54504B; font-weight: 600;">Status</td><td style="padding: 10px 14px; border-bottom: 1px solid #E2D9C8; color: #542F3A; font-weight: 700;">Annual Member</td></tr>
+        <tr><td style="padding: 10px 14px; border-bottom: 1px solid #E2D9C8; color: #54504B; font-weight: 600;">Start Date</td><td style="padding: 10px 14px; border-bottom: 1px solid #E2D9C8;">${startStr}</td></tr>
+        <tr><td style="padding: 10px 14px; border-bottom: 1px solid #E2D9C8; color: #54504B; font-weight: 600;">Expiry Date</td><td style="padding: 10px 14px; border-bottom: 1px solid #E2D9C8;">${expiryStr}</td></tr>
+        <tr><td style="padding: 10px 14px; color: #54504B; font-weight: 600;">30-Day Reset Entitlement</td><td style="padding: 10px 14px; font-weight: 700; color: #C96B4B;">1 Annual Cohort Seat Included</td></tr>
+      </table>
+      <div style="text-align: center; margin-top: 22px;">
+        <a href="https://thereset.co.ke/companion" style="display: inline-block; background-color: #C96B4B; color: #ffffff; text-decoration: none; padding: 13px 26px; border-radius: 12px; font-size: 14px; font-weight: 700;">Open MyReset Membership Hub</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
   return { subject, plainText, html };
 }
 
@@ -401,33 +358,31 @@ export function buildCompanionReminderEmail(params: {
   const isTest = Boolean(params.isTest);
 
   const subject = isTest
-    ? `🌿 Test Reminder: Your Next Step on The Reset Companion (${actionTitle})`
-    : `🌿 Next Step: "${actionTitle}" — The Reset Companion`;
+    ? `Test Reminder: Your Next Step on MyReset (${actionTitle})`
+    : `Next Step: "${actionTitle}" — MyReset`;
 
   const plainText = [
     `Dear ${params.toName || 'Participant'},`,
     ``,
     isTest
-      ? `This is a test notification confirming your email reminder preferences are active on The Reset Companion.`
-      : `Here is your chosen next action to keep your momentum going on The Reset Companion.`,
+      ? `This is a test notification confirming your email reminder preferences are active on MyReset.`
+      : `Here is your chosen next action to keep your momentum going on MyReset.`,
     ``,
     `------------------------------------------------------------`,
-    `🎯 YOUR NEXT STEP`,
+    `YOUR NEXT STEP`,
     `------------------------------------------------------------`,
     `Action: ${actionTitle}`,
     `Target Due: ${dueDate}`,
     `Supporting Goal: ${goalTitle} (${category})`,
     ``,
-    `"Don't start over. Start wiser. Continuity over perfection."`,
+    `"A space for becoming. Your growth, in motion."`,
     ``,
     `------------------------------------------------------------`,
-    `Open your personal companion dashboard to mark this step complete, reschedule, or break it into an easier micro-step:`,
-    `https://thereset.startwiser.com/companion`,
-    ``,
-    `Remember: If you missed a target, there is zero guilt or punishment. Adjust the date or size of the step, and keep moving forward with kindness.`,
+    `Open your personal MyReset workspace to mark this step complete, reschedule, or break it into an easier micro-step:`,
+    `https://thereset.co.ke/companion`,
     ``,
     `Warm regards,`,
-    `The Reset Companion Team`,
+    `The Reset Team`,
     `thereset.startwiser@gmail.com`,
   ].join('\r\n');
 
@@ -439,68 +394,68 @@ export function buildCompanionReminderEmail(params: {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${subject}</title>
 </head>
-<body style="margin: 0; padding: 28px 12px; background-color: #FAF8F5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #151817; line-height: 1.65; -webkit-font-smoothing: antialiased;">
-  <div style="max-width: 580px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; border: 1px solid #EAE3D8; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(27, 54, 41, 0.08);">
+<body style="margin: 0; padding: 28px 12px; background-color: #F7F2EA; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #292725; line-height: 1.65; -webkit-font-smoothing: antialiased;">
+  <div style="max-width: 580px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; border: 1px solid #E2D9C8; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(84, 47, 58, 0.08);">
     
     <!-- Top Brand Header -->
-    <div style="background-color: #1B3629; background: linear-gradient(135deg, #13241C 0%, #1B3629 60%, #234837 100%); padding: 32px 24px; text-align: center; color: #ffffff;">
-      <span style="display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #DFCA9B; margin-bottom: 6px;">The Reset Companion</span>
+    <div style="background-color: #542F3A; background: linear-gradient(135deg, #2E171E 0%, #542F3A 60%, #3E212A 100%); padding: 32px 24px; text-align: center; color: #ffffff;">
+      <span style="display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #D8B985; margin-bottom: 6px;">MyReset Digital Environment</span>
       <h1 style="margin: 0 0 6px 0; font-size: 22px; font-weight: 700; font-family: Georgia, 'Times New Roman', serif; line-height: 1.3; color: #ffffff;">Your Daily Step &amp; Progress</h1>
-      <p style="margin: 0; font-size: 13px; color: #D1FAE5; font-style: italic;">&ldquo;Don't start over. Start wiser.&rdquo;</p>
+      <p style="margin: 0; font-size: 13px; color: #E9BBA7; font-style: italic;">&ldquo;A space for becoming. Your growth, in motion.&rdquo;</p>
     </div>
 
     <!-- Body Container -->
     <div style="padding: 28px 24px;">
       
-      <p style="font-size: 16px; margin: 0 0 12px 0; font-weight: 700; color: #151817;">
+      <p style="font-size: 16px; margin: 0 0 12px 0; font-weight: 700; color: #542F3A;">
         Hello ${firstName},
       </p>
-      <p style="font-size: 14px; color: #363E3B; margin: 0 0 20px 0;">
+      <p style="font-size: 14px; color: #54504B; margin: 0 0 20px 0;">
         ${
           isTest
-            ? '✨ <strong>Your reminder is working!</strong> This is a test notification confirming that your email reminder preferences are active and connected.'
-            : 'Here is your chosen next action to help you maintain momentum and gentle accountability today:'
+            ? '<strong>Your reminder is active.</strong> This is a test notification confirming that your email reminder preferences are connected.'
+            : 'Here is your chosen next action to help you maintain intentional momentum today:'
         }
       </p>
 
       <!-- Prominent Next Step Card -->
-      <div style="background-color: #FAF8F5; border: 2px solid #1B3629; border-radius: 16px; padding: 22px 20px; margin-bottom: 24px;">
+      <div style="background-color: #F7F2EA; border: 2px solid #542F3A; border-radius: 16px; padding: 22px 20px; margin-bottom: 24px;">
         <div style="margin-bottom: 10px;">
-          <span style="display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; background-color: #1B3629; color: #ffffff; padding: 3px 8px; border-radius: 999px;">
+          <span style="display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; background-color: #542F3A; color: #ffffff; padding: 3px 8px; border-radius: 999px;">
             My Next Step
           </span>
-          <span style="display: inline-block; font-size: 11px; font-weight: 600; color: #525B56; margin-left: 8px;">
+          <span style="display: inline-block; font-size: 11px; font-weight: 600; color: #54504B; margin-left: 8px;">
             Target: <strong>${dueDate}</strong>
           </span>
         </div>
 
-        <h2 style="margin: 0 0 12px 0; font-size: 20px; font-weight: 700; font-family: Georgia, serif; color: #151817; line-height: 1.35;">
+        <h2 style="margin: 0 0 12px 0; font-size: 20px; font-weight: 700; font-family: Georgia, serif; color: #292725; line-height: 1.35;">
           ${actionTitle}
         </h2>
 
-        <div style="font-size: 13px; color: #525B56; padding-top: 10px; border-top: 1px solid #EAE3D8;">
-          <span style="color: #79837E;">Supports Goal:</span>
-          <strong style="color: #1B3629;"> ${goalTitle}</strong>
-          <span style="font-size: 11px; color: #79837E;"> (${category})</span>
+        <div style="font-size: 13px; color: #54504B; padding-top: 10px; border-top: 1px solid #E2D9C8;">
+          <span style="color: #7A756F;">Supports Goal:</span>
+          <strong style="color: #542F3A;"> ${goalTitle}</strong>
+          <span style="font-size: 11px; color: #7A756F;"> (${category})</span>
         </div>
       </div>
 
       <!-- Action Button -->
       <div style="text-align: center; margin-bottom: 24px;">
-        <a href="https://thereset.startwiser.com/companion" style="display: inline-block; background-color: #1B3629; color: #ffffff; text-decoration: none; padding: 13px 28px; border-radius: 12px; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
-          Open Companion Dashboard &rarr;
+        <a href="https://thereset.co.ke/companion" style="display: inline-block; background-color: #C96B4B; color: #ffffff; text-decoration: none; padding: 13px 28px; border-radius: 12px; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+          Open MyReset Workspace &rarr;
         </a>
       </div>
 
       <!-- Gentle Guidance -->
-      <div style="background-color: #F4EFEB; border-radius: 12px; padding: 14px 16px; margin-bottom: 24px; font-size: 12.5px; color: #4B5551; line-height: 1.55;">
-        <strong style="color: #1B3629;">Need to adjust?</strong>
-        If today feels too full or you encounter friction, you do not need to push through exhaustion. Open the Companion to <em>move the step to another day</em>, <em>make it smaller</em>, or flag for support.
+      <div style="background-color: #FAEDE7; border-radius: 12px; padding: 14px 16px; margin-bottom: 24px; font-size: 12.5px; color: #54504B; line-height: 1.55;">
+        <strong style="color: #542F3A;">Need to adjust?</strong>
+        Open MyReset to move the step to another day, make it smaller, or invite accountability support.
       </div>
 
-      <div style="border-top: 1px solid #EAE3D8; padding-top: 18px; font-size: 12px; color: #79837E; line-height: 1.5;">
-        You received this notification because email reminders are enabled on your Reset Companion profile.
-        To adjust your reminder frequency, time of day, or channels, update your <a href="https://thereset.startwiser.com/companion#account" style="color: #1B3629; text-decoration: underline;">Account &amp; Privacy settings</a>.
+      <div style="border-top: 1px solid #E2D9C8; padding-top: 18px; font-size: 12px; color: #7A756F; line-height: 1.5;">
+        You received this notification because email reminders are enabled on your MyReset profile.
+        Adjust your preferences anytime under <a href="https://thereset.co.ke/companion#account" style="color: #542F3A; text-decoration: underline;">Account &amp; Privacy settings</a>.
       </div>
     </div>
 
@@ -516,102 +471,183 @@ export function buildOrganizerAlertEmailContent(payload: {
   registrantName?: string;
   registrantEmail?: string;
   registrantPhone?: string;
+  interestArea?: string;
   registrationId?: string;
   registeredAt?: string;
 }) {
-  const registrantName = payload.registrantName || 'New Registrant';
+  const registrantName = payload.registrantName || 'New Participant';
   const registrantEmail = payload.registrantEmail || 'No email provided';
   const registrantPhone = payload.registrantPhone || 'No phone provided';
+  const interestArea = payload.interestArea || 'General Community Discovery';
   const registrationId = payload.registrationId || 'N/A';
   const timeFormatted = payload.registeredAt || new Date().toLocaleString('en-KE', { timeZone: 'Africa/Nairobi' });
-  const subject = `🔔 New 30-Day Reset Registration: ${registrantName}`;
+  const subject = `New Free Community Registration: ${registrantName}`;
 
   const plainText = [
-    `NEW 30-DAY RESET REGISTRATION RECEIVED`,
-    `=====================================`,
+    `NEW FREE COMMUNITY PARTICIPANT — THE RESET`,
+    `==========================================`,
     ``,
     `Participant Name: ${registrantName}`,
     `Email: ${registrantEmail}`,
     `WhatsApp / Phone: ${registrantPhone}`,
+    `Interest Area: ${interestArea}`,
+    `Lifecycle Status: community_participant (Free Access Active)`,
     `Registration ID: ${registrationId}`,
     `Timestamp: ${timeFormatted}`,
     ``,
-    `Payment Details Given to Registrant:`,
-    `- Paybill: 542542`,
-    `- Account Number: 02407742106150`,
-    `- Amount: KES 1,000`,
-    `- WhatsApp Channel: https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B`,
-    ``,
-    `Open the Admin Portal to view details:`,
+    `Open the Admin Portal to view participants:`,
     `https://thereset.co.ke/admin`,
   ].join('\r\n');
 
   const html = `
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>${subject}</title>
-</head>
+<head><meta charset="utf-8"><title>${subject}</title></head>
 <body style="margin: 0; padding: 24px 12px; background-color: #F7F2EA; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #292725;">
   <div style="max-width: 580px; margin: 0 auto; background-color: #ffffff; border-radius: 18px; border: 1px solid #E2D9C8; overflow: hidden; box-shadow: 0 10px 25px rgba(84, 47, 58, 0.08);">
-    
     <div style="background-color: #542F3A; padding: 28px 24px; text-align: left; color: #ffffff;">
-      <span style="display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #E9BBA7; margin-bottom: 6px;">New Member Registration</span>
+      <span style="display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #E9BBA7; margin-bottom: 6px;">Experience-First Registration · Free Access</span>
       <h1 style="margin: 0; font-size: 22px; font-weight: 800; font-family: Georgia, serif; line-height: 1.3; color: #ffffff;">
-        ${registrantName} has registered for The Reset
+        ${registrantName} joined The Reset Community
       </h1>
     </div>
-
     <div style="padding: 28px 24px;">
       <p style="font-size: 14px; color: #54504B; margin: 0 0 20px 0;">
-        A new participant has just completed the registration form for the <strong>30-Day Reset (starting 15 November 2026)</strong>.
+        A new participant has completed free community registration (status: <strong>community_participant</strong>). No payment was requested upfront.
       </p>
-
       <table style="width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 24px; background-color: #F7F2EA; border-radius: 12px; overflow: hidden; border: 1px solid #E2D9C8;">
-        <tr>
-          <td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B; width: 140px;">Full Name</td>
-          <td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 700; color: #542F3A;">${registrantName}</td>
-        </tr>
-        <tr>
-          <td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B;">Email Address</td>
-          <td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #292725;">
-            <a href="mailto:${registrantEmail}" style="color: #C96B4B; text-decoration: none;">${registrantEmail}</a>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B;">WhatsApp / Phone</td>
-          <td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #292725;">
-            <a href="https://wa.me/${registrantPhone.replace(/[^0-9]/g, '')}" target="_blank" style="color: #25D366; text-decoration: none; font-weight: 700;">
-              ${registrantPhone} 💬
-            </a>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B;">Registration Time</td>
-          <td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; color: #292725;">${timeFormatted}</td>
-        </tr>
-        <tr>
-          <td style="padding: 12px 16px; font-weight: 600; color: #54504B;">Expected Payment</td>
-          <td style="padding: 12px 16px; font-weight: 700; color: #542F3A;">KES 1,000 (Paybill: 542542 / Acc: 02407742106150)</td>
-        </tr>
+        <tr><td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B; width: 140px;">Full Name</td><td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 700; color: #542F3A;">${registrantName}</td></tr>
+        <tr><td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B;">Email Address</td><td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8;"><a href="mailto:${registrantEmail}" style="color: #C96B4B; text-decoration: none;">${registrantEmail}</a></td></tr>
+        <tr><td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B;">WhatsApp / Phone</td><td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8;"><a href="https://wa.me/${registrantPhone.replace(/[^0-9]/g, '')}" target="_blank" style="color: #C96B4B; text-decoration: none; font-weight: 700;">${registrantPhone}</a></td></tr>
+        <tr><td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B;">Area of Interest</td><td style="padding: 12px 16px; border-bottom: 1px solid #E2D9C8; color: #542F3A; font-weight: 600;">${interestArea}</td></tr>
+        <tr><td style="padding: 12px 16px; font-weight: 600; color: #54504B;">Registration Time</td><td style="padding: 12px 16px; color: #292725;">${timeFormatted}</td></tr>
       </table>
-
       <div style="text-align: center; margin: 26px 0;">
-        <a href="https://thereset.co.ke/admin" target="_blank" style="display: inline-block; background-color: #542F3A; color: #ffffff; text-decoration: none; padding: 12px 26px; border-radius: 12px; font-size: 13.5px; font-weight: 700;">
-          Open Admin Dashboard
-        </a>
+        <a href="https://thereset.co.ke/admin" target="_blank" style="display: inline-block; background-color: #542F3A; color: #ffffff; text-decoration: none; padding: 12px 26px; border-radius: 12px; font-size: 13.5px; font-weight: 700;">Open Admin Dashboard</a>
       </div>
-    </div>
-
-    <div style="border-top: 1px solid #E2D9C8; padding: 16px 24px; text-align: center; font-size: 11px; color: #8A857D;">
-      Automated organizer notification dispatched by The Reset Registration System.
     </div>
   </div>
 </body>
-</html>
-  `;
+</html>`;
 
+  return { subject, plainText, html };
+}
+
+export function buildOrganizerPaymentAlertContent(payload: {
+  registrantName?: string;
+  registrantEmail?: string;
+  registrantPhone?: string;
+  mpesaReference?: string;
+  transactionId?: string;
+  transactionType?: 'upgrade' | 'renewal';
+}) {
+  const registrantName = payload.registrantName || 'Participant';
+  const registrantEmail = payload.registrantEmail || 'No email';
+  const mpesaReference = payload.mpesaReference || 'Pending Code';
+  const txId = payload.transactionId || 'N/A';
+  const txType = payload.transactionType === 'renewal' ? 'Renewal' : 'Voluntary Upgrade';
+  const subject = `Membership Payment Verification Needed: ${registrantName} (${mpesaReference})`;
+
+  const plainText = [
+    `ANNUAL MEMBERSHIP PAYMENT SUBMITTED FOR VERIFICATION`,
+    `Participant: ${registrantName} (${registrantEmail})`,
+    `Phone: ${payload.registrantPhone || 'N/A'}`,
+    `Type: ${txType}`,
+    `M-Pesa Reference: ${mpesaReference}`,
+    `Transaction ID: ${txId}`,
+    `Amount: KES 1,000`,
+    ``,
+    `Verify & activate in Admin Dashboard: https://thereset.co.ke/admin`,
+  ].join('\r\n');
+
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>${subject}</title></head>
+<body style="margin: 0; padding: 24px 12px; background-color: #F7F2EA; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #292725;">
+  <div style="max-width: 580px; margin: 0 auto; background-color: #ffffff; border-radius: 18px; border: 1px solid #E2D9C8; overflow: hidden;">
+    <div style="background-color: #542F3A; padding: 26px 24px; color: #ffffff;">
+      <span style="display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #D8B985; margin-bottom: 6px;">Payment Verification Required · KES 1,000</span>
+      <h1 style="margin: 0; font-size: 20px; font-family: Georgia, serif; color: #ffffff;">${registrantName} submitted ${txType} M-Pesa Reference</h1>
+    </div>
+    <div style="padding: 24px;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px; background-color: #F7F2EA; border: 1px solid #E2D9C8; margin-bottom: 20px;">
+        <tr><td style="padding: 10px 14px; border-bottom: 1px solid #E2D9C8; font-weight: 600;">Participant</td><td style="padding: 10px 14px; border-bottom: 1px solid #E2D9C8;">${registrantName} (${registrantEmail})</td></tr>
+        <tr><td style="padding: 10px 14px; border-bottom: 1px solid #E2D9C8; font-weight: 600;">M-Pesa Code</td><td style="padding: 10px 14px; border-bottom: 1px solid #E2D9C8; font-family: monospace; font-weight: 700; color: #C96B4B;">${mpesaReference}</td></tr>
+        <tr><td style="padding: 10px 14px; border-bottom: 1px solid #E2D9C8; font-weight: 600;">Amount</td><td style="padding: 10px 14px; border-bottom: 1px solid #E2D9C8;">KES 1,000 / year</td></tr>
+        <tr><td style="padding: 10px 14px; font-weight: 600;">Transaction ID</td><td style="padding: 10px 14px; font-family: monospace;">${txId}</td></tr>
+      </table>
+      <div style="text-align: center;">
+        <a href="https://thereset.co.ke/admin" target="_blank" style="display: inline-block; background-color: #C96B4B; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 12px; font-size: 13.5px; font-weight: 700;">Review &amp; Verify in Admin Portal</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+  return { subject, plainText, html };
+}
+
+export function buildInstitutionalInquiryAlertContent(payload: {
+  organisationName?: string;
+  organisationType?: string;
+  contactPerson?: string;
+  inquiryEmail?: string;
+  inquiryPhone?: string;
+  focusArea?: string;
+  inquiryMessage?: string;
+  inquiryId?: string;
+}) {
+  const organisationName = payload.organisationName || 'Individual Inquiry';
+  const organisationType = payload.organisationType || 'General';
+  const contactPerson = payload.contactPerson || 'Inquirer';
+  const inquiryEmail = payload.inquiryEmail || 'No email';
+  const inquiryPhone = payload.inquiryPhone || 'Not provided';
+  const focusArea = payload.focusArea || 'General';
+  const inquiryMessage = payload.inquiryMessage || '';
+  const inquiryId = payload.inquiryId || 'N/A';
+
+  const subject = `Institutional / General Inquiry: ${organisationName} (${organisationType})`;
+  const plainText = [
+    `NEW INSTITUTIONAL / CONTACT INQUIRY — THE RESET`,
+    `Inquiry ID: ${inquiryId}`,
+    `Organisation: ${organisationName}`,
+    `Category: ${organisationType}`,
+    `Focus Area: ${focusArea}`,
+    `Contact Person: ${contactPerson}`,
+    `Email: ${inquiryEmail}`,
+    `Phone / WhatsApp: ${inquiryPhone}`,
+    ``,
+    `Message:`,
+    inquiryMessage,
+  ].join('\r\n');
+
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>${subject}</title></head>
+<body style="margin: 0; padding: 24px 12px; background-color: #F7F2EA; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #292725;">
+  <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 18px; border: 1px solid #E2D9C8; overflow: hidden;">
+    <div style="background-color: #542F3A; padding: 26px 24px; color: #ffffff;">
+      <span style="display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #E9BBA7; margin-bottom: 6px;">The Reset · Institutional Services &amp; Contact</span>
+      <h1 style="margin: 0; font-size: 21px; font-weight: 700; font-family: Georgia, serif; color: #ffffff;">New Inquiry from ${contactPerson}</h1>
+    </div>
+    <div style="padding: 24px;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 20px; background-color: #F7F2EA; border: 1px solid #E2D9C8;">
+        <tr><td style="padding: 10px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B;">Organisation</td><td style="padding: 10px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 700; color: #542F3A;">${organisationName}</td></tr>
+        <tr><td style="padding: 10px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B;">Category</td><td style="padding: 10px 16px; border-bottom: 1px solid #E2D9C8;">${organisationType}</td></tr>
+        <tr><td style="padding: 10px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B;">Focus Area</td><td style="padding: 10px 16px; border-bottom: 1px solid #E2D9C8; color: #C96B4B; font-weight: 600;">${focusArea}</td></tr>
+        <tr><td style="padding: 10px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B;">Contact Person</td><td style="padding: 10px 16px; border-bottom: 1px solid #E2D9C8;">${contactPerson}</td></tr>
+        <tr><td style="padding: 10px 16px; border-bottom: 1px solid #E2D9C8; font-weight: 600; color: #54504B;">Email</td><td style="padding: 10px 16px; border-bottom: 1px solid #E2D9C8;"><a href="mailto:${inquiryEmail}" style="color: #C96B4B; text-decoration: none;">${inquiryEmail}</a></td></tr>
+        <tr><td style="padding: 10px 16px; font-weight: 600; color: #54504B;">Phone</td><td style="padding: 10px 16px;">${inquiryPhone}</td></tr>
+      </table>
+      <div style="background-color: #FAEDE7; border: 1px solid #E9BBA7; border-radius: 12px; padding: 16px;">
+        <span style="display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: #542F3A; margin-bottom: 6px;">Message</span>
+        <p style="margin: 0; font-size: 14px; color: #292725; white-space: pre-line;">${inquiryMessage}</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
   return { subject, plainText, html };
 }
 
@@ -625,13 +661,50 @@ export async function sendTransactionalEmail(
   let text = payload.text;
   let html = payload.html;
 
-  if (type === 'organizer_registration_alert') {
+  if (type === 'institutional_inquiry_alert') {
+    const generated = buildInstitutionalInquiryAlertContent({
+      organisationName: payload.organisationName,
+      organisationType: payload.organisationType,
+      contactPerson: payload.contactPerson || toName,
+      inquiryEmail: payload.inquiryEmail,
+      inquiryPhone: payload.inquiryPhone,
+      focusArea: payload.focusArea,
+      inquiryMessage: payload.inquiryMessage,
+      inquiryId: payload.inquiryId,
+    });
+    subject = subject || generated.subject;
+    text = text || generated.plainText;
+    html = html || generated.html;
+  } else if (type === 'organizer_registration_alert') {
     const generated = buildOrganizerAlertEmailContent({
       registrantName: payload.registrantName || toName,
       registrantEmail: payload.registrantEmail,
       registrantPhone: payload.registrantPhone,
+      interestArea: payload.interestArea,
       registrationId: payload.registrationId,
       registeredAt: payload.registeredAt,
+    });
+    subject = subject || generated.subject;
+    text = text || generated.plainText;
+    html = html || generated.html;
+  } else if (type === 'organizer_payment_alert') {
+    const generated = buildOrganizerPaymentAlertContent({
+      registrantName: payload.registrantName || toName,
+      registrantEmail: payload.registrantEmail,
+      registrantPhone: payload.registrantPhone,
+      mpesaReference: payload.mpesaReference,
+      transactionId: payload.transactionId,
+      transactionType: payload.transactionType,
+    });
+    subject = subject || generated.subject;
+    text = text || generated.plainText;
+    html = html || generated.html;
+  } else if (type === 'annual_membership_confirmed') {
+    const generated = buildAnnualMembershipConfirmedEmail({
+      toName,
+      membershipStartDate: payload.membershipStartDate,
+      membershipExpiryDate: payload.membershipExpiryDate,
+      mpesaReference: payload.mpesaReference,
     });
     subject = subject || generated.subject;
     text = text || generated.plainText;
@@ -648,14 +721,20 @@ export async function sendTransactionalEmail(
     subject = subject || generated.subject;
     text = text || generated.plainText;
     html = html || generated.html;
-  } else if (type === 'registration_confirmation' || type === 'welcome' || !subject || (!html && !text)) {
+  } else if (
+    type === 'registration_confirmation' ||
+    type === 'free_welcome' ||
+    type === 'welcome' ||
+    !subject ||
+    (!html && !text)
+  ) {
     const generated = buildWelcomeEmailContent(toName, isTest || type === 'test');
     subject = subject || generated.subject;
     text = text || generated.plainText;
     html = html || generated.html;
   }
 
-  subject = String(subject || 'Welcome to The Reset — Your 30-Day Guided Journey');
+  subject = String(subject || 'Welcome to The Reset — Your Free Community Access');
 
   // Hard timeout guard (8.5s) to guarantee response before Vercel's 10-second limit
   const timeoutPromise = new Promise<{ success: boolean; error: string }>((resolve) => {

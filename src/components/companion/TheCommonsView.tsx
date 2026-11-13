@@ -150,7 +150,7 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
       case 'read':
         return 'bg-blue-50 text-blue-800 border-blue-200';
       case 'explore':
-        return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        return 'bg-[#FAF5EB] text-[#542F3A] border-[#D8B985]';
     }
   };
 
@@ -459,7 +459,7 @@ export const TheCommonsView: React.FC<TheCommonsViewProps> = ({
                 onClick={() => handleToggleBookmark(selectedResource.id)}
                 className={`px-4 py-2.5 rounded-xl border text-xs font-semibold uppercase tracking-wider flex items-center gap-2 cursor-pointer transition-colors ${
                   selectedResource.isBookmarked
-                    ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                    ? 'border-[#C96B4B] bg-[#FAEDE7] text-[#542F3A]'
                     : 'border-stone-300 bg-white text-stone-700'
                 }`}
               >

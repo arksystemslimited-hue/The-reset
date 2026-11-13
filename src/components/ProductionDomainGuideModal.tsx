@@ -95,8 +95,8 @@ export const ProductionDomainGuideModal: React.FC<ProductionDomainGuideModalProp
               </span>
             </div>
             {isCurrentProduction ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FAEDE7] text-[#542F3A] border border-[#E9BBA7]">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#C96B4B]" />
                 Production Domain Active
               </span>
             ) : (
@@ -148,8 +148,8 @@ export const ProductionDomainGuideModal: React.FC<ProductionDomainGuideModalProp
               >
                 {copiedKey === 'domain' ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    <span className="text-emerald-700">Copied</span>
+                    <Check className="w-3.5 h-3.5 text-[#C96B4B]" />
+                    <span className="text-[#542F3A]">Copied</span>
                   </>
                 ) : (
                   <>
@@ -201,7 +201,7 @@ export const ProductionDomainGuideModal: React.FC<ProductionDomainGuideModalProp
                   className="p-1.5 rounded hover:bg-stone-200/60 text-stone-600"
                   title="Copy email"
                 >
-                  {copiedKey === 'user' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedKey === 'user' ? <Check className="w-3.5 h-3.5 text-[#C96B4B]" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
               </div>
 

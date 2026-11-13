@@ -13,11 +13,41 @@ export type GoalPrivacy = 'private' | 'circle' | 'team';
 export type GoalStatus = 'active' | 'paused' | 'completed' | 'archived';
 export type PriorityStatus = 'not_started' | 'in_progress' | 'needs_support' | 'completed';
 
+export type UserLifecycleStatus =
+  | 'registered'
+  | 'community_participant'
+  | 'pending_payment'
+  | 'annual_member'
+  | 'membership_expired';
+
 export type EnrolmentStatus =
   | 'FREE_MEMBER'
   | 'ENROLLED_INDIVIDUAL'
   | 'ENROLLED_TEAM'
   | 'FACILITATOR';
+
+export interface ProgrammeEntitlement {
+  thirtyDayResetRemaining: number;
+  myResetTier: 'introductory' | 'annual_member';
+  specialistDiscountEligible: boolean;
+}
+
+export interface PaymentTransaction {
+  txId: string;
+  participantId: string;
+  email: string;
+  displayName?: string;
+  amount: number;
+  currency: 'KES';
+  method: 'mpesa_paybill';
+  mpesaReference: string;
+  status: 'pending_payment' | 'verified' | 'rejected';
+  type: 'upgrade' | 'renewal';
+  notes?: string;
+  createdAt: string;
+  verifiedAt?: string | null;
+  verifiedBy?: string | null;
+}
 
 export interface UserProfileData {
   userId: string;
@@ -25,6 +55,13 @@ export interface UserProfileData {
   email: string;
   track: ProgrammeTrack;
   cohort: string;
+  membershipStatus?: UserLifecycleStatus;
+  communityAccessActive?: boolean;
+  interestArea?: string;
+  membershipStartDate?: string | null;
+  membershipExpiryDate?: string | null;
+  pendingPaymentRef?: string | null;
+  entitlements?: ProgrammeEntitlement;
   enrolmentStatus?: EnrolmentStatus;
   bio?: string;
   interests?: string[];

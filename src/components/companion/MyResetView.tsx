@@ -167,7 +167,7 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
                       onClick={() => onUpdateGoalStatus(goal.id, 'active')}
                       title="Resume Goal"
                       type="button"
-                      className="p-2 rounded-lg text-stone-400 hover:text-emerald-700 hover:bg-emerald-50 cursor-pointer"
+                      className="p-2 rounded-lg text-stone-400 hover:text-[#C96B4B] hover:bg-[#FAEDE7] cursor-pointer"
                     >
                       <PlayCircle className="w-4 h-4" />
                     </button>
@@ -232,7 +232,7 @@ export const MyResetView: React.FC<MyResetViewProps> = ({
                           onClick={() => onToggleActionComplete(act.id)}
                           className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 cursor-pointer ${
                             act.completed
-                              ? 'border-emerald-600 bg-emerald-600 text-white'
+                              ? 'border-[#C96B4B] bg-[#C96B4B] text-white'
                               : 'border-stone-300 hover:border-[#C96B4B]'
                           }`}
                         >

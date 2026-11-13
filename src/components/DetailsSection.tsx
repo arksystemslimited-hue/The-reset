@@ -43,7 +43,7 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({ onReserveClick }
     <section id="details" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-white border-t border-stone-200 scroll-mt-20">
       <div className="max-w-3xl mx-auto text-center">
         {/* Section Kicker */}
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#2F5D47] mb-3">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C96B4B] mb-3">
           Key Particulars
         </p>
 

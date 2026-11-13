@@ -27,6 +27,8 @@ import { OurResetView } from './OurResetView';
 import { TheCommonsView } from './TheCommonsView';
 import { ManageCommunityModal } from '../ManageCommunityModal';
 import { MemberSubmissionModal } from '../MemberSubmissionModal';
+import heroCircleImg from '../../assets/images/hero_african_circle_gathering_1793616419589.jpg';
+import gatheringSalonImg from '../../assets/images/gatherings_african_community_salon_1793616419976.jpg';
 import {
   Users,
   Calendar,
@@ -447,7 +449,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                 {/* 16:9 Cover Image */}
                 <div className="relative aspect-video w-full bg-stone-100 overflow-hidden">
                   <img
-                    src={item.coverImage || 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80'}
+                    src={item.coverImage || heroCircleImg}
                     alt={item.name}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                     loading="lazy"
@@ -511,13 +513,13 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                         type="button"
                         className={`px-4 py-2 rounded-xl text-xs font-bold tracking-wider uppercase transition-all cursor-pointer flex items-center gap-1.5 ${
                           item.isMember
-                            ? 'bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100'
+                            ? 'bg-[#FAEDE7] border border-[#E9BBA7] text-[#542F3A] hover:bg-[#E9BBA7]/40'
                             : 'bg-[#C96B4B] hover:bg-[#B05537] text-white shadow-2xs'
                         }`}
                       >
                         {item.isMember ? (
                           <>
-                            <UserCheck className="w-3.5 h-3.5 text-emerald-700" />
+                            <UserCheck className="w-3.5 h-3.5 text-[#C96B4B]" />
                             <span>Joined</span>
                           </>
                         ) : (
@@ -609,7 +611,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                   {/* Event Cover Image */}
                   <div className="relative aspect-video w-full bg-stone-100 overflow-hidden">
                     <img
-                      src={g.coverImage || 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=1200&q=80'}
+                      src={g.coverImage || gatheringSalonImg}
                       alt={g.title}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                       loading="lazy"
@@ -667,8 +669,8 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
 
                       <div className="flex items-center gap-2">
                         {g.isUserRsvpd ? (
-                          <span className="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold flex items-center gap-1 border border-emerald-300">
-                            <Check className="w-3 h-3" />
+                          <span className="px-3 py-1.5 rounded-xl bg-[#FAEDE7] text-[#542F3A] text-xs font-bold flex items-center gap-1 border border-[#E9BBA7]">
+                            <Check className="w-3 h-3 text-[#C96B4B]" />
                             <span>Attending</span>
                           </span>
                         ) : g.isWaitlisted ? (
@@ -793,10 +795,10 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
             </div>
 
             {selectedGathering.virtualLink && selectedGathering.isUserRsvpd && (
-              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs mb-6 flex items-center justify-between">
+              <div className="p-4 rounded-2xl bg-[#FAEDE7] border border-[#E9BBA7] text-[#542F3A] text-xs mb-6 flex items-center justify-between">
                 <div>
                   <span className="font-bold block">Room Link Unlocked</span>
-                  <p className="text-[11px] text-emerald-700">Google Meet room active 10 min before start.</p>
+                  <p className="text-[11px] text-[#54504B]">Live session room active 10 min before start.</p>
                 </div>
                 <a
                   href={selectedGathering.virtualLink}

@@ -225,10 +225,10 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
             Flagship Cohort
           </span>
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white mb-2">
-            Ready to experience The 30-Day Reset?
+            Start with The Reset, then step into The 30-Day Reset.
           </h2>
           <p className="text-[#E9BBA7]/90 text-sm leading-relaxed">
-            Our signature guided experience starting 15 November 2026. Review your year, rebuild your finances, restore your vitality, and realign your priorities.
+            Begin experiencing The Reset community for free. When you are ready for the guided 30-day experience starting 15 November 2026, you can voluntarily upgrade to Annual Membership (KES 1,000/year).
           </p>
         </div>
 
@@ -238,14 +238,14 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({
             onClick={onReserveClick}
             className="w-full sm:w-auto px-7 py-3.5 bg-[#C96B4B] hover:bg-[#B05537] text-white font-semibold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md active:scale-[0.98] cursor-pointer"
           >
-            Reserve Spot (KES 1,000)
+            Join The Reset — It&apos;s Free
           </button>
           <button
             type="button"
-            onClick={() => onNavigatePage('/experiences')}
+            onClick={() => onNavigatePage('/membership#upgrade')}
             className="w-full sm:w-auto px-5 py-3.5 bg-transparent hover:bg-white/10 text-[#F7F2EA] border border-[#E9BBA7]/40 font-semibold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer"
           >
-            View Syllabus
+            Annual Membership
           </button>
         </div>
       </div>

@@ -31,17 +31,25 @@ export const CompanionNav: React.FC<CompanionNavProps> = ({
     { id: 'profile', label: 'Profile', icon: User },
   ];
 
-  const enrolmentLabel = profile.enrolmentStatus
+  const enrolmentLabel = profile.membershipStatus
+    ? profile.membershipStatus === 'annual_member'
+      ? 'Annual Member'
+      : profile.membershipStatus === 'pending_payment'
+      ? 'Verification Pending'
+      : profile.membershipStatus === 'membership_expired'
+      ? 'Free Community Access'
+      : 'Community Participant'
+    : profile.enrolmentStatus
     ? profile.enrolmentStatus === 'FREE_MEMBER'
-      ? 'Free Member'
+      ? 'Community Participant'
       : profile.enrolmentStatus === 'ENROLLED_TEAM'
       ? 'Team Member'
       : profile.enrolmentStatus === 'FACILITATOR'
       ? 'Facilitator'
-      : 'Enrolled'
+      : 'Annual Member'
     : profile.track === 'team'
     ? 'Team'
-    : 'Individual';
+    : 'Community Participant';
 
   return (
     <>

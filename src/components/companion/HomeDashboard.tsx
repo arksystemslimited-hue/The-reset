@@ -5,6 +5,8 @@ import {
   UserProfileData,
 } from '../../types/companion';
 import { MyNextStepCard } from './MyNextStepCard';
+import gatheringSalonImg from '../../assets/images/gatherings_african_community_salon_1793616419976.jpg';
+import commonsLearningImg from '../../assets/images/commons_african_learning_space_1793616420580.jpg';
 import {
   Calendar,
   CheckCircle2,
@@ -72,9 +74,19 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start sm:self-auto">
+          <div className="px-3.5 py-2 rounded-2xl bg-[#3E212A] border border-[#E9BBA7]/20 text-xs font-semibold text-[#F7F2EA] flex items-center gap-2 shadow-sm">
+            <span className="w-2 h-2 rounded-full bg-[#D8B985]"></span>
+            <span className="text-[11px] uppercase tracking-wider text-[#F7F2EA] font-bold">
+              {profile.membershipStatus === 'annual_member'
+                ? 'Annual Member'
+                : profile.membershipStatus === 'pending_payment'
+                ? 'Verification Pending'
+                : 'Free Community Access'}
+            </span>
+          </div>
           <div className="px-4 py-2 rounded-2xl bg-[#3E212A] border border-[#E9BBA7]/20 text-xs font-semibold text-[#F7F2EA] flex items-center gap-2.5 shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-[#C96B4B] animate-pulse"></span>
+            <span className="w-2 h-2 rounded-full bg-[#C96B4B]"></span>
             <span className="text-[11px] uppercase tracking-wider text-[#E9BBA7] font-bold">Stage 1: REFLECT &amp; REBUILD</span>
           </div>
         </div>
@@ -271,7 +283,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
             <div className="aspect-video w-full rounded-2xl overflow-hidden mb-3 bg-stone-100">
               <img
-                src="https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=800&q=80"
+                src={gatheringSalonImg}
                 alt="Monthly alignment circle"
                 className="w-full h-full object-cover"
                 loading="lazy"
@@ -311,7 +323,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
             <div className="aspect-video w-full rounded-2xl overflow-hidden mb-3 bg-stone-100">
               <img
-                src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80"
+                src={commonsLearningImg}
                 alt="The Art of Slowing Down"
                 className="w-full h-full object-cover"
                 loading="lazy"

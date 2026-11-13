@@ -127,6 +127,9 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
   const [savingProfile, setSavingProfile] = useState(false);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [upgrading, setUpgrading] = useState(false);
+  const [mpesaRef, setMpesaRef] = useState('');
+  const [upgradeError, setUpgradeError] = useState<string | null>(null);
+  const [upgradeSuccessTx, setUpgradeSuccessTx] = useState<string | null>(null);
 
   const availableInterests = [
     'Growth Sprints',
@@ -164,19 +167,50 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
     }
   };
 
-  const handleUpgradeToCohort = async (tier: 'individual' | 'team') => {
+  const handleSubmitAnnualUpgrade = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setUpgradeError(null);
+    const cleanRef = mpesaRef.trim().toUpperCase();
+    if (cleanRef.length < 5) {
+      setUpgradeError('Please enter your M-Pesa confirmation code (minimum 5 characters).');
+      return;
+    }
+
     setUpgrading(true);
     try {
+      const res = await fetch('/api/membership/initiate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: profile.email,
+          name: profile.displayName || displayName,
+          phone: whatsappPhone || profile.whatsappPhone || '',
+          mpesaReference: cleanRef,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setUpgradeError(data?.error || 'Could not submit payment reference right now. Please try again.');
+        return;
+      }
+
       const updated: UserProfileData = {
         ...profile,
-        enrolmentStatus: tier === 'team' ? 'ENROLLED_TEAM' : 'ENROLLED_INDIVIDUAL',
-        track: tier === 'team' ? 'team' : 'individual',
+        membershipStatus: 'pending_payment',
+        communityAccessActive: true,
+        pendingPaymentRef: cleanRef,
         updatedAt: new Date().toISOString(),
       };
       await onUpdateProfile(updated);
+      setUpgradeSuccessTx(data.transaction?.txId || cleanRef);
+      setMpesaRef('');
       setUpgradeModalOpen(false);
-      setNotice(`Congratulations! You are now enrolled in the ${tier === 'team' ? 'Team Cohort' : 'Individual 30-Day Experience'}.`);
-      setTimeout(() => setNotice(null), 4500);
+      setNotice(
+        `M-Pesa reference ${cleanRef} submitted for verification. Your Free Community Access remains active while our team confirms payment.`
+      );
+      setTimeout(() => setNotice(null), 6000);
+    } catch {
+      setUpgradeError('Network error submitting your M-Pesa reference. Please try again.');
     } finally {
       setUpgrading(false);
     }
@@ -216,7 +250,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
     if (!whatsappPhone.trim()) {
       setWhatsAppTestStatus({
         type: 'error',
-        message: 'Please provide a valid phone number (e.g. +254 722 161 957) before testing WhatsApp.',
+        message: 'Please provide a valid phone number (e.g. +254 708 649 608) before testing WhatsApp.',
       });
       return;
     }
@@ -248,6 +282,24 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
       setSendingTestWhatsApp(false);
     }
   };
+
+  const effectiveStatus =
+    profile.membershipStatus ||
+    (profile.enrolmentStatus === 'ENROLLED_INDIVIDUAL' || profile.enrolmentStatus === 'ENROLLED_TEAM'
+      ? 'annual_member'
+      : 'community_participant');
+  const isAnnualActive = effectiveStatus === 'annual_member';
+  const isPending = effectiveStatus === 'pending_payment';
+  const isExpired = effectiveStatus === 'membership_expired';
+  const remainingResets = profile.entitlements?.thirtyDayResetRemaining ?? (isAnnualActive ? 1 : 0);
+
+  const statusBadgeLabel = isAnnualActive
+    ? 'Annual Member'
+    : isPending
+    ? 'Payment Verification Pending'
+    : isExpired
+    ? 'Membership Expired'
+    : 'Free Community Access';
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-200">
@@ -282,39 +334,74 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
         </div>
       )}
 
-      {/* Enrolment Status & Upgrade Card */}
+      {/* Membership Status & Voluntary Upgrade Card */}
       <div className="p-5 sm:p-6 rounded-3xl bg-white border border-stone-200/90 shadow-2xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-4 border-b border-stone-100">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#542F3A] bg-[#E9BBA7]/30 border border-[#E9BBA7]/60 px-2.5 py-0.5 rounded-md">
-                {profile.enrolmentStatus || 'FREE_MEMBER'}
-              </span>
-              <span className="text-xs text-stone-500">• {profile.cohort || 'General Community'}</span>
-            </div>
-            <h3 className="font-serif text-xl font-bold text-[#542F3A] mt-1">
-              {profile.enrolmentStatus === 'ENROLLED_INDIVIDUAL' || profile.enrolmentStatus === 'ENROLLED_TEAM'
-                ? 'Full Programme Member'
-                : 'Free Community Membership'}
-            </h3>
-            <p className="text-xs text-stone-600 mt-0.5">
-              {profile.enrolmentStatus === 'ENROLLED_INDIVIDUAL' || profile.enrolmentStatus === 'ENROLLED_TEAM'
-                ? 'Access to guided 30-day stages, peer circles, team charters, and 90-day continuity tools.'
-                : 'You have full access to discover communities, attend gatherings, and set daily micro-actions. Upgrade to join a structured cohort.'}
-            </p>
-          </div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-4 border-b border-stone-100">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#542F3A] bg-[#E9BBA7]/30 border border-[#E9BBA7]/60 px-2.5 py-0.5 rounded-md">
+                    {statusBadgeLabel}
+                  </span>
+                  <span className="text-xs text-stone-500">
+                    • Community Access: Active
+                  </span>
+                </div>
+                <h3 className="font-serif text-xl font-bold text-[#542F3A] mt-1">
+                  {isAnnualActive
+                    ? 'The Reset Annual Membership (KES 1,000/year)'
+                    : isPending
+                    ? 'Annual Membership Upgrade Pending Verification'
+                    : isExpired
+                    ? 'Annual Membership Expired — Free Community Access Active'
+                    : 'Free Community Access — Introductory MyReset'}
+                </h3>
+                <p className="text-xs text-stone-600 mt-0.5 leading-relaxed">
+                  {isAnnualActive
+                    ? 'Official Annual Member status active. Includes 1 annual participation entitlement in The 30-Day Reset, full MyReset member benefits, selected member conversations, and eligible specialist workshop discounts.'
+                    : isPending
+                    ? `We received M-Pesa reference ${profile.pendingPaymentRef || upgradeSuccessTx || 'on file'}. Our team verifies M-Pesa Paybill payments before activating Annual Member status—your Free Community Access stays active throughout.`
+                    : isExpired
+                    ? 'Your previous Annual Membership term has elapsed. You retain uninterrupted Free Community Access and can renew Annual Membership (KES 1,000/year) whenever ready.'
+                    : 'You are experiencing The Reset for free—no payment required. Upgrade voluntarily to KES 1,000/year Annual Membership for official status, 1 annual participation in The 30-Day Reset, and full member benefits.'}
+                </p>
 
-          {(profile.enrolmentStatus === 'FREE_MEMBER' || !profile.enrolmentStatus) && (
-            <button
-              onClick={() => setUpgradeModalOpen(true)}
-              type="button"
-              className="px-5 py-2.5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shadow-sm cursor-pointer shrink-0 flex items-center gap-2 transition-colors"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-white" />
-              <span>Upgrade to Cohort</span>
-            </button>
-          )}
-        </div>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 text-[11px] font-medium text-[#54504B]">
+                  <span>
+                    30-Day Reset Entitlements: <strong className="text-[#542F3A]">{remainingResets} remaining</strong>
+                  </span>
+                  {profile.membershipStartDate && (
+                    <span>
+                      Start: <strong className="text-[#542F3A]">{new Date(profile.membershipStartDate).toLocaleDateString('en-GB')}</strong>
+                    </span>
+                  )}
+                  {profile.membershipExpiryDate && (
+                    <span>
+                      Expiry: <strong className="text-[#542F3A]">{new Date(profile.membershipExpiryDate).toLocaleDateString('en-GB')}</strong>
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {!isAnnualActive && (
+                <button
+                  onClick={() => {
+                    setUpgradeError(null);
+                    setUpgradeModalOpen(true);
+                  }}
+                  type="button"
+                  className="px-5 py-2.5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shadow-sm cursor-pointer shrink-0 flex items-center gap-2 transition-colors self-start sm:self-center"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-white" />
+                  <span>
+                    {isExpired
+                      ? 'Renew Annual Membership — KES 1,000/year'
+                      : isPending
+                      ? 'Update Payment Ref'
+                      : 'Become an Annual Member — KES 1,000/year'}
+                  </span>
+                </button>
+              )}
+            </div>
 
         {/* Profile Bio & Interests Form */}
         <form onSubmit={handleSaveProfileDetails} className="space-y-4 pt-1">
@@ -397,73 +484,103 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
         </form>
       </div>
 
-      {/* UPGRADE MODAL */}
+      {/* VOLUNTARY ANNUAL MEMBERSHIP UPGRADE MODAL */}
       {upgradeModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="w-full max-w-lg bg-[#F7F2EA] rounded-3xl border border-stone-200 shadow-2xl p-6 sm:p-8 text-[#292725]">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-[#542F3A]/10 text-[#542F3A]">
-                  <Sparkles className="w-5 h-5 text-[#542F3A]" />
+                <div className="p-2 rounded-xl bg-[#542F3A] text-white">
+                  <Sparkles className="w-5 h-5 text-[#E9BBA7]" />
                 </div>
-                <h3 className="font-serif text-2xl font-bold text-[#542F3A]">Join Active Cohort</h3>
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#C96B4B] block">
+                    Voluntary Upgrade
+                  </span>
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#542F3A]">
+                    Become an Annual Member
+                  </h3>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setUpgradeModalOpen(false)}
-                className="text-stone-400 hover:text-stone-700"
+                className="text-stone-400 hover:text-stone-700 cursor-pointer"
+                aria-label="Close upgrade modal"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <p className="text-xs sm:text-sm text-stone-600 mb-6 leading-relaxed font-normal">
-              Elevate from community exploration to the guided 30-day experience followed by 90 days of structured peer accountability.
+            <p className="text-xs sm:text-sm text-stone-600 mb-4 leading-relaxed">
+              Annual Membership is <strong className="text-[#542F3A]">KES 1,000 / year</strong> and includes 1 participation entitlement in The 30-Day Reset, full MyReset member benefits, selected member sessions, and eligible workshop discounts. Your Free Community Access stays active regardless.
             </p>
 
-            <div className="space-y-4 mb-6">
-              <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs flex items-center justify-between">
-                <div>
-                  <h4 className="font-bold text-sm text-[#292725]">Individual Cohort Track</h4>
-                  <p className="text-xs text-stone-500 mt-0.5">
-                    Personal goal architecture, weekly review cadence, and private well-being audits.
-                  </p>
+            {/* Honest Manual M-Pesa Paybill Instructions */}
+            <div className="p-4 rounded-2xl bg-[#542F3A] text-[#F7F2EA] mb-5 space-y-2 border border-[#3E212A]">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#E9BBA7]">
+                M-Pesa Paybill Instructions
+              </p>
+              <div className="grid grid-cols-3 gap-2 text-xs pt-1">
+                <div className="p-2.5 rounded-xl bg-[#3E212A]">
+                  <span className="text-[10px] text-[#E9BBA7] block">Paybill</span>
+                  <span className="font-mono font-bold text-white">542542</span>
                 </div>
-                <button
-                  type="button"
-                  disabled={upgrading}
-                  onClick={() => handleUpgradeToCohort('individual')}
-                  className="px-4 py-2 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
-                >
-                  Select Individual
-                </button>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-white border border-[#C96B4B]/40 shadow-2xs flex items-center justify-between">
-                <div>
-                  <h4 className="font-bold text-sm text-[#292725]">Team / Organization Track</h4>
-                  <p className="text-xs text-stone-500 mt-0.5">
-                    Shared team priorities, collective working charter, and team accountability circles.
-                  </p>
+                <div className="p-2.5 rounded-xl bg-[#3E212A] col-span-2">
+                  <span className="text-[10px] text-[#E9BBA7] block">Account Number</span>
+                  <span className="font-mono font-bold text-white">02407742106150</span>
                 </div>
-                <button
-                  type="button"
-                  disabled={upgrading}
-                  onClick={() => handleUpgradeToCohort('team')}
-                  className="px-4 py-2 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
-                >
-                  Select Team
-                </button>
               </div>
+              <p className="text-[11px] text-[#F7F2EA]/80">
+                Amount: <strong className="text-white">KES 1,000</strong>. Enter your M-Pesa confirmation code below so our team can verify and activate your Annual Member status.
+              </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setUpgradeModalOpen(false)}
-              className="w-full py-2.5 rounded-xl border border-stone-300 bg-white text-xs font-semibold uppercase tracking-wider hover:bg-stone-50 transition-colors"
-            >
-              Keep Free Membership for Now
-            </button>
+            {upgradeError && (
+              <div className="mb-4 p-3 rounded-xl bg-[#FAEDE7] border border-[#C96B4B]/40 text-[#542F3A] text-xs font-medium">
+                {upgradeError}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmitAnnualUpgrade} className="space-y-4">
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-700 mb-1.5">
+                  M-Pesa Confirmation Code
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={mpesaRef}
+                  onChange={(e) => setMpesaRef(e.target.value)}
+                  placeholder="e.g. UA83KX92PQ"
+                  className="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-sm font-mono uppercase focus:outline-hidden focus:border-[#C96B4B]"
+                />
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button
+                  type="submit"
+                  disabled={upgrading}
+                  className="flex-1 py-3 px-5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold uppercase tracking-wider shadow-sm cursor-pointer transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+                >
+                  {upgrading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Submitting Code...</span>
+                    </>
+                  ) : (
+                    <span>Submit M-Pesa Code for Verification</span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUpgradeModalOpen(false)}
+                  className="py-3 px-4 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-50 transition-colors cursor-pointer"
+                >
+                  Continue Free for Now
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
@@ -591,12 +708,12 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
               <div
                 className={`p-3 rounded-xl text-xs flex items-start gap-2 ${
                   emailTestStatus.type === 'success'
-                    ? 'bg-emerald-50 border border-emerald-200 text-emerald-900'
+                    ? 'bg-[#FAEDE7] border border-[#E9BBA7] text-[#542F3A]'
                     : 'bg-red-50 border border-red-200 text-red-900'
                 }`}
               >
                 {emailTestStatus.type === 'success' ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#C96B4B] shrink-0 mt-0.5" />
                 ) : (
                   <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                 )}
@@ -617,7 +734,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                 />
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <MessageSquare className="w-3.5 h-3.5 text-emerald-700" />
+                    <MessageSquare className="w-3.5 h-3.5 text-[#C96B4B]" />
                     <span className="text-xs sm:text-sm font-bold text-stone-900">
                       WhatsApp Notifications
                     </span>
@@ -632,7 +749,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                 type="button"
                 onClick={handleSendTestWhatsApp}
                 disabled={sendingTestWhatsApp || !whatsappReminders}
-                className="self-start sm:self-auto px-3.5 py-2 rounded-xl border border-emerald-700/20 bg-white hover:bg-emerald-50 text-emerald-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs transition-all"
+                className="self-start sm:self-auto px-3.5 py-2 rounded-xl border border-[#C96B4B]/30 bg-white hover:bg-[#FAEDE7] text-[#542F3A] text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs transition-all"
               >
                 {sendingTestWhatsApp ? (
                   <>
@@ -641,7 +758,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                   </>
                 ) : (
                   <>
-                    <Smartphone className="w-3.5 h-3.5 text-emerald-700" />
+                    <Smartphone className="w-3.5 h-3.5 text-[#C96B4B]" />
                     <span>Test WhatsApp</span>
                   </>
                 )}
@@ -657,7 +774,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                   type="tel"
                   value={whatsappPhone}
                   onChange={(e) => setWhatsappPhone(e.target.value)}
-                  placeholder="e.g. +254 722 161 957"
+                  placeholder="e.g. +254 708 649 608"
                   className="w-full sm:w-80 px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-mono focus:border-[#C96B4B] focus:ring-1 focus:ring-[#C96B4B] outline-hidden"
                 />
                 <span className="block text-[10px] text-stone-500 mt-1">
@@ -670,13 +787,13 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
               <div
                 className={`p-3 rounded-xl text-xs flex flex-col gap-1.5 ${
                   whatsAppTestStatus.type === 'success'
-                    ? 'bg-emerald-50 border border-emerald-200 text-emerald-900'
+                    ? 'bg-[#FAEDE7] border border-[#E9BBA7] text-[#542F3A]'
                     : 'bg-red-50 border border-red-200 text-red-900'
                 }`}
               >
                 <div className="flex items-start gap-2">
                   {whatsAppTestStatus.type === 'success' ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#C96B4B] shrink-0 mt-0.5" />
                   ) : (
                     <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                   )}
@@ -687,7 +804,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                     href={whatsAppTestStatus.waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-bold text-emerald-800 underline ml-6"
+                    className="inline-flex items-center gap-1 font-bold text-[#542F3A] underline ml-6"
                   >
                     <span>Click here to open WhatsApp test chat</span>
                     <ExternalLink className="w-3 h-3" />
@@ -779,7 +896,7 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
                   <span
                     className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider ${
                       sub.status === 'approved'
-                        ? 'bg-emerald-100 text-emerald-800'
+                        ? 'bg-[#FAEDE7] text-[#542F3A] border border-[#E9BBA7]'
                         : sub.status === 'changes_requested'
                         ? 'bg-amber-100 text-amber-800'
                         : sub.status === 'rejected'

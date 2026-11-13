@@ -4,10 +4,11 @@ import { initAuth } from './services/firebaseAuth';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { FourPillarsSection } from './components/FourPillarsSection';
+import { MembershipSection } from './components/MembershipSection';
 import { FlagshipProgrammeSection } from './components/FlagshipProgrammeSection';
-import { GatheringsSection } from './components/GatheringsSection';
-import { TheCommonsLandingSection } from './components/TheCommonsLandingSection';
-import { AboutSection } from './components/AboutSection';
+import { MyResetSection } from './components/MyResetSection';
+import { ConversationsSection } from './components/ConversationsSection';
+import { InstitutionalSection } from './components/InstitutionalSection';
 import { FaqSection } from './components/FaqSection';
 import { RegistrationForm } from './components/RegistrationForm';
 import { Footer } from './components/Footer';
@@ -17,9 +18,13 @@ import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { CompanionApp } from './components/companion/CompanionApp';
 
-// SEO Dedicated Public Pages
+// Public Pages
 import { DiscoverPage } from './components/DiscoverPage';
+import { MembershipPage } from './components/MembershipPage';
 import { ProgrammePage } from './components/ProgrammePage';
+import { ConversationsPage } from './components/ConversationsPage';
+import { InstitutionalPage } from './components/InstitutionalPage';
+import { ContactPage } from './components/ContactPage';
 import { CommunityPage } from './components/CommunityPage';
 import { InsightsPage } from './components/InsightsPage';
 import { ArticleDetailPage } from './components/ArticleDetailPage';
@@ -35,22 +40,29 @@ export default function App() {
     return window.location.pathname || '/';
   });
 
-  // Track location changes (pushState, popState, hashchange)
+  const cleanPath = ((currentPath.split('?')[0] || '/').replace(/\/$/, '')) || '/';
+
+  // Track location changes (pushState, popstate, hashchange)
   useEffect(() => {
     const handleLocationChange = () => {
       const pathname = window.location.pathname || '/';
       const hash = window.location.hash || '';
 
-      // Normalize hash fallbacks
       if (hash.startsWith('#admin')) {
         setCurrentPath('/admin');
       } else if (hash.startsWith('#companion')) {
         setCurrentPath('/companion');
       } else {
         setCurrentPath(pathname);
+        if (hash.length > 1) {
+          const targetId = hash.slice(1);
+          setTimeout(() => {
+            const el = document.getElementById(targetId);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 140);
+        }
       }
 
-      // Track GA4 page view
       if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
         (window as any).gtag('event', 'page_view', {
           page_path: pathname + window.location.search + hash,
@@ -58,6 +70,16 @@ export default function App() {
         });
       }
     };
+
+    if (typeof window !== 'undefined') {
+      const initialHash = window.location.hash || '';
+      if (initialHash.length > 1 && !initialHash.startsWith('#admin') && !initialHash.startsWith('#companion')) {
+        setTimeout(() => {
+          const el = document.getElementById(initialHash.slice(1));
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 180);
+      }
+    }
 
     window.addEventListener('popstate', handleLocationChange);
     window.addEventListener('hashchange', handleLocationChange);
@@ -67,81 +89,120 @@ export default function App() {
     };
   }, []);
 
-  // Update SEO metadata and enforce noindex for private routes
+  // Route-level SEO metadata
   useEffect(() => {
-    if (currentPath.startsWith('/admin')) {
+    if (cleanPath.startsWith('/admin')) {
       updatePageSeo({
         title: 'Admin Portal | The Reset',
         description: 'Internal administration dashboard for The Reset.',
         canonicalUrl: 'https://thereset.co.ke/admin',
         noindex: true,
       });
-    } else if (currentPath.startsWith('/companion')) {
+    } else if (cleanPath.startsWith('/companion')) {
       updatePageSeo({
-        title: 'My Reset | Personal Workspace',
-        description: 'Private personal growth workspace, daily focus, and community accountability.',
+        title: 'MyReset | Digital Personal Development Environment | The Reset',
+        description: 'Personal growth workspace, reflection, planning, and accountability.',
         canonicalUrl: 'https://thereset.co.ke/companion',
         noindex: true,
       });
-    } else if (currentPath === '/discover' || currentPath === '/discover/') {
+    } else if (cleanPath === '/membership') {
       updatePageSeo({
-        title: 'Discover The Reset | Four Pillars of Personal Growth',
+        title: 'Community Access & Annual Membership | The Reset',
         description:
-          'Explore our four interconnected pillars: GROW, DISCOVER, CONNECT, and MOVE. Experiences, learning, and accountability for personal progress.',
+          'Start with Free Community Access—no payment required—and voluntarily upgrade to The Reset Annual Membership (KES 1,000/year) for The 30-Day Reset and full member benefits.',
+        canonicalUrl: 'https://thereset.co.ke/membership',
+        noindex: false,
+      });
+    } else if (cleanPath === '/discover') {
+      updatePageSeo({
+        title: 'The Four Pillars | Discover The Reset',
+        description:
+          'Explore GROW, DISCOVER, CONNECT, and MOVE—the four foundational pillars of The Reset personal growth community.',
         canonicalUrl: 'https://thereset.co.ke/discover',
         noindex: false,
       });
     } else if (
-      currentPath === '/experiences' ||
-      currentPath === '/experiences/' ||
-      currentPath === '/programme' ||
-      currentPath === '/programme/'
+      cleanPath === '/programmes' ||
+      cleanPath === '/experiences' ||
+      cleanPath === '/programme'
     ) {
       updatePageSeo({
-        title: 'Experiences & The 30-Day Reset | The Reset',
+        title: 'Programmes & The 30-Day Reset | The Reset',
         description:
-          'Guided 30-day cohort journey and intentional gatherings designed to help you reflect, rebuild habits, restore vitality, and realign your trajectory.',
-        canonicalUrl: 'https://thereset.co.ke/experiences',
+          'Structured development programmes including the flagship 30-Day Reset (included in annual membership): Reflect, Rebuild, Restore, and Realign.',
+        canonicalUrl: 'https://thereset.co.ke/programmes',
         noindex: false,
       });
-    } else if (currentPath === '/about' || currentPath === '/about/') {
+    } else if (cleanPath === '/conversations') {
+      updatePageSeo({
+        title: 'Conversations — IDENTITY: The Ship of Theseus | The Reset',
+        description:
+          'An ongoing conversation series exploring personal identity, change, continuity, and authenticity through transitions.',
+        canonicalUrl: 'https://thereset.co.ke/conversations',
+        noindex: false,
+      });
+    } else if (cleanPath === '/institutional' || cleanPath === '/organisations') {
+      updatePageSeo({
+        title: 'Organisational Development & Learning | The Reset',
+        description:
+          'Tailored personal and leadership development, team alignment, well-being programmes, and retreats for corporates, churches, and faith-based organisations.',
+        canonicalUrl: 'https://thereset.co.ke/institutional',
+        noindex: false,
+      });
+    } else if (cleanPath === '/contact') {
+      updatePageSeo({
+        title: 'Contact & Institutional Inquiries | The Reset',
+        description:
+          'Connect with The Reset for annual membership inquiries, corporate or church engagements, and community support.',
+        canonicalUrl: 'https://thereset.co.ke/contact',
+        noindex: false,
+      });
+    } else if (cleanPath === '/about') {
       updatePageSeo({
         title: 'About The Reset | A Space for Becoming',
         description:
-          'Learn about our philosophy: Growth is ongoing. It is shaped by experiences, learning, relationships and decisions. We create spaces for people to explore and grow.',
+          'The Reset is a personal growth and development community combining guided experiences, practical learning, and accountability.',
         canonicalUrl: 'https://thereset.co.ke/about',
         noindex: false,
       });
-    } else if (currentPath === '/community' || currentPath === '/community/') {
+    } else if (cleanPath === '/community') {
       updatePageSeo({
         title: 'Community Circles & Gatherings | The Reset',
         description:
-          'Connect with thoughtful individuals, join reading circles, attend practical workshops, and grow together in a supportive environment.',
+          'Connect with peers through circles, workshops, reading groups, and member gatherings.',
         canonicalUrl: 'https://thereset.co.ke/community',
         noindex: false,
       });
-    } else if (currentPath === '/insights' || currentPath === '/insights/') {
+    } else if (cleanPath === '/insights') {
       updatePageSeo({
-        title: 'The Commons | Curated Insights, Essays & Ideas | The Reset',
+        title: 'The Commons | Essays & Practical Guides | The Reset',
         description:
-          'Practical thinking, essays, book reflections, and frameworks across self-awareness, habits, health, and intentional living.',
+          'Curated thinking, book reflections, and practical guides across self-awareness, financial well-being, habits, and intentional living.',
         canonicalUrl: 'https://thereset.co.ke/insights',
         noindex: false,
       });
-    } else if (currentPath === '/') {
+    } else if (cleanPath === '/faq') {
       updatePageSeo({
-        title: 'The Reset | A Space for Becoming. Your Growth, in Motion.',
+        title: 'Frequently Asked Questions | The Reset',
         description:
-          'A personal growth community bringing individuals together through meaningful experiences, practical learning, and intentional action across GROW, DISCOVER, CONNECT, and MOVE.',
+          'Answers on Free Community Access, voluntary Annual Membership (KES 1,000/yr), The 30-Day Reset, MyReset, Conversations, and organisational services.',
+        canonicalUrl: 'https://thereset.co.ke/faq',
+        noindex: false,
+      });
+    } else if (cleanPath === '/') {
+      updatePageSeo({
+        title: 'The Reset | A Space for Becoming — Your growth, in motion',
+        description:
+          'Your growth, in motion. Join The Reset free to experience community pillars, open conversations, MyReset & optional Annual Membership.',
         canonicalUrl: 'https://thereset.co.ke/',
         noindex: false,
       });
     }
-  }, [currentPath]);
+  }, [cleanPath]);
 
   // Record public page views
   useEffect(() => {
-    if (!currentPath.startsWith('/admin') && !currentPath.startsWith('/companion')) {
+    if (!cleanPath.startsWith('/admin') && !cleanPath.startsWith('/companion')) {
       const sessionKey = 'thereset_view_recorded';
       if (!sessionStorage.getItem(sessionKey)) {
         sessionStorage.setItem(sessionKey, 'true');
@@ -150,7 +211,7 @@ export default function App() {
         fetch('/api/analytics/view', { method: 'POST' }).catch(() => {});
       }
     }
-  }, [currentPath]);
+  }, [cleanPath]);
 
   // Auth state listener
   useEffect(() => {
@@ -165,9 +226,20 @@ export default function App() {
 
   // Navigation helpers
   const navigateTo = (path: string, scroll = true) => {
+    const [rawPath, hashPart] = path.split('#');
+    const normalizedPath = ((rawPath.split('?')[0] || '/').replace(/\/$/, '')) || '/';
     window.history.pushState({}, '', path);
-    setCurrentPath(path);
-    if (scroll) {
+    setCurrentPath(normalizedPath);
+    if (hashPart) {
+      setTimeout(() => {
+        const el = document.getElementById(hashPart);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (scroll) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 140);
+    } else if (scroll) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     if (typeof window !== 'undefined' && typeof (window as any).gtag === 'function') {
@@ -179,12 +251,18 @@ export default function App() {
   };
 
   const handleScrollToRegister = () => {
-    if (currentPath !== '/') {
-      navigateTo('/');
+    if (cleanPath !== '/') {
+      navigateTo('/', false);
       setTimeout(() => {
         const el = document.getElementById('register');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+          setTimeout(() => {
+            const input = document.getElementById('full-name');
+            if (input) input.focus();
+          }, 450);
+        }
+      }, 120);
     } else {
       const el = document.getElementById('register');
       if (el) {
@@ -192,22 +270,33 @@ export default function App() {
         setTimeout(() => {
           const input = document.getElementById('full-name');
           if (input) input.focus();
-        }, 500);
+        }, 450);
       }
     }
   };
 
-  const handleScrollToAbout = () => {
-    navigateTo('/about');
-  };
+  const wrapPublicPage = (content: React.ReactNode) => (
+    <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
+      <ScrollProgressBar />
+      <Header
+        currentPath={cleanPath}
+        onScrollToRegister={handleScrollToRegister}
+        onNavigateCompanion={() => navigateTo('/companion')}
+        onNavigatePage={(p) => navigateTo(p)}
+      />
+      <main className="flex-1">{content}</main>
+      <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
+      <FloatingWhatsApp />
+    </div>
+  );
 
-  // ROUTE 1: PRIVATE COMPANION WORKSPACE (/companion)
-  if (currentPath.startsWith('/companion')) {
+  // ROUTE: MYRESET WORKSPACE (/companion)
+  if (cleanPath.startsWith('/companion')) {
     return <CompanionApp onBackToPublic={() => navigateTo('/')} />;
   }
 
-  // ROUTE 2: PRIVATE ADMIN DASHBOARD (/admin)
-  if (currentPath.startsWith('/admin')) {
+  // ROUTE: ADMIN DASHBOARD (/admin)
+  if (cleanPath.startsWith('/admin')) {
     const isAuthorized =
       Boolean(currentUser?.email?.toLowerCase() === 'thereset.startwiser@gmail.com') ||
       (typeof window !== 'undefined' &&
@@ -239,9 +328,9 @@ export default function App() {
     );
   }
 
-  // ROUTE 3: DEDICATED ARTICLE READER (/insights/:slug)
-  if (currentPath.startsWith('/insights/')) {
-    const slug = currentPath.replace('/insights/', '').replace(/\/$/, '');
+  // ROUTE: ARTICLE DETAIL (/insights/:slug)
+  if (cleanPath.startsWith('/insights/')) {
+    const slug = cleanPath.replace('/insights/', '').replace(/\/$/, '');
     let article: any = INSIGHTS_ARTICLES.find((a) => a.slug === slug);
 
     if (!article && typeof window !== 'undefined') {
@@ -252,242 +341,161 @@ export default function App() {
     }
 
     if (article) {
-      return (
-        <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
-          <ScrollProgressBar />
-          <Header
-            currentPath={currentPath}
-            onScrollToRegister={handleScrollToRegister}
-            onNavigateCompanion={() => navigateTo('/companion')}
-            onNavigatePage={(p) => navigateTo(p)}
-          />
-          <main className="flex-1">
-            <ArticleDetailPage
-              article={article}
-              onNavigateHome={() => navigateTo('/')}
-              onNavigateInsights={() => navigateTo('/insights')}
-              onSelectArticle={(s) => navigateTo(`/insights/${s}`)}
-              onNavigateRegister={handleScrollToRegister}
-            />
-          </main>
-          <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
-          <FloatingWhatsApp />
-        </div>
+      return wrapPublicPage(
+        <ArticleDetailPage
+          article={article}
+          onNavigateHome={() => navigateTo('/')}
+          onNavigateInsights={() => navigateTo('/insights')}
+          onSelectArticle={(s) => navigateTo(`/insights/${s}`)}
+          onNavigateRegister={handleScrollToRegister}
+        />
       );
     }
   }
 
-  // ROUTE 4: DISCOVER PAGE (/discover)
-  if (currentPath === '/discover' || currentPath === '/discover/') {
-    return (
-      <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
-        <ScrollProgressBar />
-        <Header
-          currentPath={currentPath}
-          onScrollToRegister={handleScrollToRegister}
-          onNavigateCompanion={() => navigateTo('/companion')}
-          onNavigatePage={(p) => navigateTo(p)}
-        />
-        <main className="flex-1">
-          <DiscoverPage
-            onNavigateHome={() => navigateTo('/')}
-            onNavigatePage={(p) => navigateTo(p)}
-            onReserveClick={handleScrollToRegister}
-          />
-        </main>
-        <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
-        <FloatingWhatsApp />
-      </div>
+  // ROUTE: ANNUAL MEMBERSHIP (/membership)
+  if (cleanPath === '/membership') {
+    return wrapPublicPage(
+      <MembershipPage
+        onNavigateHome={() => navigateTo('/')}
+        onBecomeMember={handleScrollToRegister}
+        onNavigatePage={(p) => navigateTo(p)}
+      />
     );
   }
 
-  // ROUTE 5: EXPERIENCES & GUIDED PROGRAMME (/experiences or /programme)
-  if (
-    currentPath === '/experiences' ||
-    currentPath === '/experiences/' ||
-    currentPath === '/programme' ||
-    currentPath === '/programme/'
-  ) {
-    return (
-      <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
-        <ScrollProgressBar />
-        <Header
-          currentPath={currentPath}
-          onScrollToRegister={handleScrollToRegister}
-          onNavigateCompanion={() => navigateTo('/companion')}
-          onNavigatePage={(p) => navigateTo(p)}
-        />
-        <main className="flex-1">
-          <ProgrammePage
-            onNavigateHome={() => navigateTo('/')}
-            onNavigateRegister={handleScrollToRegister}
-            onNavigateCompanion={() => navigateTo('/companion')}
-            onNavigatePage={(p) => navigateTo(p)}
-          />
-        </main>
-        <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
-        <FloatingWhatsApp />
-      </div>
+  // ROUTE: CONVERSATIONS (/conversations)
+  if (cleanPath === '/conversations') {
+    return wrapPublicPage(
+      <ConversationsPage
+        onNavigateHome={() => navigateTo('/')}
+        onBecomeMember={handleScrollToRegister}
+        onNavigatePage={(p) => navigateTo(p)}
+      />
     );
   }
 
-  // ROUTE 6: COMMUNITY & CIRCLES (/community)
-  if (currentPath === '/community' || currentPath === '/community/') {
-    return (
-      <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
-        <ScrollProgressBar />
-        <Header
-          currentPath={currentPath}
-          onScrollToRegister={handleScrollToRegister}
-          onNavigateCompanion={() => navigateTo('/companion')}
-          onNavigatePage={(p) => navigateTo(p)}
-        />
-        <main className="flex-1">
-          <CommunityPage
-            onNavigateHome={() => navigateTo('/')}
-            onNavigateCompanion={() => navigateTo('/companion')}
-            onNavigateRegister={handleScrollToRegister}
-            onNavigatePage={(p) => navigateTo(p)}
-          />
-        </main>
-        <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
-        <FloatingWhatsApp />
-      </div>
+  // ROUTE: INSTITUTIONAL SERVICES (/institutional or /organisations)
+  if (cleanPath === '/institutional' || cleanPath === '/organisations') {
+    return wrapPublicPage(
+      <InstitutionalPage
+        onDiscussEngagement={() => navigateTo('/contact?type=institutional')}
+        onNavigatePage={(p) => navigateTo(p)}
+      />
     );
   }
 
-  // ROUTE 7: THE COMMONS / INSIGHTS DIRECTORY (/insights)
-  if (currentPath === '/insights' || currentPath === '/insights/') {
-    return (
-      <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
-        <ScrollProgressBar />
-        <Header
-          currentPath={currentPath}
-          onScrollToRegister={handleScrollToRegister}
-          onNavigateCompanion={() => navigateTo('/companion')}
-          onNavigatePage={(p) => navigateTo(p)}
-        />
-        <main className="flex-1">
-          <InsightsPage
-            onNavigateHome={() => navigateTo('/')}
-            onSelectArticle={(s) => navigateTo(`/insights/${s}`)}
-            onNavigatePage={(p) => navigateTo(p)}
-          />
-        </main>
-        <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
-        <FloatingWhatsApp />
-      </div>
+  // ROUTE: CONTACT & ENGAGEMENT INQUIRIES (/contact)
+  if (cleanPath === '/contact') {
+    return wrapPublicPage(
+      <ContactPage
+        onBecomeMember={handleScrollToRegister}
+        onNavigatePage={(p) => navigateTo(p)}
+      />
     );
   }
 
-  // ROUTE 8: ABOUT THE RESET (/about)
-  if (currentPath === '/about' || currentPath === '/about/') {
-    return (
-      <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
-        <ScrollProgressBar />
-        <Header
-          currentPath={currentPath}
-          onScrollToRegister={handleScrollToRegister}
-          onNavigateCompanion={() => navigateTo('/companion')}
-          onNavigatePage={(p) => navigateTo(p)}
-        />
-        <main className="flex-1">
-          <AboutPage
-            onNavigateHome={() => navigateTo('/')}
-            onNavigatePage={(p) => navigateTo(p)}
-            onReserveClick={handleScrollToRegister}
-          />
-        </main>
-        <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
-        <FloatingWhatsApp />
-      </div>
+  // ROUTE: DISCOVER PILLARS (/discover)
+  if (cleanPath === '/discover') {
+    return wrapPublicPage(
+      <DiscoverPage
+        onNavigateHome={() => navigateTo('/')}
+        onNavigatePage={(p) => navigateTo(p)}
+        onReserveClick={handleScrollToRegister}
+      />
     );
   }
 
-  // ROUTE 9: FREQUENTLY ASKED QUESTIONS (/faq)
-  if (currentPath === '/faq' || currentPath === '/faq/') {
-    return (
-      <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
-        <ScrollProgressBar />
-        <Header
-          currentPath={currentPath}
-          onScrollToRegister={handleScrollToRegister}
-          onNavigateCompanion={() => navigateTo('/companion')}
-          onNavigatePage={(p) => navigateTo(p)}
-        />
-        <main className="flex-1">
-          <FaqPage
-            onNavigateHome={() => navigateTo('/')}
-            onNavigateRegister={handleScrollToRegister}
-            onNavigatePage={(p) => navigateTo(p)}
-          />
-        </main>
-        <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
-        <FloatingWhatsApp />
-      </div>
-    );
-  }
-
-  // ROUTE 10: BRAND HOMEPAGE (/)
-  return (
-    <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
-      {/* Scroll Progress Indicator */}
-      <ScrollProgressBar />
-
-      {/* Navigation / Header */}
-      <Header
-        currentPath={currentPath}
-        onScrollToRegister={handleScrollToRegister}
+  // ROUTE: PROGRAMMES & EXPERIENCES (/programmes, /experiences, /programme)
+  if (cleanPath === '/programmes' || cleanPath === '/experiences' || cleanPath === '/programme') {
+    return wrapPublicPage(
+      <ProgrammePage
+        onNavigateHome={() => navigateTo('/')}
+        onNavigateRegister={handleScrollToRegister}
         onNavigateCompanion={() => navigateTo('/companion')}
         onNavigatePage={(p) => navigateTo(p)}
       />
+    );
+  }
 
-      {/* Main Content */}
-      <main className="flex-1">
-        {/* 1. Brand Hero */}
-        <Hero
-          onReserveClick={handleScrollToRegister}
-          onDiscoverClick={handleScrollToAbout}
-          onNavigateCompanion={() => navigateTo('/companion')}
-          onNavigatePage={(p) => navigateTo(p)}
-        />
+  // ROUTE: COMMUNITY (/community)
+  if (cleanPath === '/community') {
+    return wrapPublicPage(
+      <CommunityPage
+        onNavigateHome={() => navigateTo('/')}
+        onNavigateCompanion={() => navigateTo('/companion')}
+        onNavigateRegister={handleScrollToRegister}
+        onNavigatePage={(p) => navigateTo(p)}
+      />
+    );
+  }
 
-        {/* 2. The Four Pillars (GROW, DISCOVER, CONNECT, MOVE) */}
-        <FourPillarsSection onNavigatePage={(p) => navigateTo(p)} />
+  // ROUTE: INSIGHTS / THE COMMONS (/insights)
+  if (cleanPath === '/insights') {
+    return wrapPublicPage(
+      <InsightsPage
+        onNavigateHome={() => navigateTo('/')}
+        onSelectArticle={(s) => navigateTo(`/insights/${s}`)}
+        onNavigatePage={(p) => navigateTo(p)}
+      />
+    );
+  }
 
-        {/* 3. The Flagship Experience (The 30-Day Reset) */}
-        <FlagshipProgrammeSection
-          onReserveClick={handleScrollToRegister}
-          onNavigatePage={(p) => navigateTo(p)}
-        />
+  // ROUTE: ABOUT (/about)
+  if (cleanPath === '/about') {
+    return wrapPublicPage(
+      <AboutPage
+        onNavigateHome={() => navigateTo('/')}
+        onNavigatePage={(p) => navigateTo(p)}
+        onReserveClick={handleScrollToRegister}
+      />
+    );
+  }
 
-        {/* 4. Gatherings & Learning */}
-        <GatheringsSection
-          onNavigatePage={(p) => navigateTo(p)}
-          onJoinClick={() => navigateTo('/community')}
-        />
+  // ROUTE: FAQs (/faq)
+  if (cleanPath === '/faq') {
+    return wrapPublicPage(
+      <FaqPage
+        onNavigateHome={() => navigateTo('/')}
+        onNavigateRegister={handleScrollToRegister}
+        onNavigatePage={(p) => navigateTo(p)}
+      />
+    );
+  }
 
-        {/* 5. The Commons (Curated Books, Essays, Ideas) */}
-        <TheCommonsLandingSection
-          onExploreClick={() => navigateTo('/insights')}
-          onNavigatePage={(p) => navigateTo(p)}
-        />
-
-        {/* 6. Philosophy & Space for Becoming */}
-        <AboutSection onNavigatePage={(p) => navigateTo(p)} />
-
-        {/* 7. FAQs */}
-        <FaqSection />
-
-        {/* 8. Registration & Membership */}
-        <RegistrationForm />
-      </main>
-
-      {/* Public Footer */}
-      <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
-
-      {/* Floating WhatsApp Contact */}
-      <FloatingWhatsApp />
-    </div>
+  // HOMEPAGE (/)
+  return wrapPublicPage(
+    <>
+      <Hero
+        onReserveClick={handleScrollToRegister}
+        onDiscoverClick={() => navigateTo('/about')}
+        onNavigateCompanion={() => navigateTo('/companion')}
+        onNavigatePage={(p) => navigateTo(p)}
+      />
+      <FourPillarsSection onNavigatePage={(p) => navigateTo(p)} />
+      <MembershipSection
+        onBecomeMember={handleScrollToRegister}
+        onLearnMore={() => navigateTo('/membership')}
+        onNavigatePage={(p) => navigateTo(p)}
+      />
+      <FlagshipProgrammeSection
+        onReserveClick={handleScrollToRegister}
+        onNavigatePage={(p) => navigateTo(p)}
+      />
+      <MyResetSection
+        onOpenMyReset={() => navigateTo('/companion')}
+        onBecomeMember={handleScrollToRegister}
+      />
+      <ConversationsSection
+        onExploreConversations={() => navigateTo('/conversations')}
+        onBecomeMember={handleScrollToRegister}
+      />
+      <InstitutionalSection
+        onExploreInstitutional={() => navigateTo('/institutional')}
+        onDiscussEngagement={() => navigateTo('/contact?type=institutional')}
+      />
+      <FaqSection />
+      <RegistrationForm onNavigatePage={(p) => navigateTo(p)} />
+    </>
   );
 }

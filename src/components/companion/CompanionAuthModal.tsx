@@ -118,8 +118,8 @@ export const CompanionAuthModal: React.FC<CompanionAuthModalProps> = ({ isOpen, 
         )}
 
         {successMsg && (
-          <div className="mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-start gap-2.5">
-            <CheckCircle className="w-4 h-4 shrink-0 text-emerald-600 mt-0.5" />
+          <div className="mb-4 p-3.5 rounded-xl bg-[#FAEDE7] border border-[#E9BBA7] text-[#542F3A] text-xs flex items-start gap-2.5">
+            <CheckCircle className="w-4 h-4 shrink-0 text-[#C96B4B] mt-0.5" />
             <span>{successMsg}</span>
           </div>
         )}
@@ -291,7 +291,7 @@ export const CompanionAuthModal: React.FC<CompanionAuthModalProps> = ({ isOpen, 
 
         {/* Privacy Note */}
         <div className="mt-4 pt-3 border-t border-stone-200/80 flex items-center justify-center gap-2 text-[11px] text-stone-500">
-          <Shield className="w-3.5 h-3.5 text-[#2F5D47]" />
+          <Shield className="w-3.5 h-3.5 text-[#542F3A]" />
           <span>Personal goals and journal entries are private by default.</span>
         </div>
       </div>

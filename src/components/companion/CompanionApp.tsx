@@ -111,7 +111,38 @@ export const CompanionApp: React.FC<CompanionAppProps> = ({ onBackToPublic }) =>
   const loadUserData = async (uid: string, email: string) => {
     try {
       const p = await getUserProfile(uid);
-      setProfile(p);
+      let mergedProfile = p;
+
+      const lookupEmail = (email || p?.email || '').trim().toLowerCase();
+      if (p && lookupEmail) {
+        try {
+          const statusRes = await fetch(`/api/membership/status?email=${encodeURIComponent(lookupEmail)}`);
+          if (statusRes.ok) {
+            const statusData = await statusRes.json().catch(() => null);
+            if (statusData?.found) {
+              mergedProfile = {
+                ...p,
+                membershipStatus: statusData.status,
+                communityAccessActive: statusData.communityAccessActive ?? true,
+                membershipStartDate: statusData.membershipStartDate ?? p.membershipStartDate ?? null,
+                membershipExpiryDate: statusData.membershipExpiryDate ?? p.membershipExpiryDate ?? null,
+                pendingPaymentRef: statusData.pendingPaymentRef ?? p.pendingPaymentRef ?? null,
+                entitlements: statusData.entitlements ?? p.entitlements,
+                enrolmentStatus:
+                  statusData.status === 'annual_member'
+                    ? 'ENROLLED_INDIVIDUAL'
+                    : p.enrolmentStatus === 'FACILITATOR'
+                    ? 'FACILITATOR'
+                    : 'FREE_MEMBER',
+              };
+            }
+          }
+        } catch {
+          // Non-blocking fallback to profile state
+        }
+      }
+
+      setProfile(mergedProfile);
 
       const [gList, aList, rList, fPlan, hPlan] = await Promise.all([
         getPersonalGoals(uid),

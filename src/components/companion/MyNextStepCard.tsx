@@ -144,14 +144,14 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
   };
 
   const copyPartnerText = () => {
-    const text = `Hi! I'm working through The Reset Companion. For my current action ("${action?.title}"), I'm looking for a quick accountability check or advice: "${helpNote || 'Checking in on my next step'}". Appreciate your support!`;
+    const text = `Hi! I'm working through MyReset by The Reset. For my current action ("${action?.title}"), I'm looking for a quick accountability check or advice: "${helpNote || 'Checking in on my next step'}". Appreciate your support!`;
     navigator.clipboard.writeText(text);
     setPartnerMessageCopied(true);
     setTimeout(() => setPartnerMessageCopied(false), 2500);
   };
 
   const handleShareHelpViaWhatsApp = () => {
-    const text = `🌿 *THE RESET COMPANION — Accountability Support*\n\nHi! I'm working through The Reset Companion. For my current action (*"${action?.title}"*), I'm reaching out for a quick check-in:\n\n"${helpNote || 'Checking in on my next step. Appreciate your guidance!'}"\n\n✨ _"Don't start over. Start wiser."_\nhttps://thereset.startwiser.com/companion`;
+    const text = `*MYRESET — Accountability Support*\n\nHi! I'm working through MyReset by The Reset. For my current action (*"${action?.title}"*), I'm reaching out for a quick check-in:\n\n"${helpNote || 'Checking in on my next step. Appreciate your guidance!'}"\n\n_"A Space for Becoming. Your growth, in motion."_\nhttps://thereset.co.ke/companion`;
     const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -194,7 +194,7 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
     if (!phone) {
       setReminderNotice({
         type: 'error',
-        text: 'Please enter a WhatsApp phone number with country code (e.g. +254 722 161 957).',
+        text: 'Please enter a WhatsApp phone number with country code (e.g. +254 708 649 608).',
       });
       return;
     }
@@ -364,9 +364,9 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
                 setRemindModalOpen(true);
               }}
               type="button"
-              className="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl border border-emerald-700/20 bg-emerald-50/70 hover:bg-emerald-100/70 text-emerald-900 font-medium text-xs tracking-wide transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
+              className="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl border border-[#C96B4B]/25 bg-[#FAEDE7]/70 hover:bg-[#FAEDE7] text-[#542F3A] font-medium text-xs tracking-wide transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
             >
-              <Bell className="w-3.5 h-3.5 text-emerald-700" />
+              <Bell className="w-3.5 h-3.5 text-[#C96B4B]" />
               <span>Remind me</span>
             </button>
           </div>
@@ -581,9 +581,9 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
               <button
                 type="button"
                 onClick={handleShareHelpViaWhatsApp}
-                className="py-2.5 px-3 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100/80 text-emerald-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="py-2.5 px-3 rounded-xl border border-[#E9BBA7] bg-[#FAEDE7] hover:bg-[#E9BBA7]/40 text-[#542F3A] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
-                <MessageSquare className="w-3.5 h-3.5 text-emerald-700" />
+                <MessageSquare className="w-3.5 h-3.5 text-[#C96B4B]" />
                 <span>Share via WhatsApp</span>
               </button>
             </div>
@@ -643,13 +643,13 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
               <div
                 className={`p-3 rounded-xl text-xs mb-4 flex flex-col gap-1 ${
                   reminderNotice.type === 'success'
-                    ? 'bg-emerald-50 border border-emerald-200 text-emerald-900'
+                    ? 'bg-[#FAEDE7] border border-[#E9BBA7] text-[#542F3A]'
                     : 'bg-red-50 border border-red-200 text-red-900'
                 }`}
               >
                 <div className="flex items-start gap-2">
                   {reminderNotice.type === 'success' ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-[#C96B4B] shrink-0 mt-0.5" />
                   ) : (
                     <HelpCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                   )}
@@ -660,7 +660,7 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
                     href={reminderNotice.waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-bold text-emerald-800 underline ml-6"
+                    className="inline-flex items-center gap-1 font-bold text-[#542F3A] underline ml-6"
                   >
                     <span>Click here to open WhatsApp</span>
                     <ExternalLink className="w-3 h-3" />
@@ -673,21 +673,21 @@ export const MyNextStepCard: React.FC<MyNextStepCardProps> = ({
               {/* WhatsApp Option */}
               <div className="p-4 rounded-2xl bg-white border border-stone-200 space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4 text-emerald-700" />
+                  <MessageSquare className="w-4 h-4 text-[#C96B4B]" />
                   <span className="text-xs font-bold text-stone-900">WhatsApp Reminder</span>
                 </div>
                 <input
                   type="tel"
                   value={customPhone}
                   onChange={(e) => setCustomPhone(e.target.value)}
-                  placeholder="e.g. +254 722 161 957"
+                  placeholder="e.g. +254 708 649 608"
                   className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-mono focus:outline-hidden focus:ring-2 focus:ring-[#C96B4B]/30 focus:border-[#C96B4B]"
                 />
                 <button
                   type="button"
                   onClick={handleQuickWhatsAppReminder}
                   disabled={sendingReminder === 'whatsapp'}
-                  className="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-2xs"
+                  className="w-full py-2.5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-2xs"
                 >
                   {sendingReminder === 'whatsapp' ? (
                     <>

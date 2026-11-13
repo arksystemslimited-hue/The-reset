@@ -3,31 +3,77 @@
   <!-- Homepage -->
   <url>
     <loc>https://thereset.co.ke/</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-11-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
 
-  <!-- Guided 30-Day Programme & 90-Day Continuity -->
+  <!-- Annual Membership -->
   <url>
-    <loc>https://thereset.co.ke/programme</loc>
-    <lastmod>2026-10-23</lastmod>
+    <loc>https://thereset.co.ke/membership</loc>
+    <lastmod>2026-11-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+
+  <!-- About The Reset -->
+  <url>
+    <loc>https://thereset.co.ke/about</loc>
+    <lastmod>2026-11-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <!-- Four Pillars -->
+  <url>
+    <loc>https://thereset.co.ke/discover</loc>
+    <lastmod>2026-11-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <!-- Programmes & The 30-Day Reset -->
+  <url>
+    <loc>https://thereset.co.ke/programmes</loc>
+    <lastmod>2026-11-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
+  <url>
+    <loc>https://thereset.co.ke/programme</loc>
+    <lastmod>2026-11-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
 
-  <!-- Community & Accountability Circles -->
+  <!-- Conversations (IDENTITY: The Ship of Theseus) -->
+  <url>
+    <loc>https://thereset.co.ke/conversations</loc>
+    <lastmod>2026-11-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <!-- Institutional Services -->
+  <url>
+    <loc>https://thereset.co.ke/institutional</loc>
+    <lastmod>2026-11-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <!-- Community Circles -->
   <url>
     <loc>https://thereset.co.ke/community</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-11-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 
-  <!-- Insights & Educational Guides Index -->
+  <!-- Insights / The Commons -->
   <url>
     <loc>https://thereset.co.ke/insights</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-11-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -35,43 +81,43 @@
   <!-- Individual Practical Articles -->
   <url>
     <loc>https://thereset.co.ke/insights/reflecting-on-your-year-and-learning-from-experience</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-11-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thereset.co.ke/insights/setting-realistic-personal-goals</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-11-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thereset.co.ke/insights/building-sustainable-habits</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-11-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thereset.co.ke/insights/personal-accountability-and-supportive-communities</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-11-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thereset.co.ke/insights/creating-a-90-day-personal-growth-plan</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-11-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thereset.co.ke/insights/financial-well-being-fundamentals</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-11-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://thereset.co.ke/insights/healthy-routines-and-sustainable-well-being</loc>
-    <lastmod>2026-10-22</lastmod>
+    <lastmod>2026-11-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -79,8 +125,16 @@
   <!-- Frequently Asked Questions -->
   <url>
     <loc>https://thereset.co.ke/faq</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-11-13</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.75</priority>
+  </url>
+
+  <!-- Contact & Institutional Inquiries -->
+  <url>
+    <loc>https://thereset.co.ke/contact</loc>
+    <lastmod>2026-11-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>
 </urlset>

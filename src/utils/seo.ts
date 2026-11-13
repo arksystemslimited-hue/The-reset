@@ -82,7 +82,11 @@ export function updatePageSeo(config: PageSeoConfig) {
   setMetaProp('og:type', config.ogType || 'website');
   setMetaProp('og:site_name', 'The Reset');
 
-  const shareImg = config.ogImage || 'https://thereset.co.ke/the-reset-og-share.png';
+  const origin =
+    typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin
+      : 'https://thereset.co.ke';
+  const shareImg = config.ogImage || `${origin}/the-reset-preview.jpg`;
   setMetaProp('og:image', shareImg);
 
   // Twitter cards

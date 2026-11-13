@@ -181,7 +181,7 @@ export const TeamCharterModal: React.FC<TeamCharterModalProps> = ({
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <span className="block text-[11px] font-semibold text-emerald-800 mb-1">Start Doing</span>
+                <span className="block text-[11px] font-semibold text-[#C96B4B] mb-1">Start Doing</span>
                 <input
                   type="text"
                   value={startAction}
