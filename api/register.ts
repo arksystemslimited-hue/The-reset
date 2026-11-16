@@ -3,6 +3,60 @@ import nodemailer from 'nodemailer';
 
 const DEFAULT_ORGANIZER_EMAIL = 'thereset.startwiser@gmail.com';
 const TMP_REGISTRATIONS_FILE = '/tmp/thereset_registrations.json';
+const FIREBASE_PROJECT_ID = 'gen-lang-client-0273769010';
+const FIREBASE_DB_ID = 'ai-studio-theresetguided30-6773d512-b9d2-48a8-8a80-f983af0cda6b';
+const FIREBASE_API_KEY = 'AIzaSyALOaGYYhwTSLgt4XYmfXghcxNW5SWGjIU';
+
+function toFirestoreValue(val: any): any {
+  if (val === null || val === undefined) return { nullValue: null };
+  if (typeof val === 'boolean') return { booleanValue: val };
+  if (typeof val === 'number') {
+    return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+  }
+  return { stringValue: String(val) };
+}
+
+async function createRegistrationInFirestore(rec: any): Promise<boolean> {
+  const cleanId = String(rec.id || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
+  if (!cleanId) return false;
+  const now = new Date().toISOString();
+  const cleanEmail = String(rec.email || '').trim().slice(0, 160);
+  const payload = {
+    id: cleanId,
+    name: String(rec.name || cleanEmail.split('@')[0] || 'Participant').trim().slice(0, 120),
+    email: cleanEmail,
+    normalizedEmail: cleanEmail.toLowerCase().slice(0, 160),
+    phone: String(rec.phone || '').trim().slice(0, 40),
+    interestArea: String(rec.interestArea || '').trim().slice(0, 160),
+    consentAccepted: true,
+    consentTimestamp: String(rec.consentTimestamp || rec.createdAt || now).slice(0, 64),
+    registrationStatus: 'registered',
+    communityAccessActive: rec.communityAccessActive !== false,
+    status: rec.status === 'pending_payment' ? 'pending_payment' : 'community_participant',
+    membershipStartDate: null,
+    membershipExpiryDate: null,
+    emailDispatched: Boolean(rec.emailDispatched),
+    createdAt: String(rec.createdAt || now).slice(0, 64),
+    updatedAt: String(rec.updatedAt || now).slice(0, 64),
+    source: 'vercel_api',
+  };
+  const fields: Record<string, any> = {};
+  for (const [k, v] of Object.entries(payload)) {
+    fields[k] = toFirestoreValue(v);
+  }
+  const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/${FIREBASE_DB_ID}/documents/registrations?documentId=${encodeURIComponent(cleanId)}&key=${FIREBASE_API_KEY}`;
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields }),
+      signal: AbortSignal.timeout(4500),
+    });
+    return resp.ok || resp.status === 409;
+  } catch {
+    return false;
+  }
+}
 
 function getMailConfig() {
   const rawUser = (process.env.GMAIL_USER || DEFAULT_ORGANIZER_EMAIL).trim();
@@ -316,6 +370,10 @@ export default async function handler(req: any, res: any) {
       existing.phone = trimmedPhone || existing.phone;
       if (interestArea) existing.interestArea = cleanInterest;
       existing.updatedAt = timestamp;
+      const firestorePersisted = existing.firestorePersisted
+        ? true
+        : await createRegistrationInFirestore(existing);
+      existing.firestorePersisted = firestorePersisted;
       stored[existingIdx] = existing;
       writeStoredRegistrations(stored);
 
@@ -325,6 +383,7 @@ export default async function handler(req: any, res: any) {
         registrationId: existing.id,
         status: existing.status || 'community_participant',
         communityAccessActive: true,
+        firestorePersisted,
         emailSent: false,
         organizerAlertSent: false,
       });
@@ -396,7 +455,10 @@ export default async function handler(req: any, res: any) {
       createdAt: timestamp,
       updatedAt: timestamp,
       emailDispatched: emailSent,
+      firestorePersisted: false,
     };
+    const firestorePersisted = await createRegistrationInFirestore(record);
+    record.firestorePersisted = firestorePersisted;
     stored.push(record);
     writeStoredRegistrations(stored);
 
@@ -406,6 +468,7 @@ export default async function handler(req: any, res: any) {
       registrationId,
       status: 'community_participant',
       communityAccessActive: true,
+      firestorePersisted,
       emailSent,
       organizerAlertSent,
       emailMessageId,

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { updatePageSeo } from '../utils/seo';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
+import { savePendingTransactionToFirestore } from '../services/registrationService';
 
 interface MembershipPageProps {
   onNavigateHome: () => void;
@@ -143,6 +144,9 @@ export const MembershipPage: React.FC<MembershipPageProps> = ({
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.success) {
         throw new Error(data?.error || 'Could not record payment confirmation code.');
+      }
+      if (!data.firestorePersisted && data.transaction) {
+        await savePendingTransactionToFirestore(data.transaction);
       }
       setUpgradeSubmitted({
         txId: data.transaction.txId,

@@ -17,6 +17,7 @@ import {
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
 import { sendWelcomeEmail } from '../services/gmail';
 import { getCachedAccessToken } from '../services/firebaseAuth';
+import { saveRegistrationToFirestore } from '../services/registrationService';
 
 interface RegistrationFormProps {
   onNavigatePage?: (path: string) => void;
@@ -111,6 +112,8 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({ onNavigatePa
 
     let sent = false;
     let alreadyRegistered = false;
+    let registrationId = `reg_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    let firestorePersisted = false;
     const clientToken = getCachedAccessToken();
 
     try {
@@ -129,17 +132,39 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({ onNavigatePa
 
       const data = await response.json().catch(() => null);
 
-      if (response.ok) {
-        if (data?.emailSent) {
+      if (response.ok && data) {
+        if (data.registrationId) {
+          registrationId = data.registrationId;
+        }
+        if (data.firestorePersisted) {
+          firestorePersisted = true;
+        }
+        if (data.emailSent) {
           sent = true;
           setEmailSent(true);
         }
-        if (data?.alreadyRegistered) {
+        if (data.alreadyRegistered) {
           alreadyRegistered = true;
         }
       }
     } catch (err) {
       console.warn('Server registration notice:', err);
+    }
+
+    if (!firestorePersisted) {
+      const savedCloud = await saveRegistrationToFirestore({
+        id: registrationId,
+        name: trimmedName,
+        email: trimmedEmail,
+        phone: trimmedPhone,
+        interestArea,
+        status: 'community_participant',
+        emailDispatched: sent,
+        source: 'web_form_client',
+      });
+      if (savedCloud) {
+        firestorePersisted = true;
+      }
     }
 
     if (!sent && clientToken) {

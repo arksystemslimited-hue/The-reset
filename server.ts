@@ -17,6 +17,24 @@ const app = express();
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const TARGET_ORGANIZER_EMAIL = process.env.GMAIL_USER || 'thereset.startwiser@gmail.com';
 
+// Load Firebase applet config for Firestore REST persistence across all environments
+let FIREBASE_REST_CONFIG: { projectId: string; firestoreDatabaseId: string; apiKey: string } | null = null;
+try {
+  const fbCfgPath = path.join(__dirname, 'firebase-applet-config.json');
+  if (fs.existsSync(fbCfgPath)) {
+    const parsed = JSON.parse(fs.readFileSync(fbCfgPath, 'utf-8'));
+    if (parsed?.projectId && parsed?.apiKey) {
+      FIREBASE_REST_CONFIG = {
+        projectId: String(parsed.projectId),
+        firestoreDatabaseId: String(parsed.firestoreDatabaseId || '(default)'),
+        apiKey: String(parsed.apiKey),
+      };
+    }
+  }
+} catch (cfgErr) {
+  console.warn('Could not load firebase-applet-config.json:', cfgErr);
+}
+
 app.use(express.json());
 
 // Ensure data directory exists
@@ -154,6 +172,121 @@ function computeEffectiveStatus(record: any): string {
     }
   }
   return baseStatus;
+}
+
+function toFirestoreValue(val: any): any {
+  if (val === null || val === undefined) return { nullValue: null };
+  if (typeof val === 'boolean') return { booleanValue: val };
+  if (typeof val === 'number') {
+    return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+  }
+  return { stringValue: String(val) };
+}
+
+function fromFirestoreFields(fields: Record<string, any> | undefined): Record<string, any> {
+  if (!fields) return {};
+  const out: Record<string, any> = {};
+  for (const [k, v] of Object.entries(fields)) {
+    if (!v || typeof v !== 'object') continue;
+    if ('stringValue' in v) out[k] = v.stringValue;
+    else if ('booleanValue' in v) out[k] = Boolean(v.booleanValue);
+    else if ('integerValue' in v) out[k] = Number(v.integerValue);
+    else if ('doubleValue' in v) out[k] = Number(v.doubleValue);
+    else if ('nullValue' in v) out[k] = null;
+    else if ('timestampValue' in v) out[k] = v.timestampValue;
+  }
+  return out;
+}
+
+async function createFirestoreDoc(collectionName: string, docId: string, plainObj: Record<string, any>): Promise<boolean> {
+  if (!FIREBASE_REST_CONFIG) return false;
+  const { projectId, firestoreDatabaseId, apiKey } = FIREBASE_REST_CONFIG;
+  const cleanId = String(docId || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
+  if (!cleanId) return false;
+
+  const fields: Record<string, any> = {};
+  for (const [k, v] of Object.entries(plainObj)) {
+    fields[k] = toFirestoreValue(v);
+  }
+
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/${encodeURIComponent(firestoreDatabaseId)}/documents/${encodeURIComponent(collectionName)}?documentId=${encodeURIComponent(cleanId)}&key=${encodeURIComponent(apiKey)}`;
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields }),
+      signal: AbortSignal.timeout(4500),
+    });
+    if (resp.ok || resp.status === 409) {
+      return true;
+    }
+    const errText = await resp.text().catch(() => '');
+    console.warn(`Firestore REST create ${collectionName}/${cleanId} returned ${resp.status}:`, errText.slice(0, 200));
+    return false;
+  } catch (err: any) {
+    console.warn(`Firestore REST create ${collectionName}/${cleanId} notice:`, err?.message);
+    return false;
+  }
+}
+
+async function queryFirestoreWithToken(collectionName: string, bearerToken: string): Promise<any[]> {
+  if (!FIREBASE_REST_CONFIG || !bearerToken || bearerToken.split('.').length !== 3) return [];
+  const { projectId, firestoreDatabaseId, apiKey } = FIREBASE_REST_CONFIG;
+  const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/${encodeURIComponent(firestoreDatabaseId)}/documents:runQuery?key=${encodeURIComponent(apiKey)}`;
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${bearerToken}`,
+      },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: collectionName }],
+        },
+      }),
+      signal: AbortSignal.timeout(4500),
+    });
+    if (!resp.ok) return [];
+    const rows = (await resp.json()) as any[];
+    if (!Array.isArray(rows)) return [];
+    return rows
+      .filter((r) => r?.document?.fields)
+      .map((r) => {
+        const docName = String(r.document.name || '');
+        const docId = docName.split('/').pop() || '';
+        return {
+          id: docId,
+          ...fromFirestoreFields(r.document.fields),
+        };
+      });
+  } catch {
+    return [];
+  }
+}
+
+function buildFirestoreRegistrationPayload(rec: any, source = 'server_api') {
+  const now = new Date().toISOString();
+  const cleanEmail = String(rec.email || '').trim().slice(0, 160);
+  return {
+    id: String(rec.id || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128),
+    name: String(rec.name || cleanEmail.split('@')[0] || 'Participant').trim().slice(0, 120),
+    email: cleanEmail,
+    normalizedEmail: cleanEmail.toLowerCase().slice(0, 160),
+    phone: String(rec.phone || '').trim().slice(0, 40),
+    interestArea: String(rec.interestArea || '').trim().slice(0, 160),
+    consentAccepted: true,
+    consentTimestamp: String(rec.consentTimestamp || rec.createdAt || now).slice(0, 64),
+    registrationStatus: 'registered',
+    communityAccessActive: rec.communityAccessActive !== false,
+    status: rec.status === 'pending_payment' ? 'pending_payment' : 'community_participant',
+    membershipStartDate: null,
+    membershipExpiryDate: null,
+    emailDispatched: Boolean(rec.emailDispatched),
+    createdAt: String(rec.createdAt || now).slice(0, 64),
+    updatedAt: String(rec.updatedAt || now).slice(0, 64),
+    source: String(source).slice(0, 40),
+  };
 }
 
 async function sendWelcomeEmailServer(params: {
@@ -317,6 +450,13 @@ app.post('/api/register', async (req, res) => {
         type: 'free_welcome',
       });
 
+      let firestorePersisted = Boolean(existingRecord.firestorePersisted);
+      if (!firestorePersisted) {
+        const fsPayload = buildFirestoreRegistrationPayload(existingRecord, 'server_api');
+        firestorePersisted = await createFirestoreDoc('registrations', fsPayload.id, fsPayload);
+        existingRecord.firestorePersisted = firestorePersisted;
+      }
+
       current[existingIdx] = existingRecord;
       try {
         writeJsonArray(REGISTRATIONS_FILE, current);
@@ -331,6 +471,7 @@ app.post('/api/register', async (req, res) => {
         registrationId: existingRecord.id,
         status: computeEffectiveStatus(existingRecord),
         communityAccessActive: true,
+        firestorePersisted,
         entitlements: existingRecord.entitlements || {
           thirtyDayResetRemaining: computeEffectiveStatus(existingRecord) === 'annual_member' ? 1 : 0,
           myResetTier:
@@ -416,7 +557,11 @@ app.post('/api/register', async (req, res) => {
       console.warn('Organizer alert dispatch error:', alertErr);
     }
 
-    // Save registration
+    // Save registration to Firestore + local JSON
+    const fsPayload = buildFirestoreRegistrationPayload(newRecord, 'web_form');
+    const firestorePersisted = await createFirestoreDoc('registrations', fsPayload.id, fsPayload);
+    (newRecord as any).firestorePersisted = firestorePersisted;
+
     try {
       current.push(newRecord);
       writeJsonArray(REGISTRATIONS_FILE, current);
@@ -432,6 +577,7 @@ app.post('/api/register', async (req, res) => {
       registrationId: newRecord.id,
       status: newRecord.status,
       communityAccessActive: true,
+      firestorePersisted,
       entitlements: newRecord.entitlements,
       emailSent,
       organizerAlertSent,
@@ -515,6 +661,7 @@ async function handleMembershipInitiateRequest(req: express.Request, res: expres
       (r) => String(r.normalizedEmail || r.email || '').trim().toLowerCase() === normalizedEmail
     );
 
+    let createdNewParticipant = false;
     if (regIdx < 0) {
       const newRec = {
         id: 'reg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
@@ -541,6 +688,7 @@ async function handleMembershipInitiateRequest(req: express.Request, res: expres
       };
       registrations.push(newRec);
       regIdx = registrations.length - 1;
+      createdNewParticipant = true;
     }
 
     const participant = registrations[regIdx];
@@ -579,6 +727,28 @@ async function handleMembershipInitiateRequest(req: express.Request, res: expres
     writeJsonArray(REGISTRATIONS_FILE, registrations);
     writeJsonArray(PAYMENT_TRANSACTIONS_FILE, transactions);
 
+    // Persist to Firestore so cross-device Admin Console sees it immediately
+    const txFirestorePersisted = await createFirestoreDoc('payment_transactions', txId, {
+      txId,
+      participantId: String(participant.id).slice(0, 128),
+      email: String(participant.email).slice(0, 160),
+      displayName: String(participant.name || '').slice(0, 120),
+      amount: 1000,
+      currency: 'KES',
+      method: 'mpesa_paybill',
+      mpesaReference: cleanRef.slice(0, 40),
+      status: 'pending_payment',
+      type: tx.type,
+      notes: String(notes || '').trim().slice(0, 500),
+      createdAt: nowIso,
+      verifiedAt: null,
+      verifiedBy: null,
+    });
+    if (createdNewParticipant) {
+      const regPayload = buildFirestoreRegistrationPayload(participant, 'membership_upgrade');
+      await createFirestoreDoc('registrations', regPayload.id, regPayload);
+    }
+
     recordServerAuditLog(
       'membership_upgrade_initiated',
       participant.email,
@@ -610,6 +780,7 @@ async function handleMembershipInitiateRequest(req: express.Request, res: expres
       status: participant.status,
       communityAccessActive: true,
       participantId: participant.id,
+      firestorePersisted: txFirestorePersisted,
     });
   } catch (err: unknown) {
     console.error('Error handling membership initiation:', err);
@@ -1222,16 +1393,44 @@ app.post('/api/admin/record-audit', (req, res) => {
   res.json({ success: true, log: entry });
 });
 
-app.get('/api/admin/transactions', (_req, res) => {
-  const transactions = readJsonArray(PAYMENT_TRANSACTIONS_FILE);
+app.get('/api/admin/transactions', async (req, res) => {
+  const localTx = readJsonArray(PAYMENT_TRANSACTIONS_FILE);
+  const authHeader = String(req.headers['authorization'] || '');
+  const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+  const cloudTx = bearer ? await queryFirestoreWithToken('payment_transactions', bearer) : [];
+  const mergedMap = new Map<string, any>();
+  [...localTx, ...cloudTx].forEach((tx: any) => {
+    if (tx?.txId) mergedMap.set(tx.txId, tx);
+  });
+  const transactions = Array.from(mergedMap.values()).sort(
+    (a: any, b: any) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+  );
   res.json({ success: true, transactions });
 });
 
-app.get('/api/admin/metrics', (_req, res) => {
+app.get('/api/admin/metrics', async (req, res) => {
   const analytics = getAnalyticsData();
   const auth = getSavedServerAuth();
-  const registrations = readJsonArray(REGISTRATIONS_FILE);
-  const transactions = readJsonArray(PAYMENT_TRANSACTIONS_FILE);
+  const localRegs = readJsonArray(REGISTRATIONS_FILE);
+  const localTx = readJsonArray(PAYMENT_TRANSACTIONS_FILE);
+
+  const authHeader = String(req.headers['authorization'] || '');
+  const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+  const cloudRegs = bearer ? await queryFirestoreWithToken('registrations', bearer) : [];
+  const cloudTx = bearer ? await queryFirestoreWithToken('payment_transactions', bearer) : [];
+
+  const regByEmail = new Map<string, any>();
+  [...localRegs, ...cloudRegs].forEach((r: any) => {
+    const norm = String(r.normalizedEmail || r.email || '').trim().toLowerCase();
+    if (norm) regByEmail.set(norm, r);
+  });
+  const registrations = Array.from(regByEmail.values());
+
+  const txMap = new Map<string, any>();
+  [...localTx, ...cloudTx].forEach((t: any) => {
+    if (t?.txId) txMap.set(t.txId, t);
+  });
+  const transactions = Array.from(txMap.values());
 
   const regCount = registrations.length;
   const views = Math.max(analytics.totalViews, regCount);
@@ -1273,14 +1472,28 @@ app.get('/api/admin/metrics', (_req, res) => {
   });
 });
 
-app.get('/api/admin/registrations', (_req, res) => {
+app.get('/api/admin/registrations', async (req, res) => {
   try {
-    const list = readJsonArray(REGISTRATIONS_FILE).map((r: any) => ({
-      ...r,
-      status: computeEffectiveStatus(r),
-      communityAccessActive: r.communityAccessActive !== false,
-    }));
-    res.json({ success: true, registrations: list.reverse() });
+    const localList = readJsonArray(REGISTRATIONS_FILE);
+    const authHeader = String(req.headers['authorization'] || '');
+    const bearer = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+    const cloudList = bearer ? await queryFirestoreWithToken('registrations', bearer) : [];
+
+    const mergedByEmail = new Map<string, any>();
+    [...localList, ...cloudList].forEach((r: any) => {
+      const norm = String(r.normalizedEmail || r.email || '').trim().toLowerCase();
+      if (!norm) return;
+      mergedByEmail.set(norm, {
+        ...r,
+        status: computeEffectiveStatus(r),
+        communityAccessActive: r.communityAccessActive !== false,
+      });
+    });
+
+    const list = Array.from(mergedByEmail.values()).sort(
+      (a: any, b: any) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+    );
+    res.json({ success: true, registrations: list });
   } catch {
     res.json({ success: true, registrations: [] });
   }

@@ -39,6 +39,22 @@ export const initAuth = (
   });
 };
 
+export const googleAdminSignIn = async (): Promise<{ user: User; idToken: string } | null> => {
+  try {
+    isSigningIn = true;
+    const adminProvider = new GoogleAuthProvider();
+    adminProvider.setCustomParameters({ prompt: 'select_account' });
+    const result = await signInWithPopup(auth, adminProvider);
+    const idToken = await result.user.getIdToken();
+    return { user: result.user, idToken };
+  } catch (error) {
+    console.error('Admin Google sign-in error:', error);
+    throw error;
+  } finally {
+    isSigningIn = false;
+  }
+};
+
 export const googleSignIn = async (): Promise<{ user: User; accessToken: string } | null> => {
   try {
     isSigningIn = true;

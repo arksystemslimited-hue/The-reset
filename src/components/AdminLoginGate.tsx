@@ -12,7 +12,7 @@ import {
   Check,
   ArrowRight,
 } from 'lucide-react';
-import { googleSignIn } from '../services/firebaseAuth';
+import { googleAdminSignIn } from '../services/firebaseAuth';
 import { User } from 'firebase/auth';
 
 interface AdminLoginGateProps {
@@ -110,7 +110,7 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
     setIsDomainError(false);
     setIsSubmitting(true);
     try {
-      const res = await googleSignIn();
+      const res = await googleAdminSignIn();
       if (res && res.user) {
         const userEmail = (res.user.email || '').toLowerCase().trim();
 
@@ -121,7 +121,7 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
-                Authorization: `Bearer ${res.accessToken || ''}`,
+                Authorization: `Bearer ${res.idToken || ''}`,
               },
               body: JSON.stringify({
                 email: userEmail,
@@ -137,7 +137,7 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
             sessionStorage.setItem('thereset_admin_email', userEmail);
             localStorage.setItem('thereset_admin_authenticated', 'true');
           }
-          onSuccess(res.user, res.accessToken);
+          onSuccess(res.user, res.idToken);
         } else {
           setErrorMessage('Access denied. This Google account does not have administrative privileges.');
         }
@@ -297,6 +297,9 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
                 </>
               )}
             </button>
+            <p className="text-[11px] text-stone-500 text-center pt-1">
+              Tip: Use <strong>Google Sign-In</strong> to automatically sync cross-device cloud registrations from Firestore.
+            </p>
           </form>
         )}
 

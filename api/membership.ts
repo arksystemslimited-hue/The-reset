@@ -2,6 +2,39 @@ import fs from 'fs';
 
 const TMP_REGISTRATIONS_FILE = '/tmp/thereset_registrations.json';
 const TMP_TRANSACTIONS_FILE = '/tmp/thereset_payment_transactions.json';
+const FIREBASE_PROJECT_ID = 'gen-lang-client-0273769010';
+const FIREBASE_DB_ID = 'ai-studio-theresetguided30-6773d512-b9d2-48a8-8a80-f983af0cda6b';
+const FIREBASE_API_KEY = 'AIzaSyALOaGYYhwTSLgt4XYmfXghcxNW5SWGjIU';
+
+function toFirestoreValue(val: any): any {
+  if (val === null || val === undefined) return { nullValue: null };
+  if (typeof val === 'boolean') return { booleanValue: val };
+  if (typeof val === 'number') {
+    return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+  }
+  return { stringValue: String(val) };
+}
+
+async function createFirestoreDoc(collectionName: string, docId: string, plainObj: Record<string, any>): Promise<boolean> {
+  const cleanId = String(docId || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
+  if (!cleanId) return false;
+  const fields: Record<string, any> = {};
+  for (const [k, v] of Object.entries(plainObj)) {
+    fields[k] = toFirestoreValue(v);
+  }
+  const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/${FIREBASE_DB_ID}/documents/${collectionName}?documentId=${encodeURIComponent(cleanId)}&key=${FIREBASE_API_KEY}`;
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields }),
+      signal: AbortSignal.timeout(4500),
+    });
+    return resp.ok || resp.status === 409;
+  } catch {
+    return false;
+  }
+}
 
 function readJsonArray(filePath: string): any[] {
   try {
@@ -213,6 +246,7 @@ export default async function handler(req: any, res: any) {
     (r) => String(r.normalizedEmail || r.email || '').trim().toLowerCase() === normalizedEmail
   );
 
+  let createdNewParticipant = false;
   if (regIdx < 0) {
     // Link seamlessly to same-account record without duplicating
     const newRec = {
@@ -240,6 +274,7 @@ export default async function handler(req: any, res: any) {
     };
     registrations.push(newRec);
     regIdx = registrations.length - 1;
+    createdNewParticipant = true;
   }
 
   const participant = registrations[regIdx];
@@ -274,11 +309,51 @@ export default async function handler(req: any, res: any) {
   writeJsonArray(TMP_REGISTRATIONS_FILE, registrations);
   writeJsonArray(TMP_TRANSACTIONS_FILE, transactions);
 
+  const txFirestorePersisted = await createFirestoreDoc('payment_transactions', txId, {
+    txId,
+    participantId: String(participant.id).slice(0, 128),
+    email: String(participant.email).slice(0, 160),
+    displayName: String(participant.name || '').slice(0, 120),
+    amount: 1000,
+    currency: 'KES',
+    method: 'mpesa_paybill',
+    mpesaReference: cleanRef.slice(0, 40),
+    status: 'pending_payment',
+    type: tx.type,
+    notes: String(notes || '').trim().slice(0, 500),
+    createdAt: nowIso,
+    verifiedAt: null,
+    verifiedBy: null,
+  });
+
+  if (createdNewParticipant) {
+    await createFirestoreDoc('registrations', participant.id, {
+      id: participant.id,
+      name: String(participant.name || '').slice(0, 120),
+      email: String(participant.email || '').slice(0, 160),
+      normalizedEmail,
+      phone: String(participant.phone || '').slice(0, 40),
+      interestArea: String(participant.interestArea || '').slice(0, 160),
+      consentAccepted: true,
+      consentTimestamp: nowIso,
+      registrationStatus: 'registered',
+      communityAccessActive: true,
+      status: 'pending_payment',
+      membershipStartDate: null,
+      membershipExpiryDate: null,
+      emailDispatched: false,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      source: 'membership_upgrade',
+    });
+  }
+
   return sendJsonResponse(res, 200, {
     success: true,
     transaction: tx,
     status: participant.status,
     communityAccessActive: true,
     participantId: participant.id,
+    firestorePersisted: txFirestorePersisted,
   });
 }

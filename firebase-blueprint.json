@@ -238,16 +238,47 @@
         "txId": { "type": "string" },
         "participantId": { "type": "string" },
         "email": { "type": "string" },
+        "displayName": { "type": "string" },
         "amount": { "type": "number" },
         "currency": { "type": "string" },
         "method": { "type": "string" },
         "mpesaReference": { "type": "string" },
         "status": { "type": "string", "enum": ["pending_payment", "verified", "rejected"] },
         "type": { "type": "string", "enum": ["upgrade", "renewal"] },
+        "notes": { "type": "string" },
         "createdAt": { "type": "string" },
-        "verifiedAt": { "type": "string" }
+        "verifiedAt": { "type": "string" },
+        "verifiedBy": { "type": "string" }
       },
       "required": ["txId", "email", "amount", "mpesaReference", "status"]
+    },
+    "Registration": {
+      "title": "Registration",
+      "description": "Community registration and experience-first membership status record visible in Admin Console",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "normalizedEmail": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "interestArea": { "type": "string", "maxLength": 160 },
+        "consentAccepted": { "type": "boolean" },
+        "consentTimestamp": { "type": "string", "maxLength": 64 },
+        "registrationStatus": { "type": "string" },
+        "communityAccessActive": { "type": "boolean" },
+        "status": {
+          "type": "string",
+          "enum": ["community_participant", "pending_payment", "annual_member", "membership_expired"]
+        },
+        "membershipStartDate": { "type": "string", "maxLength": 64 },
+        "membershipExpiryDate": { "type": "string", "maxLength": 64 },
+        "emailDispatched": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "source": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "name", "email", "normalizedEmail", "consentAccepted", "communityAccessActive", "status", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -314,6 +345,10 @@
     "/payment_transactions/{txId}": {
       "schema": "PaymentTransaction",
       "description": "Annual membership payment transaction records awaiting or verified by administration"
+    },
+    "/registrations/{registrationId}": {
+      "schema": "Registration",
+      "description": "Public community registration records protected by admin-only read/update rules"
     }
   }
 }

@@ -29,7 +29,17 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { User } from 'firebase/auth';
-import { logout } from '../services/firebaseAuth';
+import { logout, googleAdminSignIn } from '../services/firebaseAuth';
+import { auth } from '../services/firebase';
+import {
+  isVerifiedFirebaseAdmin,
+  fetchAdminRegistrationsFromFirestore,
+  fetchAdminTransactionsFromFirestore,
+  backfillRegistrationsToFirestore,
+  syncPaymentDecisionToFirestore,
+  mergeAndDeduplicateRegistrations,
+  mergeTransactions,
+} from '../services/registrationService';
 import {
   ArticleItem,
   ArticleSubmission,
@@ -45,7 +55,7 @@ import {
   saveArticle,
   getAuditLogs,
 } from '../services/articleService';
-import { getCommunities, archiveCommunity } from '../services/communityService';
+import { getCommunities } from '../services/communityService';
 import { ArticleEditorModal } from './ArticleEditorModal';
 import { ManageCommunityModal } from './ManageCommunityModal';
 
@@ -149,82 +159,128 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [isSendingTest, setIsSendingTest] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; msg: string } | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [cloudSynced, setCloudSynced] = useState<boolean>(false);
+  const [isConnectingGoogle, setIsConnectingGoogle] = useState<boolean>(false);
+  const [userUidByEmail, setUserUidByEmail] = useState<Record<string, string>>({});
 
   useEffect(() => {
     loadAllDashboardData();
-  }, []);
+  }, [currentUser?.uid, currentUser?.email]);
 
   const loadAllDashboardData = async () => {
     setIsLoading(true);
     try {
-      // 1. Load registrations, transactions & metrics
-      let loadedRegistrations: Registration[] = [];
+      const hasFirebaseAdmin = isVerifiedFirebaseAdmin();
+      setCloudSynced(hasFirebaseAdmin);
+      let idToken = '';
+      if (hasFirebaseAdmin && auth.currentUser) {
+        try {
+          idToken = await auth.currentUser.getIdToken();
+        } catch {}
+      }
+
+      const authHeaders: Record<string, string> = idToken ? { Authorization: `Bearer ${idToken}` } : {};
+
+      // 1. Load registrations, transactions & metrics from both Server API and Firestore
+      let serverRegistrations: Registration[] = [];
       let loadedMetrics: Metrics | null = null;
-      let loadedTransactions: PaymentTransaction[] = [];
+      let serverTransactions: PaymentTransaction[] = [];
       try {
         const [metricsRes, regRes, txRes] = await Promise.all([
-          fetch('/api/admin/metrics').catch(() => null),
-          fetch('/api/admin/registrations').catch(() => null),
-          fetch('/api/admin/transactions').catch(() => null),
+          fetch('/api/admin/metrics', { headers: authHeaders }).catch(() => null),
+          fetch('/api/admin/registrations', { headers: authHeaders }).catch(() => null),
+          fetch('/api/admin/transactions', { headers: authHeaders }).catch(() => null),
         ]);
         if (metricsRes?.ok) loadedMetrics = await metricsRes.json().catch(() => null);
         if (regRes?.ok) {
           const regData = await regRes.json().catch(() => null);
-          loadedRegistrations = regData?.registrations || [];
+          serverRegistrations = regData?.registrations || [];
         }
         if (txRes?.ok) {
           const txData = await txRes.json().catch(() => null);
-          loadedTransactions = txData?.transactions || [];
+          serverTransactions = txData?.transactions || [];
         }
       } catch {}
 
-      if (loadedRegistrations.length === 0) {
+      let localRegistrations: any[] = [];
+      try {
+        const local = JSON.parse(localStorage.getItem('the_reset_registrations') || '[]');
+        if (Array.isArray(local)) {
+          localRegistrations = local;
+        }
+      } catch {}
+
+      let firestoreRegistrations: any[] = [];
+      let firestoreTransactions: PaymentTransaction[] = [];
+      if (hasFirebaseAdmin) {
         try {
-          const local = JSON.parse(localStorage.getItem('the_reset_registrations') || '[]');
-          if (Array.isArray(local) && local.length > 0) {
-            loadedRegistrations = local
-              .map((item: any, idx: number) => ({
-                id: item.id || `local_${idx}`,
-                name: item.name || '',
-                email: item.email || '',
-                phone: item.phone || '',
-                interestArea: item.interestArea || '',
-                status: item.status || 'community_participant',
-                createdAt: item.timestamp || item.createdAt || new Date().toISOString(),
-                emailDispatched: !!item.emailDispatched,
-              }))
-              .reverse();
-          }
-        } catch {}
+          const [fsRegData, fsTxData] = await Promise.all([
+            fetchAdminRegistrationsFromFirestore(),
+            fetchAdminTransactionsFromFirestore(),
+          ]);
+          firestoreRegistrations = fsRegData.registrations;
+          setUserUidByEmail(fsRegData.userUidByEmail);
+          firestoreTransactions = fsTxData;
+
+          // Backfill any server/local-only registrations into Firestore permanently
+          const existingEmails = new Set(
+            firestoreRegistrations
+              .filter((r) => !String(r.id).startsWith('usr_'))
+              .map((r) => String(r.normalizedEmail || r.email || '').toLowerCase().trim())
+          );
+          const candidateBackfill = mergeAndDeduplicateRegistrations(
+            serverRegistrations as any[],
+            localRegistrations
+          );
+          await backfillRegistrationsToFirestore(candidateBackfill, existingEmails);
+        } catch (fsErr) {
+          console.warn('Firestore admin sync warning:', fsErr);
+        }
       }
 
-      if (!loadedMetrics) {
-        const localViews = parseInt(localStorage.getItem('the_reset_views') || '1', 10);
-        const regCount = loadedRegistrations.length;
-        const totalViews = Math.max(localViews, regCount);
-        const conversionRate = totalViews > 0 ? Number(((regCount / totalViews) * 100).toFixed(1)) : 0;
-        const annualMembersCount = loadedRegistrations.filter((r) => r.status === 'annual_member').length;
-        const pendingPaymentsCount = loadedTransactions.filter((t) => t.status === 'pending_payment').length;
-        const verifiedRevenue = loadedTransactions
-          .filter((t) => t.status === 'verified')
-          .reduce((sum, t) => sum + (Number(t.amount) || 1000), 0);
-        loadedMetrics = {
-          totalViews,
-          totalRegistrations: regCount,
-          freeParticipantsCount: Math.max(0, regCount - annualMembersCount - pendingPaymentsCount),
-          pendingPaymentsCount,
-          annualMembersCount,
-          expiredMembersCount: 0,
-          verifiedRevenue,
-          conversionRate,
-          estimatedRevenue: verifiedRevenue,
-          emailConnected: true,
-          organizerEmail: AUTHORIZED_ADMIN_EMAIL,
-          savedAt: null,
-          lastRegistration: loadedRegistrations[0]?.createdAt || null,
-        };
-      }
-      setMetrics(loadedMetrics);
+      const loadedRegistrations = mergeAndDeduplicateRegistrations(
+        firestoreRegistrations,
+        serverRegistrations as any[],
+        localRegistrations
+      ) as Registration[];
+
+      const loadedTransactions = mergeTransactions(firestoreTransactions, serverTransactions);
+
+      const localViews = parseInt(localStorage.getItem('the_reset_views') || '1', 10);
+      const regCount = loadedRegistrations.length;
+      const totalViews = Math.max(loadedMetrics?.totalViews || 0, localViews, regCount);
+      const conversionRate = totalViews > 0 ? Number(((regCount / totalViews) * 100).toFixed(1)) : 0;
+      let freeParticipantsCount = 0;
+      let pendingPaymentsCount = 0;
+      let annualMembersCount = 0;
+      let expiredMembersCount = 0;
+      loadedRegistrations.forEach((r) => {
+        if (r.status === 'annual_member') annualMembersCount += 1;
+        else if (r.status === 'pending_payment') pendingPaymentsCount += 1;
+        else if (r.status === 'membership_expired') expiredMembersCount += 1;
+        else freeParticipantsCount += 1;
+      });
+      const verifiedRevenue = loadedTransactions
+        .filter((t) => t.status === 'verified')
+        .reduce((sum, t) => sum + (Number(t.amount) || 1000), 0);
+
+      const computedMetrics: Metrics = {
+        totalViews,
+        totalRegistrations: regCount,
+        freeParticipantsCount,
+        pendingPaymentsCount,
+        annualMembersCount,
+        expiredMembersCount,
+        verifiedRevenue,
+        conversionRate,
+        estimatedRevenue: verifiedRevenue,
+        emailConnected: loadedMetrics?.emailConnected ?? true,
+        organizerEmail: loadedMetrics?.organizerEmail || AUTHORIZED_ADMIN_EMAIL,
+        savedAt: loadedMetrics?.savedAt || null,
+        lastRegistration: loadedRegistrations[0]?.createdAt || loadedMetrics?.lastRegistration || null,
+      };
+
+      setMetrics(computedMetrics);
       setRegistrations(loadedRegistrations);
       setTransactions(loadedTransactions);
 
@@ -244,9 +300,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
+  const handleConnectGoogleSync = async () => {
+    setIsConnectingGoogle(true);
+    try {
+      const res = await googleAdminSignIn();
+      if (res?.user) {
+        const email = (res.user.email || '').toLowerCase().trim();
+        if (email === AUTHORIZED_ADMIN_EMAIL.toLowerCase()) {
+          onAuthSuccess(res.user, res.idToken);
+          setActionNotice('Google Admin account connected. Syncing cloud registrations from Firestore...');
+          setTimeout(() => setActionNotice(null), 4000);
+          await loadAllDashboardData();
+        } else {
+          setActionNotice(`Signed in as ${email}, which is not the authorized admin account (${AUTHORIZED_ADMIN_EMAIL}).`);
+          setTimeout(() => setActionNotice(null), 5000);
+        }
+      }
+    } catch (err: any) {
+      setActionNotice(err?.message || 'Could not complete Google Admin Sign-In.');
+      setTimeout(() => setActionNotice(null), 5000);
+    } finally {
+      setIsConnectingGoogle(false);
+    }
+  };
+
   const handleVerifyTransaction = async (txId: string, decision: 'approved' | 'rejected') => {
     setVerifyingTxId(txId);
     try {
+      const targetTx = transactions.find((t) => t.txId === txId);
       const res = await fetch('/api/admin/verify-payment', {
         method: 'POST',
         headers: {
@@ -260,11 +341,49 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         }),
       });
       const data = await res.json().catch(() => null);
-      if (res.ok && data?.success) {
+
+      const resolvedTx: PaymentTransaction | undefined = data?.transaction || (targetTx
+        ? {
+            ...targetTx,
+            status: decision === 'approved' ? 'verified' : 'rejected',
+            verifiedAt: new Date().toISOString(),
+            verifiedBy: currentAdminEmail,
+          }
+        : undefined);
+
+      if ((res.ok && data?.success) || (isVerifiedFirebaseAdmin() && resolvedTx)) {
+        if (resolvedTx && isVerifiedFirebaseAdmin()) {
+          const txEmailNorm = String(resolvedTx.email || '').trim().toLowerCase();
+          const matchedReg = registrations.find(
+            (r) => String(r.email || '').trim().toLowerCase() === txEmailNorm
+          ) as any;
+          await syncPaymentDecisionToFirestore({
+            tx: resolvedTx,
+            decision,
+            actorEmail: currentAdminEmail,
+            participantRecord: matchedReg
+              ? {
+                  ...matchedReg,
+                  membershipStartDate:
+                    data?.participant?.membershipStartDate ||
+                    matchedReg.membershipStartDate ||
+                    new Date().toISOString(),
+                  membershipExpiryDate:
+                    data?.participant?.membershipExpiryDate ||
+                    matchedReg.membershipExpiryDate ||
+                    (decision === 'approved'
+                      ? new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString()
+                      : null),
+                }
+              : null,
+            linkedUserUid: userUidByEmail[txEmailNorm] || null,
+          }).catch((e) => console.warn('Firestore payment sync note:', e));
+        }
+
         setActionNotice(
           decision === 'approved'
-            ? `Payment verified. Annual Membership (1 year + 30-Day Reset entitlement) activated for ${data.transaction?.email}.`
-            : `Payment ${data.transaction?.mpesaReference} declined. Free Community Access remains active.`
+            ? `Payment verified. Annual Membership (1 year + 30-Day Reset entitlement) activated for ${resolvedTx?.email}.`
+            : `Payment ${resolvedTx?.mpesaReference} declined. Free Community Access remains active.`
         );
         setTimeout(() => setActionNotice(null), 5000);
         await loadAllDashboardData();
@@ -292,7 +411,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   const handleExportCsv = () => {
-    window.location.href = '/api/admin/export-csv';
+    if (registrations.length === 0) {
+      window.location.href = '/api/admin/export-csv';
+      return;
+    }
+    const headers =
+      'ID,Name,Email,WhatsApp/Phone,Interest Area,Status,Community Access,Membership Start,Membership Expiry,Registered At,Email Dispatched\r\n';
+    const rows = registrations
+      .map((item) => {
+        const eff = item.status || 'community_participant';
+        return `"${item.id}","${(item.name || '').replace(/"/g, '""')}","${(item.email || '').replace(/"/g, '""')}","${(item.phone || '').replace(/"/g, '""')}","${(item.interestArea || '').replace(/"/g, '""')}","${eff}","${item.communityAccessActive !== false ? 'Yes' : 'No'}","${item.membershipStartDate || ''}","${item.membershipExpiryDate || ''}","${item.createdAt || ''}","${item.emailDispatched ? 'Yes' : 'No'}"`;
+      })
+      .join('\r\n');
+    const blob = new Blob([headers + rows + '\r\n'], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'the_reset_registrations.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const handleSendTestEmail = async (e: React.FormEvent) => {
@@ -367,12 +506,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   // Filtered lists
-  const filteredRegistrations = registrations.filter(
-    (r) =>
-      r.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      r.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      r.phone.includes(searchTerm)
-  );
+  const filteredRegistrations = registrations.filter((r) => {
+    const q = searchTerm.toLowerCase().trim();
+    if (!q) return true;
+    return (
+      (r.name || '').toLowerCase().includes(q) ||
+      (r.email || '').toLowerCase().includes(q) ||
+      (r.phone || '').toLowerCase().includes(q) ||
+      (r.interestArea || '').toLowerCase().includes(q)
+    );
+  });
 
   const filteredArticles = articles.filter((a) => {
     const matchesFilter = articleFilter === 'all' || a.status === articleFilter;
@@ -501,6 +644,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         {/* ========================================================= */}
         {activeTab === 'overview' && (
           <div className="space-y-8">
+            {/* Cloud Sync Status Banner when Admin authenticated via Passcode only */}
+            {!cloudSynced && (
+              <div className="bg-[#542F3A] text-white rounded-2xl p-4 sm:p-5 border border-[#3E222A] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <ShieldCheck className="w-5 h-5 text-[#E9BBA7] shrink-0 mt-0.5" />
+                  <div className="text-xs leading-relaxed">
+                    <p className="font-bold text-sm text-white">
+                      Connect Google Admin Sync for Live Cloud Registrations
+                    </p>
+                    <p className="text-white/80 mt-0.5">
+                      You unlocked this session via passcode. Connect your authorized Google account (
+                      <span className="font-mono text-[#E9BBA7]">{AUTHORIZED_ADMIN_EMAIL}</span>) to load and verify all cross-device registrations and M-Pesa upgrades stored in Firestore.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleConnectGoogleSync}
+                  disabled={isConnectingGoogle}
+                  className="shrink-0 px-4 py-2.5 rounded-xl bg-[#C96B4B] hover:bg-[#B05537] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  {isConnectingGoogle ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Connecting...</span>
+                    </>
+                  ) : (
+                    <span>Sync with Google Account</span>
+                  )}
+                </button>
+              </div>
+            )}
+
             {/* KPI Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
@@ -701,6 +877,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-stone-300 w-48 sm:w-64 focus:outline-hidden focus:border-[#C96B4B]"
                     />
                   </div>
+                  <button
+                    type="button"
+                    onClick={loadAllDashboardData}
+                    className="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+                    <span>Refresh</span>
+                  </button>
                   <button
                     onClick={handleExportCsv}
                     className="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"

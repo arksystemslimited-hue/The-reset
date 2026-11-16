@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { UserProfileData, ArticleSubmission } from '../../types/companion';
 import { getMemberSubmissions } from '../../services/articleService';
 import { MemberSubmissionModal } from '../MemberSubmissionModal';
+import { savePendingTransactionToFirestore } from '../../services/registrationService';
 import {
   Bell,
   Shield,
@@ -192,6 +193,9 @@ export const AccountPrivacyView: React.FC<AccountPrivacyViewProps> = ({
       if (!res.ok || !data?.success) {
         setUpgradeError(data?.error || 'Could not submit payment reference right now. Please try again.');
         return;
+      }
+      if (!data.firestorePersisted && data.transaction) {
+        await savePendingTransactionToFirestore(data.transaction);
       }
 
       const updated: UserProfileData = {

@@ -16,12 +16,81 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
     function isAdmin() {
-      return isSignedIn() && request.auth.token.email.lower() == 'thereset.startwiser@gmail.com';
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == 'thereset.startwiser@gmail.com';
     }
 
     function isValidId(id) {
       return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRegistration(data, regId) {
+      return data.keys().hasAll([
+          'id', 'name', 'email', 'normalizedEmail', 'phone', 'interestArea',
+          'consentAccepted', 'consentTimestamp', 'registrationStatus',
+          'communityAccessActive', 'status', 'membershipStartDate',
+          'membershipExpiryDate', 'emailDispatched', 'createdAt', 'updatedAt', 'source'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'email', 'normalizedEmail', 'phone', 'interestArea',
+          'consentAccepted', 'consentTimestamp', 'registrationStatus',
+          'communityAccessActive', 'status', 'membershipStartDate',
+          'membershipExpiryDate', 'emailDispatched', 'createdAt', 'updatedAt', 'source'
+        ])
+        && data.id == regId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.normalizedEmail is string && data.normalizedEmail.size() >= 3 && data.normalizedEmail.size() <= 160
+        && data.phone is string && data.phone.size() <= 40
+        && data.interestArea is string && data.interestArea.size() <= 160
+        && data.consentAccepted == true
+        && data.consentTimestamp is string && data.consentTimestamp.size() <= 64
+        && data.registrationStatus is string && data.registrationStatus == 'registered'
+        && data.communityAccessActive is bool
+        && data.status in ['community_participant', 'pending_payment', 'annual_member', 'membership_expired']
+        && (data.membershipStartDate == null || (data.membershipStartDate is string && data.membershipStartDate.size() <= 64))
+        && (data.membershipExpiryDate == null || (data.membershipExpiryDate is string && data.membershipExpiryDate.size() <= 64))
+        && data.emailDispatched is bool
+        && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 64
+        && data.source is string && data.source.size() >= 1 && data.source.size() <= 40;
+    }
+
+    function isValidPaymentTransaction(data, txId) {
+      return data.keys().hasAll([
+          'txId', 'participantId', 'email', 'displayName', 'amount',
+          'currency', 'method', 'mpesaReference', 'status', 'type',
+          'notes', 'createdAt', 'verifiedAt', 'verifiedBy'
+        ])
+        && data.keys().hasOnly([
+          'txId', 'participantId', 'email', 'displayName', 'amount',
+          'currency', 'method', 'mpesaReference', 'status', 'type',
+          'notes', 'createdAt', 'verifiedAt', 'verifiedBy'
+        ])
+        && data.txId == txId
+        && data.participantId is string && data.participantId.size() <= 128
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() <= 120
+        && (data.amount is int || data.amount is float) && data.amount > 0 && data.amount <= 1000000
+        && data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 10
+        && data.method is string && data.method.size() >= 1 && data.method.size() <= 40
+        && data.mpesaReference is string && data.mpesaReference.size() >= 5 && data.mpesaReference.size() <= 40
+        && data.status in ['pending_payment', 'verified', 'rejected']
+        && data.type in ['upgrade', 'renewal']
+        && data.notes is string && data.notes.size() <= 500
+        && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 64
+        && (data.verifiedAt == null || (data.verifiedAt is string && data.verifiedAt.size() <= 64))
+        && (data.verifiedBy == null || (data.verifiedBy is string && data.verifiedBy.size() <= 160));
     }
 
     // User Profile — users can manage personal fields but cannot self-assign paid annual_member privileges
@@ -126,13 +195,55 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Annual Membership Payment Transactions (owner can submit pending_payment; only admin verifies)
+    // Community Registrations — public creation with strict schema; admin-only PII reads & updates
+    match /registrations/{registrationId} {
+      allow get: if isValidId(registrationId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(registrationId)
+        && isValidRegistration(incoming(), registrationId)
+        && (
+          isAdmin()
+          || (
+            incoming().status in ['community_participant', 'pending_payment']
+            && incoming().membershipStartDate == null
+            && incoming().membershipExpiryDate == null
+          )
+        );
+      allow update: if isValidId(registrationId)
+        && isAdmin()
+        && isValidRegistration(incoming(), registrationId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'phone', 'interestArea', 'status', 'communityAccessActive',
+          'membershipStartDate', 'membershipExpiryDate', 'emailDispatched', 'updatedAt', 'source'
+        ]);
+      allow delete: if isValidId(registrationId) && isAdmin();
+    }
+
+    // Annual Membership Payment Transactions (public/member can submit pending_payment; only admin verifies)
     match /payment_transactions/{txId} {
-      allow read: if isSignedIn() && (resource.data.email.lower() == request.auth.token.email.lower() || isAdmin());
-      allow create: if isSignedIn()
-        && request.resource.data.email.lower() == request.auth.token.email.lower()
-        && request.resource.data.status == 'pending_payment';
-      allow update, delete: if isAdmin();
+      allow get: if isValidId(txId) && (
+        isAdmin()
+        || (isSignedIn() && request.auth.token.email_verified == true && resource.data.email.lower() == request.auth.token.email.lower())
+      );
+      allow list: if isAdmin()
+        || (isSignedIn() && request.auth.token.email_verified == true && resource.data.email.lower() == request.auth.token.email.lower());
+      allow create: if isValidId(txId)
+        && isValidPaymentTransaction(incoming(), txId)
+        && (
+          isAdmin()
+          || (incoming().status == 'pending_payment' && incoming().verifiedAt == null && incoming().verifiedBy == null)
+        );
+      allow update: if isValidId(txId)
+        && isAdmin()
+        && isValidPaymentTransaction(incoming(), txId)
+        && incoming().txId == existing().txId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'verifiedAt', 'verifiedBy', 'notes'
+        ]);
+      allow delete: if isValidId(txId) && isAdmin();
     }
 
     // Test connection doc
