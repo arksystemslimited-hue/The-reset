@@ -49,6 +49,17 @@ export interface PaymentTransaction {
   verifiedBy?: string | null;
 }
 
+export interface UserActivityStats {
+  goalsCount: number;
+  activeGoalsCount: number;
+  completedActionsCount: number;
+  totalActionsCount: number;
+  reviewsCount: number;
+  hasFinancialPlan?: boolean;
+  hasHealthPlan?: boolean;
+  updatedAt: string;
+}
+
 export interface UserProfileData {
   userId: string;
   displayName: string;
@@ -74,6 +85,8 @@ export interface UserProfileData {
   emailReminders?: boolean;
   whatsappReminders?: boolean;
   whatsappPhone?: string;
+  lastActiveAt?: string;
+  activityStats?: UserActivityStats;
   createdAt: string;
   updatedAt: string;
 }

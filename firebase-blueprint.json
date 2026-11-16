@@ -25,6 +25,11 @@
         "emailReminders": { "type": "boolean" },
         "whatsappReminders": { "type": "boolean" },
         "whatsappPhone": { "type": "string" },
+        "enrolmentStatus": { "type": "string" },
+        "interestArea": { "type": "string" },
+        "bio": { "type": "string" },
+        "lastActiveAt": { "type": "string" },
+        "activityStats": { "type": "object" },
         "createdAt": { "type": "string" },
         "updatedAt": { "type": "string" }
       },
@@ -279,6 +284,57 @@
         "source": { "type": "string", "maxLength": 40 }
       },
       "required": ["id", "name", "email", "normalizedEmail", "consentAccepted", "communityAccessActive", "status", "createdAt", "updatedAt"]
+    },
+    "Community": {
+      "title": "Community",
+      "description": "Interest-based circles, focus tags, cadence, visibility and membership metrics",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "memberCount": { "type": "number" },
+        "visibility": { "type": "string", "enum": ["open", "request", "private"] },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "name", "category", "description"]
+    },
+    "Gathering": {
+      "title": "Gathering",
+      "description": "Virtual and in-person community events, capacities, schedules and RSVP counts",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["virtual", "in_person"] },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "location": { "type": "string" },
+        "hostName": { "type": "string" },
+        "attendeeCount": { "type": "number" },
+        "maxCapacity": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "published", "cancelled"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "type", "date", "status"]
+    },
+    "CommonsResource": {
+      "title": "CommonsResource",
+      "description": "Curated videos, podcasts, books, and tools shared in The Commons",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["watch", "listen", "read", "explore"] },
+        "sourceUrl": { "type": "string" },
+        "category": { "type": "string" },
+        "submittedByName": { "type": "string" },
+        "savedCount": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "type", "sourceUrl"]
     }
   },
   "firestore": {

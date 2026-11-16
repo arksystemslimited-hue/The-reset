@@ -322,6 +322,7 @@ export default function App() {
           } as unknown as User)
         }
         onNavigateHome={() => navigateTo('/')}
+        onNavigateCompanion={() => navigateTo('/companion')}
         onAuthSuccess={(user) => setCurrentUser(user)}
         onAuthLogout={() => setCurrentUser(null)}
       />

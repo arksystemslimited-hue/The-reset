@@ -46,6 +46,9 @@ import {
   AdminAuditLogEntry,
   CommunityItem,
   PaymentTransaction,
+  UserProfileData,
+  GatheringItem,
+  CommonsResourceItem,
 } from '../types/companion';
 import {
   getAllArticles,
@@ -56,12 +59,21 @@ import {
   getAuditLogs,
 } from '../services/articleService';
 import { getCommunities } from '../services/communityService';
+import {
+  AdminTeamOverview,
+  fetchAllMyResetUsers,
+  fetchAllTeamsOverview,
+  fetchAdminGatherings,
+  fetchAdminCommonsResources,
+} from '../services/adminCompanionService';
 import { ArticleEditorModal } from './ArticleEditorModal';
 import { ManageCommunityModal } from './ManageCommunityModal';
+import { AdminMyResetSection } from './AdminMyResetSection';
 
 interface AdminDashboardProps {
   currentUser: User | null;
   onNavigateHome: () => void;
+  onNavigateCompanion?: () => void;
   onAuthSuccess: (user: User, token: string) => void;
   onAuthLogout: () => void;
 }
@@ -98,11 +110,12 @@ interface Registration {
 
 const AUTHORIZED_ADMIN_EMAIL = 'thereset.startwiser@gmail.com';
 
-type DashboardTab = 'overview' | 'articles' | 'submissions' | 'communities' | 'audit_logs';
+type DashboardTab = 'overview' | 'myreset' | 'articles' | 'submissions' | 'communities' | 'audit_logs';
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   currentUser,
   onNavigateHome,
+  onNavigateCompanion,
   onAuthSuccess,
   onAuthLogout,
 }) => {
@@ -153,6 +166,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Audit Logs State
   const [auditLogs, setAuditLogs] = useState<AdminAuditLogEntry[]>([]);
+
+  // MyReset App Oversight State
+  const [myResetUsers, setMyResetUsers] = useState<UserProfileData[]>([]);
+  const [teamsOverview, setTeamsOverview] = useState<AdminTeamOverview[]>([]);
+  const [adminGatherings, setAdminGatherings] = useState<GatheringItem[]>([]);
+  const [adminCommons, setAdminCommons] = useState<CommonsResourceItem[]>([]);
 
   // Test Email State
   const [testEmail, setTestEmail] = useState(AUTHORIZED_ADMIN_EMAIL);
@@ -284,17 +303,40 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setRegistrations(loadedRegistrations);
       setTransactions(loadedTransactions);
 
-      // 2. Load articles, submissions, communities, audit logs
-      const [artList, subList, commList, logList] = await Promise.all([
+      // 2. Load articles, submissions, communities, audit logs & MyReset platform data
+      const [
+        artList,
+        subList,
+        commList,
+        logList,
+        usersList,
+        teamsList,
+        gatheringsList,
+        commonsList,
+      ] = await Promise.all([
         getAllArticles(),
         getMemberSubmissions(),
         getCommunities(),
         getAuditLogs(),
+        fetchAllMyResetUsers().catch((e) => {
+          console.warn('MyReset users fetch warning:', e);
+          return [] as UserProfileData[];
+        }),
+        fetchAllTeamsOverview().catch((e) => {
+          console.warn('MyReset teams fetch warning:', e);
+          return [] as AdminTeamOverview[];
+        }),
+        fetchAdminGatherings().catch(() => [] as GatheringItem[]),
+        fetchAdminCommonsResources().catch(() => [] as CommonsResourceItem[]),
       ]);
       setArticles(artList);
       setSubmissions(subList);
       setCommunities(commList);
       setAuditLogs(logList);
+      setMyResetUsers(usersList);
+      setTeamsOverview(teamsList);
+      setAdminGatherings(gatheringsList);
+      setAdminCommons(commonsList);
     } finally {
       setIsLoading(false);
     }
@@ -576,6 +618,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             Overview &amp; Registrations
           </button>
           <button
+            onClick={() => setActiveTab('myreset')}
+            className={`py-3 px-4 border-b-2 transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+              activeTab === 'myreset'
+                ? 'border-[#C96B4B] text-white font-bold'
+                : 'border-transparent text-white/70 hover:text-white'
+            }`}
+          >
+            <Compass className="w-3.5 h-3.5" />
+            <span>MyReset App &amp; Users ({myResetUsers.length})</span>
+          </button>
+          <button
             onClick={() => setActiveTab('articles')}
             className={`py-3 px-4 border-b-2 transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
               activeTab === 'articles'
@@ -712,15 +765,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   Pending Queue: {transactions.filter((t) => t.status === 'pending_payment').length}
                 </span>
               </div>
-              <div className="bg-white p-5 rounded-2xl border border-stone-200 shadow-xs">
+              <div
+                onClick={() => setActiveTab('myreset')}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') setActiveTab('myreset');
+                }}
+                className="bg-white p-5 rounded-2xl border border-stone-200 hover:border-[#C96B4B]/60 shadow-xs cursor-pointer transition-colors"
+              >
                 <span className="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-1">
-                  Active Content &amp; Traffic
+                  MyReset App Accounts
                 </span>
-                <p className="font-serif text-3xl font-bold text-stone-900 tabular-nums">
-                  {articles.filter((a) => a.status === 'published').length}
+                <p className="font-serif text-3xl font-bold text-[#C96B4B] tabular-nums">
+                  {myResetUsers.length}
                 </p>
                 <span className="text-xs text-stone-500 mt-1 block">
-                  Published Articles · {metrics?.totalViews ?? 0} views
+                  {teamsOverview.length} teams · {articles.filter((a) => a.status === 'published').length} articles · View App →
                 </span>
               </div>
             </div>
@@ -1000,7 +1061,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         )}
 
         {/* ========================================================= */}
-        {/* TAB 2: EDITORIAL CMS (ARTICLES)                           */}
+        {/* TAB 2: MYRESET APP, USERS, TEAMS, GATHERINGS & COMMONS    */}
+        {/* ========================================================= */}
+        {activeTab === 'myreset' && (
+          <AdminMyResetSection
+            users={myResetUsers}
+            teamsOverview={teamsOverview}
+            gatherings={adminGatherings}
+            commonsResources={adminCommons}
+            cloudSynced={cloudSynced}
+            isConnectingGoogle={isConnectingGoogle}
+            isLoading={isLoading}
+            authorizedAdminEmail={AUTHORIZED_ADMIN_EMAIL}
+            currentAdminEmail={currentAdminEmail}
+            onConnectGoogleSync={handleConnectGoogleSync}
+            onRefresh={loadAllDashboardData}
+            onNavigateCompanion={onNavigateCompanion}
+            onNotify={(msg) => {
+              setActionNotice(msg);
+              setTimeout(() => setActionNotice(null), 4000);
+            }}
+          />
+        )}
+
+        {/* ========================================================= */}
+        {/* TAB 3: EDITORIAL CMS (ARTICLES)                           */}
         {/* ========================================================= */}
         {activeTab === 'articles' && (
           <div className="space-y-6">

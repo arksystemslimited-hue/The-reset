@@ -12,6 +12,7 @@ import {
 } from './firebase';
 import {
   UserProfileData,
+  UserActivityStats,
   PersonalGoalItem,
   PersonalActionItem,
   WeeklyReviewData,
@@ -52,6 +53,41 @@ export async function saveUserProfile(profile: UserProfileData): Promise<void> {
   } catch (error) {
     console.warn('Firestore profile sync note:', error);
     // Don't break user experience if offline
+  }
+}
+
+export async function syncUserActivityStats(
+  userId: string,
+  stats: UserActivityStats
+): Promise<void> {
+  if (!userId) return;
+  const now = stats.updatedAt || new Date().toISOString();
+  try {
+    const local = localStorage.getItem(`reset_profile_${userId}`);
+    if (local) {
+      const parsed = JSON.parse(local) as UserProfileData;
+      localStorage.setItem(
+        `reset_profile_${userId}`,
+        JSON.stringify({
+          ...parsed,
+          lastActiveAt: now,
+          activityStats: stats,
+        })
+      );
+    }
+  } catch {
+    // non-blocking cache update
+  }
+
+  try {
+    const docRef = doc(db, 'users', userId);
+    await updateDoc(docRef, {
+      lastActiveAt: now,
+      activityStats: stats,
+      updatedAt: now,
+    });
+  } catch {
+    // Non-blocking if profile document hasn't been created yet or user is offline
   }
 }
 

@@ -345,10 +345,28 @@ export async function reviewSubmission(
 export async function getAuditLogs(): Promise<AdminAuditLogEntry[]> {
   let logs: AdminAuditLogEntry[] = [];
   try {
+    const colRef = collection(db, 'admin_audit_logs');
+    const snap = await getDocs(colRef);
+    if (!snap.empty) {
+      snap.forEach((d) => logs.push(d.data() as AdminAuditLogEntry));
+    }
+  } catch {
+    // Non-blocking if not signed into Google Admin yet
+  }
+
+  try {
     const res = await fetch('/api/admin/audit-logs');
     if (res.ok) {
       const data = await res.json();
-      if (data?.logs) logs = data.logs;
+      if (Array.isArray(data?.logs)) {
+        const existingIds = new Set(logs.map((l) => l.id));
+        for (const item of data.logs) {
+          if (item?.id && !existingIds.has(item.id)) {
+            logs.push(item);
+            existingIds.add(item.id);
+          }
+        }
+      }
     }
   } catch {
     // offline fallback
@@ -365,7 +383,7 @@ export async function getAuditLogs(): Promise<AdminAuditLogEntry[]> {
     }
   }
 
-  return logs;
+  return logs.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 }
 
 export async function recordAuditLog(
@@ -390,6 +408,13 @@ export async function recordAuditLog(
     const updated = [entry, ...existing].slice(0, 300);
     localStorage.setItem(LOCAL_AUDIT_LOGS_KEY, JSON.stringify(updated));
   } catch {}
+
+  // Firestore audit log recording (for verified admin sessions)
+  try {
+    await setDoc(doc(db, 'admin_audit_logs', entry.id), entry);
+  } catch {
+    // Non-blocking when passcode-only session
+  }
 
   // Server recording
   try {

@@ -37,6 +37,7 @@ import {
   getCirclePosts,
   saveCirclePost,
   wipeUserData,
+  syncUserActivityStats,
 } from '../../services/companionService';
 import { CompanionNav } from './CompanionNav';
 import { CompanionAuthModal } from './CompanionAuthModal';
@@ -171,10 +172,42 @@ export const CompanionApp: React.FC<CompanionAppProps> = ({ onBackToPublic }) =>
       setPriorities(pList);
       setCharter(cData);
       setCirclePosts(cpList);
+
+      // Sync lightweight non-sensitive activity counters for Admin Console visibility
+      if (mergedProfile?.onboardingComplete) {
+        syncUserActivityStats(uid, {
+          goalsCount: gList.length,
+          activeGoalsCount: gList.filter((g) => g.status === 'active').length,
+          completedActionsCount: aList.filter((a) => a.completed).length,
+          totalActionsCount: aList.length,
+          reviewsCount: rList.length,
+          hasFinancialPlan: Boolean(fPlan),
+          hasHealthPlan: Boolean(hPlan),
+          updatedAt: new Date().toISOString(),
+        }).catch(() => {});
+      }
     } catch (err) {
       console.error('Error loading companion data:', err);
     }
   };
+
+  // Sync updated counts whenever user mutates goals/actions/reviews/wellbeing
+  useEffect(() => {
+    if (!currentUser || !profile?.onboardingComplete) return;
+    const timer = setTimeout(() => {
+      syncUserActivityStats(currentUser.uid, {
+        goalsCount: goals.length,
+        activeGoalsCount: goals.filter((g) => g.status === 'active').length,
+        completedActionsCount: actions.filter((a) => a.completed).length,
+        totalActionsCount: actions.length,
+        reviewsCount: reviews.length,
+        hasFinancialPlan: Boolean(financialPlan),
+        hasHealthPlan: Boolean(healthPlan),
+        updatedAt: new Date().toISOString(),
+      }).catch(() => {});
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [currentUser?.uid, profile?.onboardingComplete, goals, actions, reviews, financialPlan, healthPlan]);
 
   // Handlers for Actions
   const activeNextAction = actions.find((a) => a.isNextStep && !a.completed) ||
