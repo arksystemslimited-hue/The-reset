@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/og/article",
+      "destination": "/api/og"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/$1"
     },

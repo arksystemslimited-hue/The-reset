@@ -2,14 +2,14 @@ import React, { useState, useEffect } from 'react';
 import {
   BookOpen,
   Clock,
-  Calendar,
   Search,
   ArrowRight,
-  ChevronRight,
-  Sparkles,
+  Share2,
+  Check,
 } from 'lucide-react';
 import { INSIGHTS_ARTICLES } from '../data/insightsData';
 import { updatePageSeo } from '../utils/seo';
+import { getArticleShareUrl } from './ArticleShareBar';
 
 interface InsightsPageProps {
   onNavigateHome: () => void;
@@ -25,6 +25,32 @@ export const InsightsPage: React.FC<InsightsPageProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [articles, setArticles] = useState<any[]>(INSIGHTS_ARTICLES);
+  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+
+  const handleShareCard = async (article: any) => {
+    const shareUrl = getArticleShareUrl(article.slug);
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: article.title,
+          text: article.summary,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // Fallback to copy link below
+      }
+    }
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      }
+      setCopiedSlug(article.slug);
+      setTimeout(() => setCopiedSlug((prev) => (prev === article.slug ? null : prev)), 2200);
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     import('../services/articleService').then(({ getPublishedArticles }) => {
@@ -191,19 +217,40 @@ export const InsightsPage: React.FC<InsightsPageProps> = ({
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#E2D9C8]/60 flex items-center justify-between text-xs">
-                <span className="text-[#54504B]">
+              <div className="pt-4 border-t border-[#E2D9C8]/60 flex items-center justify-between gap-3 text-xs">
+                <span className="text-[#54504B] truncate">
                   By <strong className="text-[#292725]">{article.author?.name || 'The Reset Team'}</strong>
                 </span>
 
-                <button
-                  type="button"
-                  onClick={() => onSelectArticle(article.slug)}
-                  className="inline-flex items-center gap-1.5 font-bold text-[#542F3A] group-hover:text-[#C96B4B] transition-colors cursor-pointer"
-                >
-                  <span>Read Article</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                </button>
+                <div className="flex items-center gap-3 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleShareCard(article)}
+                    title="Share article link with preview"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F7F2EA] border border-[#E2D9C8] hover:border-[#C96B4B] text-[#542F3A] text-[11px] font-semibold transition-colors cursor-pointer"
+                  >
+                    {copiedSlug === article.slug ? (
+                      <>
+                        <Check className="w-3 h-3 text-[#C96B4B]" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="w-3 h-3 text-[#C96B4B]" />
+                        <span>Share</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onSelectArticle(article.slug)}
+                    className="inline-flex items-center gap-1.5 font-bold text-[#542F3A] group-hover:text-[#C96B4B] transition-colors cursor-pointer"
+                  >
+                    <span>Read Article</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                  </button>
+                </div>
               </div>
             </article>
           ))}

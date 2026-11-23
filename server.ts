@@ -6,7 +6,8 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import nodemailer from 'nodemailer';
 import { sendTransactionalEmail, getMailConfig, verifyPasscodeOrSecret } from './api/send-email.ts';
-import { injectSeoMetadata } from './server-seo.ts';
+import { injectSeoMetadataAsync, resolveArticleForSeo } from './server-seo.ts';
+import { renderOgCardPng, ShareCardPayload } from './server-og.ts';
 
 dotenv.config();
 
@@ -1587,6 +1588,127 @@ app.post('/api/organizer/test-email', async (req, res) => {
 });
 
 // -------------------------------------------------------------
+// Editorial Articles Server Sync & Dynamic OG Preview Images
+// -------------------------------------------------------------
+
+function readStoredArticles(): any[] {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(ARTICLES_FILE, 'utf-8'));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+app.get('/api/articles', (req, res) => {
+  const slug = String(req.query.slug || '').trim();
+  const list = readStoredArticles().filter((a) => !a?.status || a.status === 'published');
+  if (slug) {
+    const found = list.find((a) => a?.slug === slug);
+    if (!found) return res.status(404).json({ error: 'Article not found' });
+    return res.json({ article: found });
+  }
+  return res.json({ articles: list });
+});
+
+app.post('/api/articles', (req, res) => {
+  const { article } = req.body || {};
+  if (!article || !article.slug || !article.title) {
+    return res.status(400).json({ error: 'Article with slug and title is required' });
+  }
+  try {
+    const current = readStoredArticles();
+    const idx = current.findIndex((a) => a?.id === article.id || a?.slug === article.slug);
+    if (idx >= 0) {
+      current[idx] = { ...current[idx], ...article };
+    } else {
+      current.unshift(article);
+    }
+    fs.writeFileSync(ARTICLES_FILE, JSON.stringify(current, null, 2));
+    return res.json({ success: true, article });
+  } catch (err) {
+    return res.status(500).json({ error: 'Failed to persist article' });
+  }
+});
+
+async function handleOgCardRequest(req: express.Request, res: express.Response) {
+  try {
+    const type = String(req.query.type || 'article').toLowerCase();
+    const slug = String(req.query.slug || '').trim();
+
+    let payload: ShareCardPayload | null = null;
+    let cacheKey = 'default-og';
+
+    if (type === 'article' && slug) {
+      const article = await resolveArticleForSeo(slug);
+      if (article) {
+        const pubLabel = article.publishedDate
+          ? new Date(article.publishedDate).toLocaleDateString('en-GB', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            })
+          : '2026';
+        payload = {
+          kind: 'article',
+          kicker: 'THE RESET · THE COMMONS',
+          category: article.category || 'Reflection',
+          title: article.title,
+          summary: article.summary || article.metaDescription,
+          metaLeft: `${article.author?.name || 'The Reset Editorial Team'} · ${article.readingTimeMinutes || 5} min read`,
+          metaRight: `thereset.co.ke · ${pubLabel}`,
+        };
+        cacheKey = `article:${article.slug}:${article.updatedDate}:${article.title}`;
+      }
+    }
+
+    if (!payload && req.query.title) {
+      payload = {
+        kind: 'content',
+        kicker: String(req.query.kicker || 'THE RESET · A SPACE FOR BECOMING'),
+        category: String(req.query.category || 'Community Guide'),
+        title: String(req.query.title),
+        summary: String(
+          req.query.summary || 'Your growth, in motion. Practical insights across Grow, Discover, Connect, and Move.'
+        ),
+        metaLeft: String(req.query.metaLeft || 'The Reset Community'),
+        metaRight: 'thereset.co.ke',
+      };
+      cacheKey = `custom:${payload.category}:${payload.title}:${payload.summary}`;
+    }
+
+    if (!payload) {
+      payload = {
+        kind: 'content',
+        kicker: 'THE RESET · THE COMMONS',
+        category: 'Essays & Guides',
+        title: 'A Space for Becoming — Your growth, in motion.',
+        summary:
+          'Grounded frameworks on honest reflection, sustainable habit design, financial well-being, and intentional life planning.',
+        metaLeft: 'GROW · DISCOVER · CONNECT · MOVE',
+        metaRight: 'thereset.co.ke',
+      };
+    }
+
+    const pngBuffer = renderOgCardPng(cacheKey, payload);
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+    return res.status(200).send(pngBuffer);
+  } catch (err) {
+    console.error('OG card generation fallback:', err);
+    const fallbackPreview = path.join(__dirname, 'public', 'the-reset-preview.jpg');
+    if (fs.existsSync(fallbackPreview)) {
+      res.setHeader('Content-Type', 'image/jpeg');
+      return res.sendFile(fallbackPreview);
+    }
+    return res.status(404).send('Preview image unavailable');
+  }
+}
+
+app.get('/api/og/article', handleOgCardRequest);
+app.get('/api/og', handleOgCardRequest);
+
+// -------------------------------------------------------------
 // Technical SEO & Crawlability Routes (/robots.txt & /sitemap.xml)
 // -------------------------------------------------------------
 
@@ -1619,6 +1741,17 @@ app.use((req, res, next) => {
   next();
 });
 
+function resolveRequestOrigin(req: express.Request): string {
+  const forwardedProto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https')
+    .split(',')[0]
+    .trim();
+  const forwardedHost = String(req.headers['x-forwarded-host'] || req.get('host') || '')
+    .split(',')[0]
+    .trim();
+  const reqOrigin = forwardedHost ? `${forwardedProto}://${forwardedHost}` : undefined;
+  return (process.env.APP_URL || reqOrigin || 'https://thereset.co.ke').replace(/\/$/, '');
+}
+
 // Dev vs Production Vite setup
 async function startServer() {
   const httpServer = http.createServer(app);
@@ -1634,25 +1767,51 @@ async function startServer() {
       },
       appType: 'spa',
     });
+
+    // Inject dynamic OpenGraph & SEO metadata for HTML requests in dev/preview mode
+    app.use(async (req, res, next) => {
+      if (req.method !== 'GET') return next();
+      const reqPath = req.path || '/';
+      if (
+        reqPath.startsWith('/api') ||
+        reqPath.startsWith('/@') ||
+        reqPath.startsWith('/src/') ||
+        reqPath.startsWith('/node_modules/') ||
+        reqPath.startsWith('/assets/') ||
+        path.extname(reqPath)
+      ) {
+        return next();
+      }
+      const acceptHeader = String(req.headers.accept || '*/*');
+      if (!acceptHeader.includes('text/html') && !acceptHeader.includes('*/*')) {
+        return next();
+      }
+
+      try {
+        const indexPath = path.join(__dirname, 'index.html');
+        const rawTemplate = fs.readFileSync(indexPath, 'utf-8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, rawTemplate);
+        const baseOrigin = resolveRequestOrigin(req);
+        const { html, noindex } = await injectSeoMetadataAsync(transformed, reqPath, baseOrigin);
+        if (noindex) {
+          res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        }
+        res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8');
+        return res.send(html);
+      } catch (err) {
+        return next();
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     app.use(express.static(path.join(__dirname, 'dist'), { index: false }));
-    app.get('*', (req, res) => {
+    app.get('*', async (req, res) => {
       const indexPath = path.join(__dirname, 'dist', 'index.html');
       try {
-        const forwardedProto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https')
-          .split(',')[0]
-          .trim();
-        const forwardedHost = String(req.headers['x-forwarded-host'] || req.get('host') || '')
-          .split(',')[0]
-          .trim();
-        const reqOrigin = forwardedHost ? `${forwardedProto}://${forwardedHost}` : undefined;
-        const baseOrigin = (process.env.APP_URL || reqOrigin || 'https://thereset.co.ke').replace(
-          /\/$/,
-          ''
-        );
+        const baseOrigin = resolveRequestOrigin(req);
         const rawHtml = fs.readFileSync(indexPath, 'utf-8');
-        const { html, noindex } = injectSeoMetadata(rawHtml, req.path, baseOrigin);
+        const { html, noindex } = await injectSeoMetadataAsync(rawHtml, req.path, baseOrigin);
         if (noindex) {
           res.setHeader('X-Robots-Tag', 'noindex, nofollow');
         }

@@ -39,34 +39,74 @@ export function getInitialSeedArticles(): ArticleItem[] {
 // -------------------------------------------------------------
 
 export async function getAllArticles(): Promise<ArticleItem[]> {
-  let articles: ArticleItem[] = [];
+  const bySlug = new Map<string, ArticleItem>();
 
+  // 1. Always start with seed library so curated essays are always available
+  for (const seed of getInitialSeedArticles()) {
+    bySlug.set(seed.slug, seed);
+  }
+
+  // 2. Merge local browser cache
+  if (typeof window !== 'undefined') {
+    const local = localStorage.getItem(LOCAL_ARTICLES_KEY);
+    if (local) {
+      try {
+        const parsed = JSON.parse(local);
+        if (Array.isArray(parsed)) {
+          for (const item of parsed) {
+            if (item?.slug) bySlug.set(item.slug, item);
+          }
+        }
+      } catch {
+        // ignore corrupt cache
+      }
+    }
+  }
+
+  // 3. Merge server-synced articles (/api/articles) for incognito/shared browsers
+  try {
+    const res = await fetch('/api/articles');
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data?.articles)) {
+        for (const item of data.articles) {
+          if (item?.slug) bySlug.set(item.slug, item);
+        }
+      }
+    }
+  } catch {
+    // non-blocking
+  }
+
+  // 4. Merge Firestore articles (authoritative published & draft CMS records)
   try {
     const colRef = collection(db, 'articles');
     const snap = await getDocs(colRef);
     if (!snap.empty) {
-      snap.forEach((d) => articles.push(d.data() as ArticleItem));
+      snap.forEach((d) => {
+        const item = d.data() as ArticleItem;
+        if (item?.slug) bySlug.set(item.slug, item);
+      });
     }
   } catch (err) {
     console.warn('Firestore articles fetch warning:', err);
   }
 
-  if (articles.length === 0) {
-    const local = localStorage.getItem(LOCAL_ARTICLES_KEY);
-    if (local) {
-      try {
-        articles = JSON.parse(local);
-      } catch {
-        articles = getInitialSeedArticles();
-      }
-    } else {
-      articles = getInitialSeedArticles();
-      localStorage.setItem(LOCAL_ARTICLES_KEY, JSON.stringify(articles));
+  const merged = Array.from(bySlug.values());
+  if (typeof window !== 'undefined' && merged.length > 0) {
+    try {
+      localStorage.setItem(LOCAL_ARTICLES_KEY, JSON.stringify(merged));
+    } catch {
+      // ignore storage quota
     }
   }
 
   // Sort latest updated first
-  return articles.sort((a, b) => new Date(b.updatedAt || b.publishedDate).getTime() - new Date(a.updatedAt || a.publishedDate).getTime());
+  return merged.sort(
+    (a, b) =>
+      new Date(b.updatedAt || b.publishedDate).getTime() -
+      new Date(a.updatedAt || a.publishedDate).getTime()
+  );
 }
 
 export async function getPublishedArticles(): Promise<ArticleItem[]> {
@@ -75,13 +115,27 @@ export async function getPublishedArticles(): Promise<ArticleItem[]> {
 }
 
 export async function getArticleBySlug(slug: string): Promise<ArticleItem | null> {
-  const all = await getAllArticles();
-  const match = all.find((a) => a.slug === slug);
-  if (match) return match;
+  const cleanSlug = decodeURIComponent(String(slug || '')).replace(/^\/+|\/+$/g, '');
+  if (!cleanSlug) return null;
 
-  // Fallback to static seed
-  const seed = INSIGHTS_ARTICLES.find((a) => a.slug === slug);
-  return seed ? transformSeedToArticleItem(seed) : null;
+  // Quick check in curated seed first
+  const seed = INSIGHTS_ARTICLES.find((a) => a.slug === cleanSlug);
+  if (seed) return transformSeedToArticleItem(seed);
+
+  // Try direct server endpoint first for fast shared-link resolution
+  try {
+    const res = await fetch(`/api/articles?slug=${encodeURIComponent(cleanSlug)}`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.article?.slug) return data.article as ArticleItem;
+    }
+  } catch {
+    // fallback to full fetch
+  }
+
+  const all = await getAllArticles();
+  const match = all.find((a) => a.slug === cleanSlug && (!a.status || a.status === 'published'));
+  return match || null;
 }
 
 export async function saveArticle(
@@ -145,6 +199,17 @@ export async function saveArticle(
     await setDoc(docRef, savedItem, { merge: true });
   } catch (err) {
     console.warn('Firestore save article sync:', err);
+  }
+
+  // Sync to Express server articles store so dynamic OG cards and shared links resolve immediately
+  try {
+    await fetch('/api/articles', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ article: savedItem }),
+    });
+  } catch {
+    // Non-blocking fallback
   }
 
   // Audit record

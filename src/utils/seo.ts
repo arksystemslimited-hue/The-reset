@@ -4,6 +4,8 @@ export interface PageSeoConfig {
   canonicalUrl: string;
   ogType?: 'website' | 'article';
   ogImage?: string;
+  ogImageAlt?: string;
+  ogImageType?: string;
   articleMeta?: {
     publishedTime?: string;
     modifiedTime?: string;
@@ -87,12 +89,27 @@ export function updatePageSeo(config: PageSeoConfig) {
       ? window.location.origin
       : 'https://thereset.co.ke';
   const shareImg = config.ogImage || `${origin}/the-reset-preview.jpg`;
+  const shareImgType = config.ogImageType || (shareImg.includes('/api/og') ? 'image/png' : 'image/jpeg');
+  const shareImgAlt = config.ogImageAlt || 'The Reset — A Space for Becoming. Your growth, in motion.';
+
   setMetaProp('og:image', shareImg);
+  setMetaProp('og:image:secure_url', shareImg);
+  setMetaProp('og:image:type', shareImgType);
+  setMetaProp('og:image:alt', shareImgAlt);
+
+  // Article OpenGraph meta properties
+  if (config.ogType === 'article' && config.articleMeta) {
+    if (config.articleMeta.publishedTime) setMetaProp('article:published_time', config.articleMeta.publishedTime);
+    if (config.articleMeta.modifiedTime) setMetaProp('article:modified_time', config.articleMeta.modifiedTime);
+    if (config.articleMeta.section) setMetaProp('article:section', config.articleMeta.section);
+    if (config.articleMeta.author) setMetaProp('article:author', config.articleMeta.author);
+  }
 
   // Twitter cards
   setMetaName('twitter:title', config.title);
   setMetaName('twitter:description', config.description);
   setMetaName('twitter:image', shareImg);
+  setMetaName('twitter:image:alt', shareImgAlt);
   setMetaName('twitter:card', 'summary_large_image');
 
   // 6. Dynamic JSON-LD structured data for page

@@ -3,16 +3,13 @@ import {
   Clock,
   Calendar,
   ArrowLeft,
-  ArrowRight,
-  Share2,
   CheckCircle2,
   Sparkles,
-  BookOpen,
   ChevronRight,
-  User,
 } from 'lucide-react';
 import { InsightArticle, INSIGHTS_ARTICLES } from '../data/insightsData';
 import { updatePageSeo } from '../utils/seo';
+import { ArticleShareBar, getArticleOgImageUrl, getArticleShareUrl } from './ArticleShareBar';
 
 interface ArticleDetailPageProps {
   article: InsightArticle;
@@ -30,11 +27,29 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
   onNavigateRegister,
 }) => {
   useEffect(() => {
+    const shareUrl = getArticleShareUrl(article.slug);
+    const ogImageUrl = getArticleOgImageUrl(article.slug);
+    const publishedIso = article.publishedDate.includes('T')
+      ? article.publishedDate
+      : `${article.publishedDate}T08:00:00+03:00`;
+    const modifiedIso = (article.updatedDate || article.publishedDate).includes('T')
+      ? article.updatedDate
+      : `${article.updatedDate || article.publishedDate}T08:00:00+03:00`;
+
     updatePageSeo({
-      title: `${article.metaTitle} | The Commons`,
-      description: article.metaDescription,
-      canonicalUrl: `https://thereset.co.ke/insights/${article.slug}`,
+      title: `${article.metaTitle || article.title} | The Commons`,
+      description: article.metaDescription || article.summary,
+      canonicalUrl: shareUrl,
       ogType: 'article',
+      ogImage: ogImageUrl,
+      ogImageType: 'image/png',
+      ogImageAlt: `${article.title} — ${article.category} | The Reset`,
+      articleMeta: {
+        publishedTime: publishedIso,
+        modifiedTime: modifiedIso,
+        section: article.category,
+        author: article.author?.name || 'The Reset Editorial Team',
+      },
       breadcrumbs: [
         { name: 'Home', url: 'https://thereset.co.ke/' },
         { name: 'The Commons', url: 'https://thereset.co.ke/insights' },
@@ -44,16 +59,18 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
         '@context': 'https://schema.org',
         '@type': 'Article',
         headline: article.title,
-        description: article.metaDescription,
-        datePublished: `${article.publishedDate}T08:00:00+03:00`,
-        dateModified: `${article.updatedDate}T08:00:00+03:00`,
+        description: article.metaDescription || article.summary,
+        image: [ogImageUrl],
+        datePublished: publishedIso,
+        dateModified: modifiedIso,
+        articleSection: article.category,
         mainEntityOfPage: {
           '@type': 'WebPage',
           '@id': `https://thereset.co.ke/insights/${article.slug}`,
         },
         author: {
           '@type': 'Organization',
-          name: article.author.name,
+          name: article.author?.name || 'The Reset Editorial Team',
           url: 'https://thereset.co.ke',
         },
         publisher: {
@@ -65,7 +82,7 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
             url: 'https://thereset.co.ke/assets/aistudio/Luxury_Phoenix_Reset_Emblem_46546196.png',
           },
         },
-        keywords: article.keywords.join(', '),
+        keywords: (article.keywords || []).join(', '),
       },
     });
   }, [article]);
@@ -149,32 +166,38 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-[11px] text-[#54504B]">
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#54504B]">
             <span className="flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-[#C96B4B]" />
               <span>Published: {new Date(article.publishedDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
             </span>
           </div>
         </div>
+
+        <div className="pt-4">
+          <ArticleShareBar article={article} variant="compact" />
+        </div>
       </header>
 
       {/* Main Body */}
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Key Takeaways Section */}
-        <section aria-labelledby="takeaways-box" className="p-6 sm:p-7 rounded-3xl bg-white border border-[#E2D9C8] shadow-sm">
-          <h2 id="takeaways-box" className="text-xs uppercase font-bold tracking-wider text-[#C96B4B] mb-3 flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#C96B4B]" />
-            <span>Key Takeaways &amp; Summary</span>
-          </h2>
-          <ul className="space-y-2.5">
-            {article.keyTakeaways.map((point, idx) => (
-              <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#54504B] leading-relaxed">
-                <CheckCircle2 className="w-4 h-4 text-[#C96B4B] shrink-0 mt-0.5" />
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {article.keyTakeaways && article.keyTakeaways.length > 0 && (
+          <section aria-labelledby="takeaways-box" className="p-6 sm:p-7 rounded-3xl bg-white border border-[#E2D9C8] shadow-sm">
+            <h2 id="takeaways-box" className="text-xs uppercase font-bold tracking-wider text-[#C96B4B] mb-3 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#C96B4B]" />
+              <span>Key Takeaways &amp; Summary</span>
+            </h2>
+            <ul className="space-y-2.5">
+              {article.keyTakeaways.map((point, idx) => (
+                <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#54504B] leading-relaxed">
+                  <CheckCircle2 className="w-4 h-4 text-[#C96B4B] shrink-0 mt-0.5" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* Content Sections */}
         <div className="space-y-8 text-[#292725] leading-relaxed font-normal">
@@ -212,6 +235,9 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
             </section>
           ))}
         </div>
+
+        {/* Rich Share & Link Preview Panel */}
+        <ArticleShareBar article={article} variant="panel" />
 
         {/* Bottom CTA Card */}
         <div className="p-8 sm:p-10 rounded-3xl bg-[#542F3A] text-white text-center space-y-4 shadow-lg">

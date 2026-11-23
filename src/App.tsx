@@ -30,7 +30,8 @@ import { InsightsPage } from './components/InsightsPage';
 import { ArticleDetailPage } from './components/ArticleDetailPage';
 import { AboutPage } from './components/AboutPage';
 import { FaqPage } from './components/FaqPage';
-import { INSIGHTS_ARTICLES } from './data/insightsData';
+import { INSIGHTS_ARTICLES, InsightArticle } from './data/insightsData';
+import { getArticleBySlug } from './services/articleService';
 import { updatePageSeo } from './utils/seo';
 
 export default function App() {
@@ -41,6 +42,58 @@ export default function App() {
   });
 
   const cleanPath = ((currentPath.split('?')[0] || '/').replace(/\/$/, '')) || '/';
+  const [resolvedArticleState, setResolvedArticleState] = useState<{
+    slug: string;
+    article: InsightArticle | null;
+    loading: boolean;
+  }>({ slug: '', article: null, loading: false });
+
+  useEffect(() => {
+    if (!cleanPath.startsWith('/insights/')) return;
+    const slug = decodeURIComponent(cleanPath.replace('/insights/', '').replace(/\/$/, ''));
+    if (!slug) return;
+
+    const syncMatch = INSIGHTS_ARTICLES.find((a) => a.slug === slug);
+    if (syncMatch) {
+      setResolvedArticleState({ slug, article: syncMatch, loading: false });
+      return;
+    }
+
+    if (typeof window !== 'undefined') {
+      try {
+        const local = JSON.parse(localStorage.getItem('the_reset_editorial_articles_v1') || '[]');
+        const localMatch = local.find((a: any) => a.slug === slug && (!a.status || a.status === 'published'));
+        if (localMatch) {
+          setResolvedArticleState({ slug, article: localMatch as InsightArticle, loading: false });
+          return;
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    let cancelled = false;
+    setResolvedArticleState({ slug, article: null, loading: true });
+    getArticleBySlug(slug)
+      .then((fetched) => {
+        if (!cancelled) {
+          setResolvedArticleState({
+            slug,
+            article: fetched ? (fetched as unknown as InsightArticle) : null,
+            loading: false,
+          });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setResolvedArticleState({ slug, article: null, loading: false });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [cleanPath]);
 
   // Track location changes (pushState, popstate, hashchange)
   useEffect(() => {
@@ -331,14 +384,18 @@ export default function App() {
 
   // ROUTE: ARTICLE DETAIL (/insights/:slug)
   if (cleanPath.startsWith('/insights/')) {
-    const slug = cleanPath.replace('/insights/', '').replace(/\/$/, '');
-    let article: any = INSIGHTS_ARTICLES.find((a) => a.slug === slug);
+    const slug = decodeURIComponent(cleanPath.replace('/insights/', '').replace(/\/$/, ''));
+    let article: InsightArticle | null = INSIGHTS_ARTICLES.find((a) => a.slug === slug) || null;
 
     if (!article && typeof window !== 'undefined') {
       try {
         const local = JSON.parse(localStorage.getItem('the_reset_editorial_articles_v1') || '[]');
-        article = local.find((a: any) => a.slug === slug && a.status === 'published');
+        article = local.find((a: any) => a.slug === slug && (!a.status || a.status === 'published')) || null;
       } catch {}
+    }
+
+    if (!article && resolvedArticleState.slug === slug && resolvedArticleState.article) {
+      article = resolvedArticleState.article;
     }
 
     if (article) {
@@ -352,6 +409,33 @@ export default function App() {
         />
       );
     }
+
+    const isResolving = resolvedArticleState.slug !== slug || resolvedArticleState.loading;
+    if (isResolving) {
+      return wrapPublicPage(
+        <div className="min-h-[60vh] bg-[#F7F2EA] flex flex-col items-center justify-center px-6 py-20 text-center">
+          <div className="w-10 h-10 rounded-full border-2 border-[#C96B4B] border-t-transparent animate-spin mb-4" />
+          <p className="text-sm font-semibold text-[#542F3A]">Loading article from The Commons…</p>
+        </div>
+      );
+    }
+
+    return wrapPublicPage(
+      <div className="min-h-[60vh] bg-[#F7F2EA] flex flex-col items-center justify-center px-6 py-20 text-center">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#C96B4B] mb-2">The Commons</p>
+        <h1 className="font-display text-3xl font-extrabold text-[#542F3A] mb-3">Article not found</h1>
+        <p className="text-sm text-[#54504B] max-w-md mb-6">
+          This guide may have been moved or unpublished. Explore all essays and practical reflections in The Commons.
+        </p>
+        <button
+          type="button"
+          onClick={() => navigateTo('/insights')}
+          className="px-6 py-3 bg-[#C96B4B] hover:bg-[#B05537] text-white font-semibold text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer"
+        >
+          Browse The Commons
+        </button>
+      </div>
+    );
   }
 
   // ROUTE: ANNUAL MEMBERSHIP (/membership)
