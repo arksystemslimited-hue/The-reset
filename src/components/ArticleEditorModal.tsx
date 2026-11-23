@@ -15,12 +15,18 @@ import {
   Tag,
 } from 'lucide-react';
 import { ArticleItem, ArticleStatus } from '../types/companion';
-import { saveArticle, deleteArticle } from '../services/articleService';
+import {
+  saveArticleWithStatus,
+  deleteArticle,
+  sanitizeArticleSlug,
+  ArticleSaveOutcome,
+} from '../services/articleService';
+import { isVerifiedFirebaseAdmin } from '../services/registrationService';
 
 interface ArticleEditorModalProps {
   article: ArticleItem | null; // null for new article
   onClose: () => void;
-  onSaved: (article: ArticleItem) => void;
+  onSaved: (article: ArticleItem, outcome?: ArticleSaveOutcome) => void;
   onDeleted?: (id: string) => void;
   actorEmail: string;
 }
@@ -67,14 +73,12 @@ export const ArticleEditorModal: React.FC<ArticleEditorModalProps> = ({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const isCloudVerified = isVerifiedFirebaseAdmin();
+
   const handleTitleChange = (val: string) => {
     setTitle(val);
     if (!isEditing || !slug) {
-      const generated = val
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/(^-|-$)/g, '');
-      setSlug(generated);
+      setSlug(sanitizeArticleSlug(val));
     }
   };
 
@@ -97,30 +101,53 @@ export const ArticleEditorModal: React.FC<ArticleEditorModalProps> = ({
         .map((t) => t.trim())
         .filter(Boolean);
 
-      // Parse markdown-style sections
-      const sections = contentBody
-        .split(/(?:^|\n)## /g)
-        .filter(Boolean)
-        .map((chunk) => {
-          const lines = chunk.split('\n');
-          const heading = lines[0].trim();
-          const paragraphs = lines
-            .slice(1)
-            .join('\n')
-            .split('\n\n')
-            .map((p) => p.trim())
-            .filter(Boolean);
-          return {
-            heading: heading || title,
-            paragraphs: paragraphs.length > 0 ? paragraphs : [chunk.trim()],
-          };
-        });
+      const cleanBody = contentBody.trim();
+      let sections: Array<{ heading: string; paragraphs: string[] }> = [];
 
-      const saved = await saveArticle(
+      if (cleanBody) {
+        const hasMarkdownHeadings = /(?:^|\n)##\s+/.test(cleanBody);
+        if (hasMarkdownHeadings) {
+          sections = cleanBody
+            .split(/(?:^|\n)##\s+/g)
+            .map((chunk) => chunk.trim())
+            .filter(Boolean)
+            .map((chunk, idx) => {
+              const lines = chunk.split('\n');
+              const firstLine = lines[0].trim();
+              const restText = lines.slice(1).join('\n').trim();
+              const paragraphs = restText
+                ? restText.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
+                : [];
+              // Handle any leading prose before the first ## heading
+              if (idx === 0 && !cleanBody.startsWith('## ')) {
+                const allParas = chunk.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+                return {
+                  heading: title.trim(),
+                  paragraphs: allParas,
+                };
+              }
+              return {
+                heading: firstLine || title.trim(),
+                paragraphs: paragraphs.length > 0 ? paragraphs : restText ? [restText] : [],
+              };
+            });
+        } else {
+          sections = [
+            {
+              heading: title.trim(),
+              paragraphs: cleanBody.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean),
+            },
+          ];
+        }
+      }
+
+      const cleanSlug = sanitizeArticleSlug(slug || title);
+
+      const outcome = await saveArticleWithStatus(
         {
           id: article?.id,
           title: title.trim(),
-          slug: slug.trim(),
+          slug: cleanSlug,
           category,
           summary: summary.trim(),
           metaTitle: `${title.trim()} | The Reset`,
@@ -131,14 +158,15 @@ export const ArticleEditorModal: React.FC<ArticleEditorModalProps> = ({
             role: authorRole.trim(),
           },
           markdownContent: contentBody,
-          contentSections: sections.length > 0 ? sections : [{ heading: title, paragraphs: [summary] }],
+          contentSections:
+            sections.length > 0 ? sections : [{ heading: title.trim(), paragraphs: [summary.trim()] }],
           keyTakeaways: takeaways,
           status: finalStatus,
         },
         actorEmail
       );
 
-      onSaved(saved);
+      onSaved(outcome.article, outcome);
       onClose();
     } catch (err: any) {
       setError(err?.message || 'Failed to save article.');
@@ -205,6 +233,15 @@ export const ArticleEditorModal: React.FC<ArticleEditorModalProps> = ({
             </button>
           </div>
         </div>
+
+        {!isCloudVerified && (
+          <div className="px-6 py-2.5 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
+            <span>
+              <strong>Passcode session notice:</strong> Connect <strong>Google Admin Sync</strong> in the Admin Portal so your published article saves permanently to Cloud Firestore for every visitor across all devices.
+            </span>
+          </div>
+        )}
 
         {error && (
           <div className="px-6 py-3 bg-rose-50 border-b border-rose-200 text-rose-800 text-xs flex items-center gap-2">

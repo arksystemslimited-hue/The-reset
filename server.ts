@@ -17,6 +17,11 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const TARGET_ORGANIZER_EMAIL = process.env.GMAIL_USER || 'thereset.startwiser@gmail.com';
+const AUTHORIZED_ADMIN_EMAILS = new Set([
+  TARGET_ORGANIZER_EMAIL.toLowerCase(),
+  'thereset.startwiser@gmail.com',
+  'arksystemslimited@gmail.com',
+]);
 
 // Load Firebase applet config for Firestore REST persistence across all environments
 let FIREBASE_REST_CONFIG: { projectId: string; firestoreDatabaseId: string; apiKey: string } | null = null;
@@ -810,8 +815,7 @@ async function handleAdminVerifyPaymentRequest(req: express.Request, res: expres
     } = req.body || {};
 
     const candidateSecret = String(headerPasscode || passcode || adminPasscode || '').trim();
-    const isAdminEmail =
-      String(actorEmail || '').trim().toLowerCase() === TARGET_ORGANIZER_EMAIL.toLowerCase();
+    const isAdminEmail = AUTHORIZED_ADMIN_EMAILS.has(String(actorEmail || '').trim().toLowerCase());
 
     if (!verifyPasscodeOrSecret(candidateSecret) && !isAdminEmail) {
       return res.status(401).json({
@@ -1360,9 +1364,9 @@ app.post('/api/admin/verify-session', (req, res) => {
   }
 
   // 2. Google OAuth authenticated admin
-  if (candidateEmail && candidateEmail === TARGET_ORGANIZER_EMAIL.toLowerCase()) {
+  if (candidateEmail && AUTHORIZED_ADMIN_EMAILS.has(candidateEmail)) {
     recordServerAuditLog('admin_login', candidateEmail, 'admin_session', 'Admin session verified via Google OAuth');
-    return res.json({ authorized: true, email: TARGET_ORGANIZER_EMAIL });
+    return res.json({ authorized: true, email: candidateEmail });
   }
 
   // 3. Server emergency secret if explicitly set in environment
@@ -1600,9 +1604,81 @@ function readStoredArticles(): any[] {
   }
 }
 
-app.get('/api/articles', (req, res) => {
+function fromFirestoreArticleValue(val: any): any {
+  if (!val || typeof val !== 'object') return val;
+  if ('stringValue' in val) return val.stringValue;
+  if ('integerValue' in val) return Number(val.integerValue);
+  if ('doubleValue' in val) return Number(val.doubleValue);
+  if ('booleanValue' in val) return Boolean(val.booleanValue);
+  if ('nullValue' in val) return null;
+  if ('timestampValue' in val) return val.timestampValue;
+  if ('arrayValue' in val) {
+    const vals = val.arrayValue?.values;
+    return Array.isArray(vals) ? vals.map(fromFirestoreArticleValue) : [];
+  }
+  if ('mapValue' in val) {
+    const out: Record<string, any> = {};
+    for (const [k, v] of Object.entries(val.mapValue?.fields || {})) {
+      out[k] = fromFirestoreArticleValue(v);
+    }
+    return out;
+  }
+  return undefined;
+}
+
+async function fetchFirestoreArticlesRest(): Promise<any[]> {
+  if (!FIREBASE_REST_CONFIG?.projectId) return [];
+  try {
+    const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_REST_CONFIG.projectId}/databases/${encodeURIComponent(
+      FIREBASE_REST_CONFIG.firestoreDatabaseId
+    )}/documents:runQuery${FIREBASE_REST_CONFIG.apiKey ? `?key=${encodeURIComponent(FIREBASE_REST_CONFIG.apiKey)}` : ''}`;
+
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: 'articles' }],
+        },
+      }),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!resp.ok) return [];
+    const rows = (await resp.json()) as any[];
+    if (!Array.isArray(rows)) return [];
+    return rows
+      .filter((r) => r?.document?.fields)
+      .map((r) => {
+        const out: Record<string, any> = {};
+        for (const [k, v] of Object.entries(r.document.fields)) {
+          out[k] = fromFirestoreArticleValue(v);
+        }
+        return out;
+      });
+  } catch {
+    return [];
+  }
+}
+
+app.get('/api/articles', async (req, res) => {
   const slug = String(req.query.slug || '').trim();
-  const list = readStoredArticles().filter((a) => !a?.status || a.status === 'published');
+  const includeDrafts = String(req.query.all || '') === '1';
+
+  const localStored = readStoredArticles();
+  const cloudStored = await fetchFirestoreArticlesRest();
+
+  const bySlug = new Map<string, any>();
+  for (const item of localStored) {
+    if (item?.slug) bySlug.set(item.slug, item);
+  }
+  for (const item of cloudStored) {
+    if (item?.slug) bySlug.set(item.slug, item);
+  }
+
+  const list = Array.from(bySlug.values()).filter(
+    (a) => includeDrafts || !a?.status || a.status === 'published'
+  );
+
   if (slug) {
     const found = list.find((a) => a?.slug === slug);
     if (!found) return res.status(404).json({ error: 'Article not found' });
@@ -1617,17 +1693,40 @@ app.post('/api/articles', (req, res) => {
     return res.status(400).json({ error: 'Article with slug and title is required' });
   }
   try {
+    const cleanSlug = String(article.slug)
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    const normalizedArticle = { ...article, slug: cleanSlug || article.slug };
     const current = readStoredArticles();
-    const idx = current.findIndex((a) => a?.id === article.id || a?.slug === article.slug);
+    const idx = current.findIndex(
+      (a) => a?.id === normalizedArticle.id || a?.slug === normalizedArticle.slug
+    );
     if (idx >= 0) {
-      current[idx] = { ...current[idx], ...article };
+      current[idx] = { ...current[idx], ...normalizedArticle };
     } else {
-      current.unshift(article);
+      current.unshift(normalizedArticle);
     }
     fs.writeFileSync(ARTICLES_FILE, JSON.stringify(current, null, 2));
-    return res.json({ success: true, article });
+    return res.json({ success: true, article: normalizedArticle });
   } catch (err) {
     return res.status(500).json({ error: 'Failed to persist article' });
+  }
+});
+
+app.delete('/api/articles', (req, res) => {
+  const id = String(req.query.id || req.body?.id || '').trim();
+  const slug = String(req.query.slug || req.body?.slug || '').trim();
+  if (!id && !slug) {
+    return res.status(400).json({ error: 'Article id or slug required' });
+  }
+  try {
+    const current = readStoredArticles();
+    const next = current.filter((a) => a?.id !== id && a?.slug !== slug && a?.slug !== id);
+    fs.writeFileSync(ARTICLES_FILE, JSON.stringify(next, null, 2));
+    return res.json({ success: true });
+  } catch {
+    return res.status(500).json({ error: 'Failed to delete article' });
   }
 });
 

@@ -32,6 +32,7 @@ import { AboutPage } from './components/AboutPage';
 import { FaqPage } from './components/FaqPage';
 import { INSIGHTS_ARTICLES, InsightArticle } from './data/insightsData';
 import { getArticleBySlug } from './services/articleService';
+import { isAuthorizedAdminEmail } from './services/registrationService';
 import { updatePageSeo } from './utils/seo';
 
 export default function App() {
@@ -351,7 +352,7 @@ export default function App() {
   // ROUTE: ADMIN DASHBOARD (/admin)
   if (cleanPath.startsWith('/admin')) {
     const isAuthorized =
-      Boolean(currentUser?.email?.toLowerCase() === 'thereset.startwiser@gmail.com') ||
+      isAuthorizedAdminEmail(currentUser?.email) ||
       (typeof window !== 'undefined' &&
         (sessionStorage.getItem('thereset_admin_authenticated') === 'true' ||
           localStorage.getItem('thereset_admin_authenticated') === 'true'));

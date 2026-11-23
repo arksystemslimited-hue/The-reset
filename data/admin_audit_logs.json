@@ -1,5 +1,21 @@
 [
   {
+    "id": "audit_1795447990561_41k2v",
+    "action": "admin_login",
+    "actorEmail": "arksystemslimited@gmail.com",
+    "targetId": "admin_session",
+    "details": "Admin session verified via Google OAuth",
+    "timestamp": "2026-11-23T15:33:10.561Z"
+  },
+  {
+    "id": "audit_1795447990537_5atvo",
+    "action": "admin_login",
+    "actorEmail": "thereset.startwiser@gmail.com",
+    "targetId": "admin_session",
+    "details": "Admin session verified via Google OAuth",
+    "timestamp": "2026-11-23T15:33:10.537Z"
+  },
+  {
     "id": "audit_1792881693767_la16w",
     "action": "admin_login_passcode",
     "actorEmail": "thereset.startwiser@gmail.com",

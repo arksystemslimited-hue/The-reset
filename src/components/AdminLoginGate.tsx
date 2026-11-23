@@ -13,6 +13,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { googleAdminSignIn } from '../services/firebaseAuth';
+import { isAuthorizedAdminEmail } from '../services/registrationService';
 import { User } from 'firebase/auth';
 
 interface AdminLoginGateProps {
@@ -114,8 +115,8 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
       if (res && res.user) {
         const userEmail = (res.user.email || '').toLowerCase().trim();
 
-        // Verify against authorized administrative email
-        if (userEmail === AUTHORIZED_ADMIN_EMAIL.toLowerCase()) {
+        // Verify against authorized administrative email aliases
+        if (isAuthorizedAdminEmail(userEmail)) {
           try {
             await fetch('/api/admin/verify-session', {
               method: 'POST',

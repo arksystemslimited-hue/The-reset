@@ -12,6 +12,15 @@ import {
 import { PaymentTransaction } from '../types/companion';
 
 export const AUTHORIZED_ADMIN_EMAIL = 'thereset.startwiser@gmail.com';
+export const AUTHORIZED_ADMIN_EMAILS = [
+  'thereset.startwiser@gmail.com',
+  'arksystemslimited@gmail.com',
+] as const;
+
+export function isAuthorizedAdminEmail(email?: string | null): boolean {
+  const clean = String(email || '').toLowerCase().trim();
+  return Boolean(clean && AUTHORIZED_ADMIN_EMAILS.includes(clean as any));
+}
 
 export interface CanonicalRegistration {
   id: string;
@@ -106,8 +115,7 @@ export function isVerifiedFirebaseAdmin(): boolean {
   return Boolean(
     user &&
       user.emailVerified &&
-      user.email &&
-      user.email.toLowerCase().trim() === AUTHORIZED_ADMIN_EMAIL.toLowerCase()
+      isAuthorizedAdminEmail(user.email)
   );
 }
 

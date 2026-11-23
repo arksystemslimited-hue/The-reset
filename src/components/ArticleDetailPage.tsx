@@ -201,16 +201,27 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
 
         {/* Content Sections */}
         <div className="space-y-8 text-[#292725] leading-relaxed font-normal">
-          {article.contentSections.map((sec, idx) => (
+          {(article.contentSections && article.contentSections.length > 0
+            ? article.contentSections
+            : String((article as any).markdownContent || article.summary || '')
+                .split(/\n{2,}/)
+                .filter(Boolean)
+                .map((block, bIdx) => ({
+                  heading: bIdx === 0 ? '' : undefined,
+                  paragraphs: [block],
+                }))
+          ).map((sec: any, idx: number) => (
             <section key={idx} className="space-y-4">
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#542F3A] tracking-tight">
-                {sec.heading}
-              </h2>
+              {sec.heading && (
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#542F3A] tracking-tight">
+                  {sec.heading}
+                </h2>
+              )}
               {sec.subheading && (
                 <p className="text-sm font-semibold text-[#C96B4B]">{sec.subheading}</p>
               )}
 
-              {sec.paragraphs.map((p, pIdx) => (
+              {(sec.paragraphs || []).map((p: string, pIdx: number) => (
                 <p key={pIdx} className="text-base text-[#54504B] leading-relaxed">
                   {p}
                 </p>
@@ -224,7 +235,7 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
 
               {sec.listItems && (
                 <ul className="my-4 space-y-2 pl-2">
-                  {sec.listItems.map((item, lIdx) => (
+                  {sec.listItems.map((item: string, lIdx: number) => (
                     <li key={lIdx} className="text-sm text-[#54504B] leading-relaxed flex items-start gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#C96B4B] shrink-0 mt-2" />
                       <span>{item}</span>

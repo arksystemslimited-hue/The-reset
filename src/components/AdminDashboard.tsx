@@ -33,6 +33,7 @@ import { logout, googleAdminSignIn } from '../services/firebaseAuth';
 import { auth } from '../services/firebase';
 import {
   isVerifiedFirebaseAdmin,
+  isAuthorizedAdminEmail,
   fetchAdminRegistrationsFromFirestore,
   fetchAdminTransactionsFromFirestore,
   backfillRegistrationsToFirestore,
@@ -55,7 +56,8 @@ import {
   getMemberSubmissions,
   reviewSubmission,
   deleteArticle,
-  saveArticle,
+  saveArticleWithStatus,
+  syncLocalArticlesToCloud,
   getAuditLogs,
 } from '../services/articleService';
 import { getCommunities } from '../services/communityService';
@@ -122,7 +124,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const currentAdminEmail = currentUser?.email || AUTHORIZED_ADMIN_EMAIL;
 
   const isAuthorizedAdmin = Boolean(
-    (currentUser && currentUser.email && currentUser.email.toLowerCase() === AUTHORIZED_ADMIN_EMAIL.toLowerCase()) ||
+    isAuthorizedAdminEmail(currentUser?.email) ||
     (typeof window !== 'undefined' && (
       sessionStorage.getItem('thereset_admin_authenticated') === 'true' ||
       localStorage.getItem('thereset_admin_authenticated') === 'true'
@@ -303,7 +305,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setRegistrations(loadedRegistrations);
       setTransactions(loadedTransactions);
 
-      // 2. Load articles, submissions, communities, audit logs & MyReset platform data
+      // 2. Sync any local/server-only custom articles (like passcode-authored pieces) & load all platform data
+      await syncLocalArticlesToCloud({ pushToFirestore: hasFirebaseAdmin }).catch(() => ({
+        serverCount: 0,
+        firestoreCount: 0,
+      }));
+
       const [
         artList,
         subList,
@@ -314,7 +321,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         gatheringsList,
         commonsList,
       ] = await Promise.all([
-        getAllArticles(),
+        getAllArticles(true),
         getMemberSubmissions(),
         getCommunities(),
         getAuditLogs(),
@@ -348,13 +355,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       const res = await googleAdminSignIn();
       if (res?.user) {
         const email = (res.user.email || '').toLowerCase().trim();
-        if (email === AUTHORIZED_ADMIN_EMAIL.toLowerCase()) {
+        if (isAuthorizedAdminEmail(email)) {
           onAuthSuccess(res.user, res.idToken);
-          setActionNotice('Google Admin account connected. Syncing cloud registrations from Firestore...');
-          setTimeout(() => setActionNotice(null), 4000);
+          const syncRes = await syncLocalArticlesToCloud({ pushToFirestore: true }).catch(() => ({
+            serverCount: 0,
+            firestoreCount: 0,
+          }));
+          const articleMsg =
+            syncRes.firestoreCount > 0
+              ? ` Pushed ${syncRes.firestoreCount} local/server article(s) to Cloud Firestore.`
+              : '';
+          setActionNotice(
+            `Google Admin account (${email}) connected. Syncing cloud registrations and articles from Firestore.${articleMsg}`
+          );
+          setTimeout(() => setActionNotice(null), 5000);
           await loadAllDashboardData();
         } else {
-          setActionNotice(`Signed in as ${email}, which is not the authorized admin account (${AUTHORIZED_ADMIN_EMAIL}).`);
+          setActionNotice(
+            `Signed in as ${email}, which is not an authorized admin account (thereset.startwiser@gmail.com or arksystemslimited@gmail.com).`
+          );
           setTimeout(() => setActionNotice(null), 5000);
         }
       }
@@ -504,10 +523,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // CMS Article Handlers
   const handleToggleArticlePublish = async (art: ArticleItem) => {
     const nextStatus = art.status === 'published' ? 'draft' : 'published';
-    const updated = await saveArticle({ ...art, status: nextStatus }, currentAdminEmail);
-    setArticles((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
-    setActionNotice(`Article "${updated.title}" is now ${nextStatus}.`);
-    setTimeout(() => setActionNotice(null), 3000);
+    const outcome = await saveArticleWithStatus({ ...art, status: nextStatus }, currentAdminEmail);
+    setArticles((prev) => prev.map((a) => (a.id === outcome.article.id ? outcome.article : a)));
+    if (nextStatus === 'published' && !outcome.firestoreSynced) {
+      setActionNotice(
+        `Article "${outcome.article.title}" published to server, but Cloud Firestore sync requires Google Admin Sign-In.`
+      );
+    } else {
+      setActionNotice(`Article "${outcome.article.title}" is now ${nextStatus}.`);
+    }
+    setTimeout(() => setActionNotice(null), 5000);
   };
 
   const handleDeleteArticleDirect = async (id: string) => {
@@ -1110,6 +1135,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </button>
             </div>
 
+            {!cloudSynced && (
+              <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-900">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold">Passcode Mode — Connect Google Admin Sync for Global Article Publishing</p>
+                    <p className="text-amber-800 mt-0.5 leading-relaxed">
+                      Firestore security rules only permit permanent cloud writes from the verified Google Admin account ({AUTHORIZED_ADMIN_EMAIL}). Connect Google Sync to automatically push any locally drafted or published articles (such as recent posts on this device) into Cloud Firestore so every visitor sees them.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleConnectGoogleSync}
+                  disabled={isConnectingGoogle}
+                  className="px-4 py-2 bg-[#542F3A] hover:bg-[#3E212A] text-white font-semibold rounded-xl text-xs whitespace-nowrap cursor-pointer disabled:opacity-60 shrink-0"
+                >
+                  {isConnectingGoogle ? 'Connecting...' : 'Connect Google Sync'}
+                </button>
+              </div>
+            )}
+
             {/* Filter & Search Bar */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-1 bg-stone-200/80 p-1 rounded-xl text-xs font-semibold w-full sm:w-auto">
@@ -1210,6 +1257,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           {art.updatedDate || art.publishedDate}
                         </td>
                         <td className="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
+                          {art.status === 'published' && (
+                            <a
+                              href={`/insights/${art.slug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex p-1.5 text-stone-600 hover:text-[#C96B4B] hover:bg-stone-100 rounded-md transition-colors"
+                              title="Open live article page"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                            </a>
+                          )}
                           <button
                             onClick={() => {
                               setEditingArticle(art);
@@ -1461,13 +1519,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             setIsEditorOpen(false);
             setEditingArticle(null);
           }}
-          onSaved={(saved) => {
+          onSaved={(saved, outcome) => {
             setArticles((prev) => {
-              const exists = prev.some((a) => a.id === saved.id);
-              return exists ? prev.map((a) => (a.id === saved.id ? saved : a)) : [saved, ...prev];
+              const exists = prev.some((a) => a.id === saved.id || a.slug === saved.slug);
+              return exists
+                ? prev.map((a) => (a.id === saved.id || a.slug === saved.slug ? saved : a))
+                : [saved, ...prev];
             });
-            setActionNotice(`Saved article "${saved.title}".`);
-            setTimeout(() => setActionNotice(null), 3000);
+            if (outcome?.syncWarning) {
+              setActionNotice(`Saved "${saved.title}" (${outcome.syncWarning})`);
+              setTimeout(() => setActionNotice(null), 7000);
+            } else {
+              setActionNotice(`Published "${saved.title}" to Cloud Firestore & server.`);
+              setTimeout(() => setActionNotice(null), 4000);
+            }
           }}
           onDeleted={(id) => {
             setArticles((prev) => prev.filter((a) => a.id !== id));

@@ -101,11 +101,15 @@ export const InsightsPage: React.FC<InsightsPageProps> = ({
   const filteredArticles = articles.filter((article) => {
     const matchesCategory =
       selectedCategory === 'All' || article.category === selectedCategory;
+    const titleStr = String(article.title || '').toLowerCase();
+    const summaryStr = String(article.summary || '').toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
     const matchesSearch =
-      searchQuery.trim() === '' ||
-      article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      article.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (article.keywords && article.keywords.some((k: string) => k.toLowerCase().includes(searchQuery.toLowerCase())));
+      q === '' ||
+      titleStr.includes(q) ||
+      summaryStr.includes(q) ||
+      (Array.isArray(article.keywords) &&
+        article.keywords.some((k: string) => String(k || '').toLowerCase().includes(q)));
     return matchesCategory && matchesSearch;
   });
 

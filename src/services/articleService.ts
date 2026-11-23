@@ -1,10 +1,47 @@
-import { db, doc, collection, getDocs, setDoc, deleteDoc, getDoc } from './firebase';
+import {
+  auth,
+  db,
+  doc,
+  collection,
+  getDocs,
+  setDoc,
+  deleteDoc,
+  handleFirestoreError,
+  OperationType,
+} from './firebase';
 import { ArticleItem, ArticleSubmission, AdminAuditLogEntry, SubmissionStatus } from '../types/companion';
 import { INSIGHTS_ARTICLES, InsightArticle } from '../data/insightsData';
+import { isAuthorizedAdminEmail } from './registrationService';
 
 const LOCAL_ARTICLES_KEY = 'the_reset_editorial_articles_v1';
 const LOCAL_SUBMISSIONS_KEY = 'the_reset_member_submissions_v1';
 const LOCAL_AUDIT_LOGS_KEY = 'the_reset_admin_audit_logs_v1';
+const AUTHORIZED_ADMIN_EMAIL = 'thereset.startwiser@gmail.com';
+
+export interface ArticleSaveOutcome {
+  article: ArticleItem;
+  firestoreSynced: boolean;
+  serverSynced: boolean;
+  syncWarning?: string;
+}
+
+export function sanitizeArticleSlug(raw: string): string {
+  return String(raw || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+function isSignedInVerifiedAdmin(): boolean {
+  const u = auth.currentUser;
+  return Boolean(
+    u &&
+      u.emailVerified &&
+      isAuthorizedAdminEmail(u.email)
+  );
+}
 
 // Transform seed InsightArticle into ArticleItem
 function transformSeedToArticleItem(item: InsightArticle): ArticleItem {
@@ -34,43 +71,152 @@ export function getInitialSeedArticles(): ArticleItem[] {
   return INSIGHTS_ARTICLES.map(transformSeedToArticleItem);
 }
 
-// -------------------------------------------------------------
-// Articles Management (CMS)
-// -------------------------------------------------------------
+export function getLocalCachedArticles(): ArticleItem[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(LOCAL_ARTICLES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
-export async function getAllArticles(): Promise<ArticleItem[]> {
-  const bySlug = new Map<string, ArticleItem>();
+async function syncSingleArticleToServerApi(article: ArticleItem): Promise<boolean> {
+  try {
+    const res = await fetch('/api/articles', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ article }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
-  // 1. Always start with seed library so curated essays are always available
-  for (const seed of getInitialSeedArticles()) {
-    bySlug.set(seed.slug, seed);
+/**
+ * Automatically rescues/backfills any custom articles saved only in admin's browser localStorage
+ * up to the server (/api/articles) and (when Google Admin is connected) into Cloud Firestore.
+ */
+export async function syncLocalArticlesToCloud(
+  options?: { pushToFirestore?: boolean }
+): Promise<{ serverCount: number; firestoreCount: number }> {
+  const seedSlugs = new Set(INSIGHTS_ARTICLES.map((a) => a.slug));
+  const localArticles = getLocalCachedArticles();
+  const customOrUpdatedLocal = localArticles.filter((a) => {
+    if (!a?.slug || !a?.title) return false;
+    // Sync non-seed articles OR modified seed articles
+    return !seedSlugs.has(a.slug) || a.status !== 'published';
+  });
+
+  let serverCount = 0;
+  let firestoreCount = 0;
+
+  let serverSlugs = new Set<string>();
+  try {
+    const res = await fetch('/api/articles?all=1');
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data?.articles)) {
+        serverSlugs = new Set(data.articles.map((a: any) => a?.slug).filter(Boolean));
+      }
+    }
+  } catch {
+    // ignore
   }
 
-  // 2. Merge local browser cache
-  if (typeof window !== 'undefined') {
-    const local = localStorage.getItem(LOCAL_ARTICLES_KEY);
-    if (local) {
+  let firestoreSlugs = new Set<string>();
+  try {
+    const snap = await getDocs(collection(db, 'articles'));
+    snap.forEach((d) => {
+      const item = d.data() as ArticleItem;
+      if (item?.slug) firestoreSlugs.add(item.slug);
+    });
+  } catch {
+    // ignore
+  }
+
+  const canWriteFirestore = Boolean(options?.pushToFirestore && isSignedInVerifiedAdmin());
+
+  for (const item of customOrUpdatedLocal) {
+    const normalizedSlug = sanitizeArticleSlug(item.slug || item.title);
+    const normalizedItem: ArticleItem = {
+      ...item,
+      slug: normalizedSlug,
+      id: item.id && /^[a-zA-Z0-9_-]+$/.test(item.id) ? item.id : `art-${normalizedSlug}`,
+    };
+
+    if (!serverSlugs.has(normalizedItem.slug)) {
+      const ok = await syncSingleArticleToServerApi(normalizedItem);
+      if (ok) serverCount += 1;
+    }
+
+    if (canWriteFirestore && !firestoreSlugs.has(normalizedItem.slug)) {
       try {
-        const parsed = JSON.parse(local);
-        if (Array.isArray(parsed)) {
-          for (const item of parsed) {
-            if (item?.slug) bySlug.set(item.slug, item);
-          }
-        }
-      } catch {
-        // ignore corrupt cache
+        await setDoc(doc(db, 'articles', normalizedItem.id), normalizedItem, { merge: true });
+        firestoreCount += 1;
+      } catch (err) {
+        console.warn('Backfill article to Firestore warning:', err);
       }
     }
   }
 
-  // 3. Merge server-synced articles (/api/articles) for incognito/shared browsers
+  // Also backfill server-only articles into Firestore if Google Admin is signed in
+  if (canWriteFirestore) {
+    try {
+      const res = await fetch('/api/articles?all=1');
+      if (res.ok) {
+        const data = await res.json();
+        const serverList: ArticleItem[] = Array.isArray(data?.articles) ? data.articles : [];
+        for (const item of serverList) {
+          if (item?.slug && !firestoreSlugs.has(item.slug)) {
+            const docId = item.id && /^[a-zA-Z0-9_-]+$/.test(item.id) ? item.id : `art-${sanitizeArticleSlug(item.slug)}`;
+            await setDoc(doc(db, 'articles', docId), { ...item, id: docId }, { merge: true });
+            firestoreCount += 1;
+          }
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  return { serverCount, firestoreCount };
+}
+
+// -------------------------------------------------------------
+// Articles Management (CMS)
+// -------------------------------------------------------------
+
+export async function getAllArticles(includeDraftsForAdmin = false): Promise<ArticleItem[]> {
+  const bySlug = new Map<string, ArticleItem>();
+
+  // 1. Curated editorial seed library
+  for (const seed of getInitialSeedArticles()) {
+    bySlug.set(seed.slug, seed);
+  }
+
+  // 2. Local browser cache
+  for (const item of getLocalCachedArticles()) {
+    if (item?.slug) {
+      const cleanSlug = sanitizeArticleSlug(item.slug);
+      bySlug.set(cleanSlug, { ...item, slug: cleanSlug });
+    }
+  }
+
+  // 3. Server API (/api/articles)
   try {
-    const res = await fetch('/api/articles');
+    const res = await fetch(includeDraftsForAdmin ? '/api/articles?all=1' : '/api/articles');
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data?.articles)) {
         for (const item of data.articles) {
-          if (item?.slug) bySlug.set(item.slug, item);
+          if (item?.slug) {
+            const cleanSlug = sanitizeArticleSlug(item.slug);
+            bySlug.set(cleanSlug, { ...item, slug: cleanSlug });
+          }
         }
       }
     }
@@ -78,14 +224,17 @@ export async function getAllArticles(): Promise<ArticleItem[]> {
     // non-blocking
   }
 
-  // 4. Merge Firestore articles (authoritative published & draft CMS records)
+  // 4. Authoritative Cloud Firestore `articles` collection
   try {
     const colRef = collection(db, 'articles');
     const snap = await getDocs(colRef);
     if (!snap.empty) {
       snap.forEach((d) => {
         const item = d.data() as ArticleItem;
-        if (item?.slug) bySlug.set(item.slug, item);
+        if (item?.slug) {
+          const cleanSlug = sanitizeArticleSlug(item.slug);
+          bySlug.set(cleanSlug, { ...item, slug: cleanSlug });
+        }
       });
     }
   } catch (err) {
@@ -101,21 +250,20 @@ export async function getAllArticles(): Promise<ArticleItem[]> {
     }
   }
 
-  // Sort latest updated first
   return merged.sort(
     (a, b) =>
-      new Date(b.updatedAt || b.publishedDate).getTime() -
-      new Date(a.updatedAt || a.publishedDate).getTime()
+      new Date(b.updatedAt || b.publishedDate || 0).getTime() -
+      new Date(a.updatedAt || a.publishedDate || 0).getTime()
   );
 }
 
 export async function getPublishedArticles(): Promise<ArticleItem[]> {
-  const all = await getAllArticles();
-  return all.filter((a) => a.status === 'published');
+  const all = await getAllArticles(false);
+  return all.filter((a) => !a.status || a.status === 'published');
 }
 
 export async function getArticleBySlug(slug: string): Promise<ArticleItem | null> {
-  const cleanSlug = decodeURIComponent(String(slug || '')).replace(/^\/+|\/+$/g, '');
+  const cleanSlug = sanitizeArticleSlug(decodeURIComponent(String(slug || '')));
   if (!cleanSlug) return null;
 
   // Quick check in curated seed first
@@ -133,102 +281,138 @@ export async function getArticleBySlug(slug: string): Promise<ArticleItem | null
     // fallback to full fetch
   }
 
-  const all = await getAllArticles();
+  const all = await getAllArticles(false);
   const match = all.find((a) => a.slug === cleanSlug && (!a.status || a.status === 'published'));
   return match || null;
 }
 
-export async function saveArticle(
+export async function saveArticleWithStatus(
   articleData: Partial<ArticleItem> & { title: string },
   actorEmail: string
-): Promise<ArticleItem> {
+): Promise<ArticleSaveOutcome> {
   const now = new Date().toISOString();
   const dateOnly = now.split('T')[0];
 
-  const slug = (
-    articleData.slug ||
-    articleData.title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '')
-  );
+  const slug = sanitizeArticleSlug(articleData.slug || articleData.title) || `article-${Date.now()}`;
 
-  const existingAll = await getAllArticles();
+  const existingAll = await getAllArticles(true);
   const existing = existingAll.find((a) => a.id === articleData.id || a.slug === slug);
 
+  const safeId =
+    articleData.id && /^[a-zA-Z0-9_-]+$/.test(articleData.id)
+      ? articleData.id
+      : existing?.id && /^[a-zA-Z0-9_-]+$/.test(existing.id)
+      ? existing.id
+      : `art-${slug}`.slice(0, 120);
+
+  const cleanAuthorName = articleData.author?.name?.trim() || 'The Reset Editorial Team';
+  const cleanAuthorRole = articleData.author?.role?.trim() || 'Curators of Reflective Living & Well-Being';
+
   const savedItem: ArticleItem = {
-    id: articleData.id || existing?.id || `art-${slug}`,
+    id: safeId,
     slug,
     title: articleData.title.trim(),
     metaTitle: articleData.metaTitle || `${articleData.title.trim()} | The Reset`,
     metaDescription: articleData.metaDescription || articleData.summary || 'A guide by The Reset.',
     summary: articleData.summary || '',
     category: (articleData.category as any) || 'Reflection',
-    readingTimeMinutes: articleData.readingTimeMinutes || Math.max(3, Math.round((articleData.markdownContent?.length || 500) / 750)),
-    publishedDate: articleData.status === 'published' ? (existing?.publishedDate || dateOnly) : (existing?.publishedDate || dateOnly),
+    readingTimeMinutes:
+      articleData.readingTimeMinutes ||
+      Math.max(3, Math.round((articleData.markdownContent?.length || 500) / 750)),
+    publishedDate: existing?.publishedDate || dateOnly,
     updatedDate: dateOnly,
-    author: articleData.author || {
-      name: 'The Reset Editorial Team',
-      role: 'Curators of Reflective Living & Well-Being',
+    author: {
+      ...(articleData.author || {}),
+      name: cleanAuthorName,
+      role: cleanAuthorRole,
     },
     keywords: articleData.keywords || [articleData.category || 'personal growth', 'the reset'],
-    keyTakeaways: articleData.keyTakeaways || [],
-    contentSections: articleData.contentSections || [
-      {
-        heading: articleData.title,
-        paragraphs: (articleData.markdownContent || articleData.summary || '')
-          .split('\n\n')
-          .filter(Boolean),
-      },
-    ],
+    keyTakeaways: Array.isArray(articleData.keyTakeaways) ? articleData.keyTakeaways : [],
+    contentSections:
+      Array.isArray(articleData.contentSections) && articleData.contentSections.length > 0
+        ? articleData.contentSections
+        : [
+            {
+              heading: articleData.title.trim(),
+              paragraphs: (articleData.markdownContent || articleData.summary || '')
+                .split('\n\n')
+                .filter(Boolean),
+            },
+          ],
     markdownContent: articleData.markdownContent,
-    status: articleData.status || 'draft',
+    status: articleData.status || 'published',
     relatedSlugs: articleData.relatedSlugs || [],
     createdAt: existing?.createdAt || now,
     updatedAt: now,
   };
 
-  const updatedAll = existingAll.some((a) => a.id === savedItem.id)
-    ? existingAll.map((a) => (a.id === savedItem.id ? savedItem : a))
+  const updatedAll = existingAll.some((a) => a.id === savedItem.id || a.slug === savedItem.slug)
+    ? existingAll.map((a) => (a.id === savedItem.id || a.slug === savedItem.slug ? savedItem : a))
     : [savedItem, ...existingAll];
 
-  localStorage.setItem(LOCAL_ARTICLES_KEY, JSON.stringify(updatedAll));
-
-  try {
-    const docRef = doc(db, 'articles', savedItem.id);
-    await setDoc(docRef, savedItem, { merge: true });
-  } catch (err) {
-    console.warn('Firestore save article sync:', err);
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem(LOCAL_ARTICLES_KEY, JSON.stringify(updatedAll));
+    } catch {
+      // ignore
+    }
   }
 
-  // Sync to Express server articles store so dynamic OG cards and shared links resolve immediately
-  try {
-    await fetch('/api/articles', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ article: savedItem }),
-    });
-  } catch {
-    // Non-blocking fallback
+  let firestoreSynced = false;
+  let syncWarning: string | undefined;
+
+  if (isSignedInVerifiedAdmin()) {
+    try {
+      const docRef = doc(db, 'articles', savedItem.id);
+      await setDoc(docRef, savedItem, { merge: true });
+      firestoreSynced = true;
+    } catch (err) {
+      try {
+        handleFirestoreError(err, OperationType.WRITE, `articles/${savedItem.id}`);
+      } catch {
+        // Logged structured FirestoreErrorInfo cleanly
+      }
+      syncWarning =
+        'Firestore write was rejected. Ensure you are signed in with the authorized Google Admin account (thereset.startwiser@gmail.com).';
+    }
+  } else {
+    syncWarning =
+      'Saved in Passcode-only mode: not yet written to Cloud Firestore. Click "Connect Google Sync" in Admin Portal so all users across every device and deployment can access this article.';
   }
 
-  // Audit record
+  const serverSynced = await syncSingleArticleToServerApi(savedItem);
+
   await recordAuditLog(
     savedItem.status === 'published' ? 'publish_article' : 'save_article_draft',
     savedItem.id,
-    `Article "${savedItem.title}" saved with status: ${savedItem.status}`,
+    `Article "${savedItem.title}" saved (status: ${savedItem.status}, firestore: ${firestoreSynced}, server: ${serverSynced})`,
     actorEmail
   );
 
-  return savedItem;
+  return {
+    article: savedItem,
+    firestoreSynced,
+    serverSynced,
+    syncWarning,
+  };
+}
+
+export async function saveArticle(
+  articleData: Partial<ArticleItem> & { title: string },
+  actorEmail: string
+): Promise<ArticleItem> {
+  const outcome = await saveArticleWithStatus(articleData, actorEmail);
+  return outcome.article;
 }
 
 export async function deleteArticle(articleId: string, actorEmail: string): Promise<boolean> {
-  const existingAll = await getAllArticles();
+  const existingAll = await getAllArticles(true);
   const target = existingAll.find((a) => a.id === articleId || a.slug === articleId);
   const updatedAll = existingAll.filter((a) => a.id !== articleId && a.slug !== articleId);
 
-  localStorage.setItem(LOCAL_ARTICLES_KEY, JSON.stringify(updatedAll));
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(LOCAL_ARTICLES_KEY, JSON.stringify(updatedAll));
+  }
 
   try {
     if (target) {
@@ -236,6 +420,17 @@ export async function deleteArticle(articleId: string, actorEmail: string): Prom
     }
   } catch (err) {
     console.warn('Firestore delete article sync:', err);
+  }
+
+  try {
+    await fetch(
+      `/api/articles?id=${encodeURIComponent(target?.id || articleId)}&slug=${encodeURIComponent(
+        target?.slug || articleId
+      )}`,
+      { method: 'DELETE' }
+    );
+  } catch {
+    // Non-blocking
   }
 
   await recordAuditLog(
@@ -265,7 +460,7 @@ export async function getMemberSubmissions(userId?: string): Promise<ArticleSubm
     console.warn('Firestore submissions fetch warning:', err);
   }
 
-  if (list.length === 0) {
+  if (list.length === 0 && typeof window !== 'undefined') {
     const local = localStorage.getItem(LOCAL_SUBMISSIONS_KEY);
     if (local) {
       try {
@@ -300,7 +495,9 @@ export async function createMemberSubmission(
 
   const existing = await getMemberSubmissions();
   const updated = [newSubmission, ...existing];
-  localStorage.setItem(LOCAL_SUBMISSIONS_KEY, JSON.stringify(updated));
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(LOCAL_SUBMISSIONS_KEY, JSON.stringify(updated));
+  }
 
   try {
     const docRef = doc(db, 'article_submissions', newSubmission.id);
@@ -327,7 +524,9 @@ export async function updateMemberSubmission(
   };
 
   const allUpdated = existing.map((s) => (s.id === id ? updated : s));
-  localStorage.setItem(LOCAL_SUBMISSIONS_KEY, JSON.stringify(allUpdated));
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(LOCAL_SUBMISSIONS_KEY, JSON.stringify(allUpdated));
+  }
 
   try {
     const docRef = doc(db, 'article_submissions', id);
@@ -352,7 +551,6 @@ export async function reviewSubmission(
   const now = new Date().toISOString();
   let publishedSlug: string | null = null;
 
-  // If approved, create/publish the article in the main editorial collection!
   if (decision === 'approved') {
     const published = await saveArticle(
       {
@@ -376,7 +574,9 @@ export async function reviewSubmission(
   const updatedSubmission: ArticleSubmission = {
     ...target,
     status: decision,
-    reviewerNotes: reviewerNotes.trim() || (decision === 'approved' ? 'Approved and published to The Reset Insights.' : null),
+    reviewerNotes:
+      reviewerNotes.trim() ||
+      (decision === 'approved' ? 'Approved and published to The Reset Insights.' : null),
     reviewedBy: actorEmail,
     reviewedAt: now,
     publishedArticleSlug: publishedSlug || target.publishedArticleSlug,
@@ -384,7 +584,9 @@ export async function reviewSubmission(
   };
 
   const allUpdated = existing.map((s) => (s.id === submissionId ? updatedSubmission : s));
-  localStorage.setItem(LOCAL_SUBMISSIONS_KEY, JSON.stringify(allUpdated));
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(LOCAL_SUBMISSIONS_KEY, JSON.stringify(allUpdated));
+  }
 
   try {
     const docRef = doc(db, 'article_submissions', submissionId);
@@ -437,7 +639,7 @@ export async function getAuditLogs(): Promise<AdminAuditLogEntry[]> {
     // offline fallback
   }
 
-  if (logs.length === 0) {
+  if (logs.length === 0 && typeof window !== 'undefined') {
     const local = localStorage.getItem(LOCAL_AUDIT_LOGS_KEY);
     if (local) {
       try {
@@ -460,13 +662,12 @@ export async function recordAuditLog(
   const entry: AdminAuditLogEntry = {
     id: `audit_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
     action,
-    actorEmail: actorEmail || 'thereset.startwiser@gmail.com',
+    actorEmail: actorEmail || AUTHORIZED_ADMIN_EMAIL,
     targetId,
     details,
     timestamp: new Date().toISOString(),
   };
 
-  // Local storage cache
   try {
     const local = localStorage.getItem(LOCAL_AUDIT_LOGS_KEY);
     const existing = local ? JSON.parse(local) : [];
@@ -474,14 +675,12 @@ export async function recordAuditLog(
     localStorage.setItem(LOCAL_AUDIT_LOGS_KEY, JSON.stringify(updated));
   } catch {}
 
-  // Firestore audit log recording (for verified admin sessions)
   try {
     await setDoc(doc(db, 'admin_audit_logs', entry.id), entry);
   } catch {
     // Non-blocking when passcode-only session
   }
 
-  // Server recording
   try {
     await fetch('/api/admin/record-audit', {
       method: 'POST',
