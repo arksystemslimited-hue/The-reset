@@ -217,8 +217,13 @@ export async function resolveArticleForSeo(slug: string): Promise<InsightArticle
   return null;
 }
 
+function snapshotImageFor(origin: string, targetPath: string): string {
+  const clean = String(targetPath || '/').split('?')[0].replace(/\/+/g, '/').replace(/\/$/, '') || '/';
+  return `${origin}/api/snapshot?path=${encodeURIComponent(clean)}`;
+}
+
 function buildArticleSeoInfo(article: InsightArticle, origin: string): RouteSeoInfo {
-  const ogImageUrl = `${origin}/api/og/article?slug=${encodeURIComponent(article.slug)}`;
+  const ogImageUrl = snapshotImageFor(origin, `/insights/${article.slug}`);
   const articleUrl = `${origin}/insights/${article.slug}`;
   const canonicalUrl = `https://thereset.co.ke/insights/${article.slug}`;
   const publishedIso = article.publishedDate.includes('T')
@@ -235,7 +240,7 @@ function buildArticleSeoInfo(article: InsightArticle, origin: string): RouteSeoI
     ogType: 'article',
     ogImage: ogImageUrl,
     ogImageType: 'image/png',
-    ogImageAlt: `${article.title} — ${article.category} | The Reset`,
+    ogImageAlt: `${article.title} — Page Snapshot | The Reset`,
     articleMeta: {
       publishedTime: publishedIso,
       modifiedTime: modifiedIso,
@@ -283,7 +288,7 @@ function buildArticleSeoInfo(article: InsightArticle, origin: string): RouteSeoI
 }
 
 function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
-  const shareImageUrl = `${origin}/the-reset-preview.jpg`;
+  const homeSnapshotUrl = snapshotImageFor(origin, '/');
 
   // 1. Private / noindex routes
   if (cleanPath.startsWith('/admin')) {
@@ -292,8 +297,8 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
       description: 'Administration portal for The Reset.',
       canonicalUrl: `${origin}/admin`,
       ogType: 'website',
-      ogImage: shareImageUrl,
-      ogImageType: 'image/jpeg',
+      ogImage: homeSnapshotUrl,
+      ogImageType: 'image/png',
       noindex: true,
     };
   }
@@ -304,8 +309,8 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
       description: 'Personal growth workspace, reflection, planning, and accountability.',
       canonicalUrl: `${origin}/companion`,
       ogType: 'website',
-      ogImage: shareImageUrl,
-      ogImageType: 'image/jpeg',
+      ogImage: homeSnapshotUrl,
+      ogImageType: 'image/png',
       noindex: true,
     };
   }
@@ -318,8 +323,9 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
         'Begin with Free Community Access—no payment required—and voluntarily upgrade to The Reset Annual Membership (KES 1,000/year) when ready for The 30-Day Reset and full member benefits.',
       canonicalUrl: `${origin}/membership`,
       ogType: 'website',
-      ogImage: shareImageUrl,
-      ogImageType: 'image/jpeg',
+      ogImage: snapshotImageFor(origin, '/membership'),
+      ogImageType: 'image/png',
+      ogImageAlt: 'Community Access & Annual Membership — Live Page Snapshot | The Reset',
       noindex: false,
       jsonLd: {
         '@context': 'https://schema.org',
@@ -355,8 +361,9 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
         'Explore The Reset programmes including the flagship 30-Day Reset (included in Annual Membership): Reflect, Rebuild, Restore, and Realign with a 90-day continuity plan.',
       canonicalUrl: `${origin}/programmes`,
       ogType: 'website',
-      ogImage: shareImageUrl,
-      ogImageType: 'image/jpeg',
+      ogImage: snapshotImageFor(origin, '/programmes'),
+      ogImageType: 'image/png',
+      ogImageAlt: 'Programmes & The 30-Day Reset — Live Page Snapshot | The Reset',
       noindex: false,
       jsonLd: {
         '@context': 'https://schema.org',
@@ -398,8 +405,9 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
         'An ongoing conversation series exploring personal identity, change, continuity, and authenticity through transitions.',
       canonicalUrl: `${origin}/conversations`,
       ogType: 'website',
-      ogImage: shareImageUrl,
-      ogImageType: 'image/jpeg',
+      ogImage: snapshotImageFor(origin, '/conversations'),
+      ogImageType: 'image/png',
+      ogImageAlt: 'Conversations — IDENTITY: The Ship of Theseus — Live Page Snapshot | The Reset',
       noindex: false,
       semanticContentSnippet: `
         <h1>The Reset Conversations — IDENTITY: The Ship of Theseus</h1>
@@ -416,8 +424,9 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
         'Tailored personal and leadership development, team alignment, well-being programmes, and retreats for corporates, churches, and faith-based organisations.',
       canonicalUrl: `${origin}/institutional`,
       ogType: 'website',
-      ogImage: shareImageUrl,
-      ogImageType: 'image/jpeg',
+      ogImage: snapshotImageFor(origin, '/institutional'),
+      ogImageType: 'image/png',
+      ogImageAlt: 'Organisational Development & Learning — Live Page Snapshot | The Reset',
       noindex: false,
       semanticContentSnippet: `
         <h1>The Reset | Organisational Development & Learning</h1>
@@ -434,8 +443,9 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
         'Connect with The Reset for annual membership inquiries, corporate or church engagements, and community support.',
       canonicalUrl: `${origin}/contact`,
       ogType: 'website',
-      ogImage: shareImageUrl,
-      ogImageType: 'image/jpeg',
+      ogImage: snapshotImageFor(origin, '/contact'),
+      ogImageType: 'image/png',
+      ogImageAlt: 'Contact & Institutional Inquiries — Live Page Snapshot | The Reset',
       noindex: false,
       semanticContentSnippet: `
         <h1>Contact The Reset</h1>
@@ -452,8 +462,9 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
         'The Reset is a personal growth and development community combining guided experiences, practical learning, and accountability across GROW, DISCOVER, CONNECT, and MOVE.',
       canonicalUrl: `${origin}/about`,
       ogType: 'website',
-      ogImage: shareImageUrl,
-      ogImageType: 'image/jpeg',
+      ogImage: snapshotImageFor(origin, '/about'),
+      ogImageType: 'image/png',
+      ogImageAlt: 'About The Reset — Live Page Snapshot',
       noindex: false,
       semanticContentSnippet: `
         <h1>About The Reset — A Space for Becoming</h1>
@@ -469,8 +480,9 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
         'Explore GROW, DISCOVER, CONNECT, and MOVE—the four foundational pillars of The Reset personal growth community.',
       canonicalUrl: `${origin}/discover`,
       ogType: 'website',
-      ogImage: shareImageUrl,
-      ogImageType: 'image/jpeg',
+      ogImage: snapshotImageFor(origin, '/discover'),
+      ogImageType: 'image/png',
+      ogImageAlt: 'The Four Pillars — Live Page Snapshot | The Reset',
       noindex: false,
       semanticContentSnippet: `
         <h1>The Four Pillars of The Reset</h1>
@@ -492,8 +504,9 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
         'Connect with peers through circles, workshops, reading groups, and member gatherings inside The Reset community.',
       canonicalUrl: `${origin}/community`,
       ogType: 'website',
-      ogImage: shareImageUrl,
-      ogImageType: 'image/jpeg',
+      ogImage: snapshotImageFor(origin, '/community'),
+      ogImageType: 'image/png',
+      ogImageAlt: 'Community Circles & Gatherings — Live Page Snapshot | The Reset',
       noindex: false,
       semanticContentSnippet: `
         <h1>The Reset Community & Accountability Circles</h1>
@@ -510,8 +523,9 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
         'Explore evidence-based guides on reflection, realistic personal goal setting, sustainable daily habits, financial well-being, and 90-day continuity planning.',
       canonicalUrl: `${origin}/insights`,
       ogType: 'website',
-      ogImage: shareImageUrl,
-      ogImageType: 'image/jpeg',
+      ogImage: snapshotImageFor(origin, '/insights'),
+      ogImageType: 'image/png',
+      ogImageAlt: 'The Commons Library — Live Page Snapshot | The Reset',
       noindex: false,
       semanticContentSnippet: `
         <h1>The Commons — Essays & Practical Guides</h1>
@@ -528,8 +542,9 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
         'Find clear answers about Free Community Access, voluntary Annual Membership (KES 1,000/year), The 30-Day Reset, MyReset, Conversations, M-Pesa verification, and institutional services.',
       canonicalUrl: `${origin}/faq`,
       ogType: 'website',
-      ogImage: shareImageUrl,
-      ogImageType: 'image/jpeg',
+      ogImage: snapshotImageFor(origin, '/faq'),
+      ogImageType: 'image/png',
+      ogImageAlt: 'Frequently Asked Questions — Live Page Snapshot | The Reset',
       noindex: false,
       semanticContentSnippet: `
         <h1>Frequently Asked Questions About The Reset</h1>
@@ -548,8 +563,9 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
       'Your growth, in motion. Join The Reset free to experience community pillars, open conversations, MyReset & optional Annual Membership.',
     canonicalUrl: `${origin}/`,
     ogType: 'website',
-    ogImage: shareImageUrl,
-    ogImageType: 'image/jpeg',
+    ogImage: homeSnapshotUrl,
+    ogImageType: 'image/png',
+    ogImageAlt: 'The Reset Homepage — Live Page Snapshot',
     noindex: false,
     semanticContentSnippet: `
       <h1>The Reset | A Space for Becoming</h1>
@@ -591,10 +607,14 @@ export async function getRouteSeoAsync(reqPath: string, baseOrigin?: string): Pr
 
 function applySeoToHtml(html: string, seo: RouteSeoInfo, origin: string): { html: string; noindex: boolean } {
   const resolvedOgImage = seo.ogImage.replace(
-    'https://thereset.co.ke/the-reset-preview.jpg',
-    `${origin}/the-reset-preview.jpg`
+    'https://thereset.co.ke/api/snapshot',
+    `${origin}/api/snapshot`
   );
-  const ogImageType = seo.ogImageType || (resolvedOgImage.includes('/api/og') ? 'image/png' : 'image/jpeg');
+  const ogImageType =
+    seo.ogImageType ||
+    (resolvedOgImage.includes('/api/snapshot') || resolvedOgImage.includes('/api/og') || resolvedOgImage.endsWith('.png')
+      ? 'image/png'
+      : 'image/jpeg');
   const ogImageAlt = seo.ogImageAlt || 'The Reset — A Space for Becoming. Your growth, in motion.';
 
   let processed = html;

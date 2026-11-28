@@ -8,6 +8,7 @@ import nodemailer from 'nodemailer';
 import { sendTransactionalEmail, getMailConfig, verifyPasscodeOrSecret } from './api/send-email.ts';
 import { injectSeoMetadataAsync, resolveArticleForSeo } from './server-seo.ts';
 import { renderOgCardPng, ShareCardPayload } from './server-og.ts';
+import { getOrCapturePageSnapshot, invalidateSnapshotCache } from './server-snapshot.ts';
 
 dotenv.config();
 
@@ -1708,6 +1709,8 @@ app.post('/api/articles', (req, res) => {
       current.unshift(normalizedArticle);
     }
     fs.writeFileSync(ARTICLES_FILE, JSON.stringify(current, null, 2));
+    invalidateSnapshotCache(`/insights/${normalizedArticle.slug}`);
+    invalidateSnapshotCache('/insights');
     return res.json({ success: true, article: normalizedArticle });
   } catch (err) {
     return res.status(500).json({ error: 'Failed to persist article' });
@@ -1722,18 +1725,63 @@ app.delete('/api/articles', (req, res) => {
   }
   try {
     const current = readStoredArticles();
+    const removed = current.find((a) => a?.id === id || a?.slug === slug || a?.slug === id);
     const next = current.filter((a) => a?.id !== id && a?.slug !== slug && a?.slug !== id);
     fs.writeFileSync(ARTICLES_FILE, JSON.stringify(next, null, 2));
+    if (removed?.slug) invalidateSnapshotCache(`/insights/${removed.slug}`);
+    if (slug) invalidateSnapshotCache(`/insights/${slug}`);
+    invalidateSnapshotCache('/insights');
     return res.json({ success: true });
   } catch {
     return res.status(500).json({ error: 'Failed to delete article' });
   }
 });
 
+async function handlePageSnapshotRequest(req: express.Request, res: express.Response) {
+  try {
+    const slug = String(req.query.slug || '').trim();
+    const rawPath = slug ? `/insights/${slug}` : String(req.query.path || '/');
+    const forceRefresh = String(req.query.refresh || '') === '1';
+
+    const result = await getOrCapturePageSnapshot(rawPath, PORT, { forceRefresh });
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('X-Snapshot-Source', result.source);
+    res.setHeader(
+      'Cache-Control',
+      forceRefresh ? 'no-store' : 'public, max-age=3600, stale-while-revalidate=86400'
+    );
+    return res.status(200).send(result.buffer);
+  } catch (err) {
+    console.error('Snapshot generation error:', err);
+    const fallbackPreview = path.join(__dirname, 'public', 'the-reset-preview.jpg');
+    if (fs.existsSync(fallbackPreview)) {
+      res.setHeader('Content-Type', 'image/jpeg');
+      return res.sendFile(fallbackPreview);
+    }
+    return res.status(500).send('Page snapshot unavailable');
+  }
+}
+
+app.get('/api/snapshot', handlePageSnapshotRequest);
+
 async function handleOgCardRequest(req: express.Request, res: express.Response) {
   try {
     const type = String(req.query.type || 'article').toLowerCase();
     const slug = String(req.query.slug || '').trim();
+    const explicitPath = String(req.query.path || '').trim();
+    const forceCard = String(req.query.card || '') === '1';
+
+    // Default: serve authentic rendered page snapshot for articles & public pages
+    if (!forceCard && (explicitPath || (type === 'article' && slug))) {
+      const targetPath = explicitPath || `/insights/${slug}`;
+      const result = await getOrCapturePageSnapshot(targetPath, PORT, {
+        forceRefresh: String(req.query.refresh || '') === '1',
+      });
+      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('X-Snapshot-Source', result.source);
+      res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+      return res.status(200).send(result.buffer);
+    }
 
     let payload: ShareCardPayload | null = null;
     let cacheKey = 'default-og';
@@ -1777,16 +1825,11 @@ async function handleOgCardRequest(req: express.Request, res: express.Response) 
     }
 
     if (!payload) {
-      payload = {
-        kind: 'content',
-        kicker: 'THE RESET · THE COMMONS',
-        category: 'Essays & Guides',
-        title: 'A Space for Becoming — Your growth, in motion.',
-        summary:
-          'Grounded frameworks on honest reflection, sustainable habit design, financial well-being, and intentional life planning.',
-        metaLeft: 'GROW · DISCOVER · CONNECT · MOVE',
-        metaRight: 'thereset.co.ke',
-      };
+      const result = await getOrCapturePageSnapshot('/', PORT);
+      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('X-Snapshot-Source', result.source);
+      res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+      return res.status(200).send(result.buffer);
     }
 
     const pngBuffer = renderOgCardPng(cacheKey, payload);

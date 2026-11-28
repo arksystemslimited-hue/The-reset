@@ -16,6 +16,7 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { AdminLoginGate } from './components/AdminLoginGate';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
+import { PageShareBar } from './components/PageShareBar';
 import { CompanionApp } from './components/companion/CompanionApp';
 
 // Public Pages
@@ -43,6 +44,9 @@ export default function App() {
   });
 
   const cleanPath = ((currentPath.split('?')[0] || '/').replace(/\/$/, '')) || '/';
+  const isSnapshotMode =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('snapshot') === '1';
   const [resolvedArticleState, setResolvedArticleState] = useState<{
     slug: string;
     article: InsightArticle | null;
@@ -254,9 +258,9 @@ export default function App() {
     }
   }, [cleanPath]);
 
-  // Record public page views
+  // Record public page views (skip headless snapshot captures)
   useEffect(() => {
-    if (!cleanPath.startsWith('/admin') && !cleanPath.startsWith('/companion')) {
+    if (!isSnapshotMode && !cleanPath.startsWith('/admin') && !cleanPath.startsWith('/companion')) {
       const sessionKey = 'thereset_view_recorded';
       if (!sessionStorage.getItem(sessionKey)) {
         sessionStorage.setItem(sessionKey, 'true');
@@ -265,7 +269,7 @@ export default function App() {
         fetch('/api/analytics/view', { method: 'POST' }).catch(() => {});
       }
     }
-  }, [cleanPath]);
+  }, [cleanPath, isSnapshotMode]);
 
   // Auth state listener
   useEffect(() => {
@@ -331,7 +335,7 @@ export default function App() {
 
   const wrapPublicPage = (content: React.ReactNode) => (
     <div className="min-h-screen bg-[#F7F2EA] text-[#292725] flex flex-col font-sans selection:bg-[#542F3A] selection:text-[#F7F2EA]">
-      <ScrollProgressBar />
+      {!isSnapshotMode && <ScrollProgressBar />}
       <Header
         currentPath={cleanPath}
         onScrollToRegister={handleScrollToRegister}
@@ -339,8 +343,11 @@ export default function App() {
         onNavigatePage={(p) => navigateTo(p)}
       />
       <main className="flex-1">{content}</main>
+      {!isSnapshotMode && !cleanPath.startsWith('/insights/') && (
+        <PageShareBar currentPath={cleanPath} />
+      )}
       <Footer onReserveClick={handleScrollToRegister} onNavigatePage={(p) => navigateTo(p)} />
-      <FloatingWhatsApp />
+      {!isSnapshotMode && <FloatingWhatsApp />}
     </div>
   );
 

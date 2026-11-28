@@ -20,7 +20,7 @@ export function getArticleOgImageUrl(slug: string): string {
     typeof window !== 'undefined' && window.location?.origin
       ? window.location.origin
       : 'https://thereset.co.ke';
-  return `${origin.replace(/\/$/, '')}/api/og/article?slug=${encodeURIComponent(slug)}`;
+  return `${origin.replace(/\/$/, '')}/api/snapshot?path=${encodeURIComponent(`/insights/${slug}`)}`;
 }
 
 export const ArticleShareBar: React.FC<ArticleShareBarProps> = ({
@@ -135,10 +135,10 @@ export const ArticleShareBar: React.FC<ArticleShareBarProps> = ({
             Share This Reading
           </span>
           <h3 className="font-display text-lg sm:text-xl font-bold text-[#542F3A]">
-            Send a rich preview link to a friend or circle
+            Send this reading with a live page snapshot
           </h3>
           <p className="text-xs text-[#54504B] mt-0.5">
-            Sharing this URL automatically renders a branded headline, summary, and preview card in WhatsApp, X, and LinkedIn.
+            Sharing this URL automatically attaches an actual snapshot of this article page alongside its headline and summary in WhatsApp, X, and LinkedIn.
           </p>
         </div>
 
@@ -148,7 +148,7 @@ export const ArticleShareBar: React.FC<ArticleShareBarProps> = ({
           className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F7F2EA] border border-[#E2D9C8] hover:border-[#C96B4B] text-[#542F3A] text-xs font-semibold transition-colors shrink-0 cursor-pointer"
         >
           <Eye className="w-3.5 h-3.5 text-[#C96B4B]" />
-          <span>{showPreview ? 'Hide Link Preview' : 'Preview Link Card'}</span>
+          <span>{showPreview ? 'Hide Page Snapshot' : 'Preview Page Snapshot'}</span>
         </button>
       </div>
 
@@ -219,18 +219,18 @@ export const ArticleShareBar: React.FC<ArticleShareBarProps> = ({
         </button>
       </div>
 
-      {/* Live Social / Messenger Link Card Preview */}
+      {/* Live Social / Messenger Page Snapshot Preview */}
       {showPreview && (
         <div className="pt-4 border-t border-[#E2D9C8]">
           <p className="text-[11px] font-bold uppercase tracking-wider text-[#54504B] mb-2.5">
-            Live Link Preview Card (as seen when shared)
+            Live Page Snapshot (as attached when shared)
           </p>
           <div className="max-w-lg rounded-2xl overflow-hidden border border-[#E2D9C8] bg-[#F7F2EA] shadow-sm">
-            <div className="aspect-[1200/630] bg-[#542F3A] overflow-hidden">
+            <div className="aspect-[1200/630] bg-[#F7F2EA] overflow-hidden">
               <img
                 src={ogImageUrl}
-                alt={`${article.title} social share card`}
-                className="w-full h-full object-cover"
+                alt={`${article.title} live page snapshot`}
+                className="w-full h-full object-cover object-top"
               />
             </div>
             <div className="p-4 space-y-1 bg-white">

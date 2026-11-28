@@ -230,7 +230,7 @@ export const InsightsPage: React.FC<InsightsPageProps> = ({
                   <button
                     type="button"
                     onClick={() => handleShareCard(article)}
-                    title="Share article link with preview"
+                    title="Share article link with live page snapshot"
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F7F2EA] border border-[#E2D9C8] hover:border-[#C96B4B] text-[#542F3A] text-[11px] font-semibold transition-colors cursor-pointer"
                   >
                     {copiedSlug === article.slug ? (

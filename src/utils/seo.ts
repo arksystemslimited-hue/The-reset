@@ -88,9 +88,18 @@ export function updatePageSeo(config: PageSeoConfig) {
     typeof window !== 'undefined' && window.location?.origin
       ? window.location.origin
       : 'https://thereset.co.ke';
-  const shareImg = config.ogImage || `${origin}/the-reset-preview.jpg`;
-  const shareImgType = config.ogImageType || (shareImg.includes('/api/og') ? 'image/png' : 'image/jpeg');
-  const shareImgAlt = config.ogImageAlt || 'The Reset — A Space for Becoming. Your growth, in motion.';
+  const currentPathname =
+    typeof window !== 'undefined' && window.location?.pathname
+      ? window.location.pathname.replace(/\/$/, '') || '/'
+      : '/';
+  const shareImg = config.ogImage || `${origin}/api/snapshot?path=${encodeURIComponent(currentPathname)}`;
+  const shareImgType =
+    config.ogImageType ||
+    (shareImg.includes('/api/snapshot') || shareImg.includes('/api/og') || shareImg.endsWith('.png')
+      ? 'image/png'
+      : 'image/jpeg');
+  const shareImgAlt =
+    config.ogImageAlt || `${config.title} — Page Snapshot | The Reset`;
 
   setMetaProp('og:image', shareImg);
   setMetaProp('og:image:secure_url', shareImg);

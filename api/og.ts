@@ -285,6 +285,28 @@ function buildSvg(
 export default async function handler(req: any, res: any) {
   try {
     const slug = String(req?.query?.slug || '').trim();
+    const rawPath = String(req?.query?.path || (slug ? `/insights/${slug}` : '')).trim();
+    if (rawPath) {
+      const cleanPath = rawPath.split('?')[0].replace(/\/+/g, '/').replace(/\/$/, '') || '/';
+      const snapKey =
+        cleanPath === '/'
+          ? 'home'
+          : cleanPath.startsWith('/insights/')
+          ? `article__${decodeURIComponent(cleanPath.replace('/insights/', '')).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 120)}`
+          : cleanPath.slice(1).replace(/[^a-zA-Z0-9_-]/g, '__').slice(0, 120);
+      const snapCandidates = [
+        path.join(process.cwd(), 'public', 'snapshots', `${snapKey}.png`),
+        path.join(process.cwd(), 'dist', 'snapshots', `${snapKey}.png`),
+      ];
+      for (const snapPath of snapCandidates) {
+        if (fs.existsSync(snapPath)) {
+          res.setHeader('Content-Type', 'image/png');
+          res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+          return res.status(200).send(fs.readFileSync(snapPath));
+        }
+      }
+    }
+
     const article = slug ? await resolveArticleMeta(slug) : null;
 
     const kicker = 'THE RESET · THE COMMONS';
