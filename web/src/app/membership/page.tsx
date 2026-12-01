@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
+import UpgradeForm from "@/components/UpgradeForm";
 import { brand, membershipPromises, membershipTiers, upgradeSteps } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -38,9 +39,9 @@ export default function MembershipPage() {
                   </li>
                 ))}
               </ul>
-              <a href={brand.edenflowUrl} target="_blank" rel="noopener noreferrer" className="mt-10 rounded-full bg-clay px-7 py-3.5 text-center text-[15px] font-semibold text-white hover:bg-clay-deep">
+              <Link href="/join" className="mt-10 rounded-full bg-clay px-7 py-3.5 text-center text-[15px] font-semibold text-white hover:bg-clay-deep">
                 Join free
-              </a>
+              </Link>
             </div>
           </Reveal>
           <Reveal delay={0.08}>
@@ -58,8 +59,8 @@ export default function MembershipPage() {
                   </li>
                 ))}
               </ul>
-              <a href="#upgrade" className="mt-10 rounded-full bg-ivory px-7 py-3.5 text-center text-[15px] font-semibold text-merlot">
-                How to upgrade
+              <a href="#pay" className="mt-10 rounded-full bg-ivory px-7 py-3.5 text-center text-[15px] font-semibold text-merlot">
+                Upgrade now
               </a>
             </div>
           </Reveal>
@@ -87,6 +88,9 @@ export default function MembershipPage() {
               </li>
             ))}
           </ul>
+          <div id="pay" className="mt-16 scroll-mt-24">
+            <UpgradeForm />
+          </div>
         </div>
       </section>
     </main>
