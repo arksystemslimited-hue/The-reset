@@ -54,36 +54,27 @@ export const AdminLoginGate: React.FC<AdminLoginGateProps> = ({ onSuccess, onCan
     setIsSubmitting(true);
 
     try {
-      // 1. Check directly against target passcode or verify with server endpoint
-      let isAuthorized = clean === 'thereset77!' || clean === 'reset2026!';
-
-      if (!isAuthorized) {
-        // Attempt verification against server environment variable
-        try {
-          const res = await fetch('/api/admin/verify-passcode', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ passcode: clean }),
-          });
-          const data = await res.json().catch(() => ({}));
-          if (res.ok && data.authorized) {
-            isAuthorized = true;
-          }
-        } catch {
-          // Fall through to error
-        }
-      }
-
-      if (isAuthorized) {
-        // Asynchronously notify server for audit logging
-        fetch('/api/admin/verify-passcode', {
+      // Verify only against the server (ADMIN_PASSCODE environment variable).
+      let isAuthorized = false;
+      try {
+        const res = await fetch('/api/admin/verify-passcode', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ passcode: clean }),
-        }).catch(() => {});
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.authorized) {
+          isAuthorized = true;
+        }
+      } catch {
+        // Fall through to error
+      }
 
-        // Store authenticated session
+      if (isAuthorized) {
+        // Store authenticated session. The passcode is kept for this tab only so
+        // admin actions can authenticate with the server.
         if (typeof window !== 'undefined') {
+          sessionStorage.setItem('thereset_admin_passcode', clean);
           sessionStorage.setItem('thereset_admin_authenticated', 'true');
           sessionStorage.setItem('thereset_admin_email', AUTHORIZED_ADMIN_EMAIL);
           localStorage.setItem('thereset_admin_authenticated', 'true');

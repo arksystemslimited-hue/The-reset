@@ -75,9 +75,8 @@ function verifyAdminSecret(req: any, body: any): boolean {
   const configured = (process.env.ADMIN_PASSCODE || process.env.ADMIN_SECRET || '').trim();
   return Boolean(
     candidate &&
-      (candidate === 'thereset77!' ||
-        candidate === 'reset2026!' ||
-        (configured && candidate === configured))
+      configured &&
+      candidate === configured
   );
 }
 

@@ -816,9 +816,9 @@ async function handleAdminVerifyPaymentRequest(req: express.Request, res: expres
     } = req.body || {};
 
     const candidateSecret = String(headerPasscode || passcode || adminPasscode || '').trim();
-    const isAdminEmail = AUTHORIZED_ADMIN_EMAILS.has(String(actorEmail || '').trim().toLowerCase());
 
-    if (!verifyPasscodeOrSecret(candidateSecret) && !isAdminEmail) {
+    // A claimed actorEmail is not proof of identity; require the admin passcode.
+    if (!verifyPasscodeOrSecret(candidateSecret)) {
       return res.status(401).json({
         success: false,
         error: 'Unauthorized: Valid admin credentials are required to verify payments.',
@@ -1031,8 +1031,20 @@ app.post('/api/send-email', async (req, res) => {
     const headerPasscode = (req.headers['x-admin-passcode'] || req.headers['x-api-secret'] || bearerToken) as string;
     const bodyPasscode = req.body?.passcode || req.body?.secret || req.body?.adminPasscode;
     const candidateSecret = String(headerPasscode || bodyPasscode || '').trim();
+    const body = req.body || {};
 
-    if (!verifyPasscodeOrSecret(candidateSecret)) {
+    // Without admin credentials, only the standard free welcome email may be sent,
+    // using the built-in template. Custom subject, text or html require credentials.
+    const isAdmin = verifyPasscodeOrSecret(candidateSecret);
+    const isPublicWelcome = body.type === 'free_welcome';
+    if (!isAdmin && isPublicWelcome) {
+      delete body.subject;
+      delete body.text;
+      delete body.html;
+      delete body.isTest;
+    }
+
+    if (!isAdmin && !isPublicWelcome) {
       return res.status(401).json({
         success: false,
         error:
@@ -1343,7 +1355,7 @@ app.post('/api/admin/verify-passcode', (req, res) => {
   const candidate = String(passcode || headerPasscode || '').trim();
   const configuredPasscode = (process.env.ADMIN_PASSCODE || process.env.ADMIN_SECRET || '').trim();
 
-  if (candidate && (candidate === 'thereset77!' || candidate === 'reset2026!' || (configuredPasscode && candidate === configuredPasscode))) {
+  if (candidate && configuredPasscode && candidate === configuredPasscode) {
     recordServerAuditLog('admin_login_passcode', TARGET_ORGANIZER_EMAIL, 'admin_passcode', 'Admin session verified via passcode');
     return res.json({ authorized: true, email: TARGET_ORGANIZER_EMAIL });
   }
@@ -1359,7 +1371,7 @@ app.post('/api/admin/verify-session', (req, res) => {
   const configuredSecret = (process.env.ADMIN_SECRET || process.env.ADMIN_PASSCODE || '').trim();
 
   // 1. Passcode verification
-  if (candidatePasscode && (candidatePasscode === 'thereset77!' || candidatePasscode === 'reset2026!' || (configuredSecret && candidatePasscode === configuredSecret))) {
+  if (candidatePasscode && configuredSecret && candidatePasscode === configuredSecret) {
     recordServerAuditLog('admin_login_passcode', TARGET_ORGANIZER_EMAIL, 'admin_passcode', 'Admin session verified via passcode');
     return res.json({ authorized: true, email: TARGET_ORGANIZER_EMAIL });
   }
