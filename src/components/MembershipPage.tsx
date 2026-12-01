@@ -69,7 +69,7 @@ export const MembershipPage: React.FC<MembershipPageProps> = ({
     updatePageSeo({
       title: 'Community & Annual Membership | The Reset',
       description:
-        'Start with Free Community Access to explore The Reset, or voluntarily upgrade to Annual Membership (KES 1,000/year) for The 30-Day Reset, MyReset benefits, and specialist discounts.',
+        'Start with Free Community Access to explore The Reset, or voluntarily upgrade to Annual Membership (KES 1,000/year) for The 30-Day Reset, and specialist discounts.',
       canonicalUrl: 'https://thereset.co.ke/membership',
       breadcrumbs: [
         { name: 'Home', url: 'https://thereset.co.ke/' },
@@ -170,9 +170,9 @@ export const MembershipPage: React.FC<MembershipPageProps> = ({
       icon: Users,
     },
     {
-      title: 'Defined MyReset Member Benefits',
+      title: 'Continue in EdenFlow',
       description:
-        'Use the MyReset digital workspace (/companion) for 90-day goal architecture, weekly reflections, wellbeing check-ins, and continuity.',
+        'Keep your growth work moving between sessions in EdenFlow, with a clear next step each time you return.',
       icon: Compass,
     },
     {
@@ -210,9 +210,9 @@ export const MembershipPage: React.FC<MembershipPageProps> = ({
     },
     {
       step: '02',
-      title: 'Experience Community & MyReset',
+      title: 'Experience Community & EdenFlow',
       description:
-        'Follow our 4-stage orientation, join open conversations like The Ship of Theseus, browse The Commons, and explore MyReset at your pace.',
+        'Follow our 4-stage orientation, join open conversations like The Ship of Theseus, browse The Commons, and explore EdenFlow at your pace.',
     },
     {
       step: '03',
@@ -270,7 +270,7 @@ export const MembershipPage: React.FC<MembershipPageProps> = ({
                 '4-stage welcome & orientation journey',
                 'Overview of GROW, DISCOVER, CONNECT, and MOVE',
                 'Selected open conversations & The Commons guides',
-                'Introductory MyReset workspace & WhatsApp Channel',
+                'EdenFlow & WhatsApp Channel',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <Check className="w-4 h-4 text-[#C96B4B] shrink-0 mt-0.5" aria-hidden="true" />
@@ -317,7 +317,7 @@ export const MembershipPage: React.FC<MembershipPageProps> = ({
               {[
                 'Official annual membership status',
                 '1 participation entitlement in The 30-Day Reset per year',
-                'Defined MyReset membership benefits & full continuity tools',
+                'EdenFlow for your growth work between sessions',
                 'Selected member learning experiences & dialogues',
                 'Eligible discounts on specialist workshops & programmes',
               ].map((item) => (

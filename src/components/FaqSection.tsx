@@ -18,12 +18,12 @@ export const FaqSection: React.FC = () => {
     {
       question: 'Do I have to pay to join The Reset?',
       answer:
-        'No. Free Community Access is open to everyone at zero cost. When you register for free, you receive your welcome and orientation journey, an introduction to the four pillars (GROW, DISCOVER, CONNECT, MOVE), selected open conversations, The Commons essays, and introductory MyReset access.',
+        'No. Free Community Access is open to everyone at zero cost. When you register for free, you receive your welcome and orientation journey, an introduction to the four pillars (GROW, DISCOVER, CONNECT, MOVE), selected open conversations, The Commons essays, and EdenFlow.',
     },
     {
       question: 'How is Free Community Access different from Annual Membership (KES 1,000/year)?',
       answer:
-        'Free Community Access lets you experience The Reset first with zero payment required. When you are ready, Annual Membership (KES 1,000/year) is a voluntary upgrade that gives official annual member status, one annual participation entitlement in the flagship 30-Day Reset programme, full MyReset member benefits, selected member learning sessions, and eligible workshop discounts.',
+        'Free Community Access lets you experience The Reset first with zero payment required. When you are ready, Annual Membership (KES 1,000/year) is a voluntary upgrade that gives official annual member status, one annual participation entitlement in the flagship 30-Day Reset programme, selected member learning sessions, and eligible workshop discounts.',
     },
     {
       question: 'Is the 30-Day Reset an extra KES 1,000 payment?',
@@ -31,9 +31,9 @@ export const FaqSection: React.FC = () => {
         'No. Participation in one annual cohort of The 30-Day Reset is included within your voluntary KES 1,000 Annual Membership.',
     },
     {
-      question: 'What is MyReset?',
+      question: 'What is EdenFlow?',
       answer:
-        'MyReset is The Reset’s digital personal development workspace (accessible at /companion), designed around ongoing reflection, planning, daily next-step tracking, weekly reviews, and continued progress—starting with introductory access for free participants.',
+        'EdenFlow is where you keep your growth work moving between sessions: what you are building, where you stopped, and the one small next step.',
     },
     {
       question: 'What are The Reset Conversations and The Ship of Theseus series?',

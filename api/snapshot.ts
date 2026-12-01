@@ -82,7 +82,7 @@ const STATIC_ROUTE_FALLBACKS: Record<string, { category: string; title: string; 
     category: 'Philosophy',
     title: 'About The Reset — A Space for Becoming',
     summary:
-      'Personal development is an ongoing practice supported by community, structured learning, MyReset digital tools, and intentional action.',
+      'Personal development is an ongoing practice supported by community, structured learning, EdenFlow, and intentional action.',
   },
   '/contact': {
     category: 'Connect',
@@ -94,7 +94,7 @@ const STATIC_ROUTE_FALLBACKS: Record<string, { category: string; title: string; 
     category: 'FAQ',
     title: 'Frequently Asked Questions | The Reset',
     summary:
-      'Clear answers on Free Community Access, voluntary Annual Membership, The 30-Day Reset, MyReset, and M-Pesa verification.',
+      'Clear answers on Free Community Access, voluntary Annual Membership, The 30-Day Reset, EdenFlow, and M-Pesa verification.',
   },
 };
 

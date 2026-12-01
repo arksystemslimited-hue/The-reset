@@ -1,5 +1,5 @@
 /**
- * Firebase client, shared with the existing site so MyReset accounts and data
+ * Firebase client, shared with the existing site so member accounts and data
  * carry over unchanged. Config is the public web config from the repo root.
  */
 import { getApp, getApps, initializeApp } from "firebase/app";

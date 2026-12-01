@@ -91,7 +91,7 @@ export const ProgrammePage: React.FC<ProgrammePageProps> = ({
       deliverables: [
         'Selecting 3–5 intentional priorities for the next 90 days',
         'Building a practical 90-day continuity plan with clear milestones',
-        'Stepping into ongoing community accountability through MyReset',
+        'Keeping your next steps moving in EdenFlow',
       ],
     },
   ];

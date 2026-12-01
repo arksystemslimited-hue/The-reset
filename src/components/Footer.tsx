@@ -1,4 +1,5 @@
 import React from 'react';
+import { EDENFLOW_URL } from '../utils/edenflow';
 import { ArrowUp, ArrowRight, Mail, Compass } from 'lucide-react';
 import { WhatsAppIcon } from './icons/WhatsAppIcon';
 
@@ -48,12 +49,13 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick, onNavigatePage }
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
             <a
-              href="/companion"
-              onClick={(e) => handleNav('/companion', e)}
+              href={EDENFLOW_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="w-full sm:w-auto px-6 py-3.5 sm:py-4 bg-transparent hover:bg-white/5 text-[#F7F2EA] border border-[#E9BBA7]/40 font-semibold text-xs sm:text-sm tracking-wide rounded-xl transition-all duration-200 inline-flex items-center justify-center gap-2 min-h-[48px]"
             >
               <Compass className="w-4 h-4 text-[#E9BBA7]" aria-hidden="true" />
-              <span>Open MyReset</span>
+              <span>Open EdenFlow</span>
             </a>
           </div>
         </div>
@@ -133,7 +135,7 @@ export const Footer: React.FC<FooterProps> = ({ onReserveClick, onNavigatePage }
             <div className="space-y-1.5 text-[#F7F2EA]/85 leading-relaxed">
               <p className="font-semibold text-white">Free Community Access (Join Free)</p>
               <p>Optional Annual Membership: KES 1,000 / year</p>
-              <p>Includes MyReset &amp; 1 annual 30-Day Reset seat</p>
+              <p>Includes 1 annual 30-Day Reset seat</p>
               <p>Selected member workshops &amp; circles</p>
               <p className="pt-1">
                 <a href="/faq" onClick={(e) => handleNav('/faq', e)} className="text-[#D8B985] hover:text-white transition-colors">

@@ -38,9 +38,9 @@ export default function MembershipPage() {
                   </li>
                 ))}
               </ul>
-              <Link href="/companion" className="mt-10 rounded-full bg-clay px-7 py-3.5 text-center text-[15px] font-semibold text-white hover:bg-clay-deep">
+              <a href={brand.edenflowUrl} target="_blank" rel="noopener noreferrer" className="mt-10 rounded-full bg-clay px-7 py-3.5 text-center text-[15px] font-semibold text-white hover:bg-clay-deep">
                 Join free
-              </Link>
+              </a>
             </div>
           </Reveal>
           <Reveal delay={0.08}>
@@ -58,15 +58,15 @@ export default function MembershipPage() {
                   </li>
                 ))}
               </ul>
-              <Link href="/companion" className="mt-10 rounded-full bg-ivory px-7 py-3.5 text-center text-[15px] font-semibold text-merlot">
-                Upgrade from your account
-              </Link>
+              <a href="#upgrade" className="mt-10 rounded-full bg-ivory px-7 py-3.5 text-center text-[15px] font-semibold text-merlot">
+                How to upgrade
+              </a>
             </div>
           </Reveal>
         </div>
       </section>
 
-      <section className="bg-ivory-deep">
+      <section id="upgrade" className="scroll-mt-20 bg-ivory-deep">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
           <h2 className="font-serif text-4xl text-merlot">How upgrading works</h2>
           <ol className="mt-10 grid gap-5 md:grid-cols-4">

@@ -6,7 +6,6 @@ import { Hero } from './components/Hero';
 import { FourPillarsSection } from './components/FourPillarsSection';
 import { MembershipSection } from './components/MembershipSection';
 import { FlagshipProgrammeSection } from './components/FlagshipProgrammeSection';
-import { MyResetSection } from './components/MyResetSection';
 import { ConversationsSection } from './components/ConversationsSection';
 import { InstitutionalSection } from './components/InstitutionalSection';
 import { FaqSection } from './components/FaqSection';
@@ -17,7 +16,7 @@ import { AdminLoginGate } from './components/AdminLoginGate';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { PageShareBar } from './components/PageShareBar';
-import { CompanionApp } from './components/companion/CompanionApp';
+import { EDENFLOW_URL, openEdenFlow } from './utils/edenflow';
 
 // Public Pages
 import { DiscoverPage } from './components/DiscoverPage';
@@ -108,8 +107,6 @@ export default function App() {
 
       if (hash.startsWith('#admin')) {
         setCurrentPath('/admin');
-      } else if (hash.startsWith('#companion')) {
-        setCurrentPath('/companion');
       } else {
         setCurrentPath(pathname);
         if (hash.length > 1) {
@@ -131,7 +128,7 @@ export default function App() {
 
     if (typeof window !== 'undefined') {
       const initialHash = window.location.hash || '';
-      if (initialHash.length > 1 && !initialHash.startsWith('#admin') && !initialHash.startsWith('#companion')) {
+      if (initialHash.length > 1 && !initialHash.startsWith('#admin')) {
         setTimeout(() => {
           const el = document.getElementById(initialHash.slice(1));
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -154,13 +151,6 @@ export default function App() {
         title: 'Admin Portal | The Reset',
         description: 'Internal administration dashboard for The Reset.',
         canonicalUrl: 'https://thereset.co.ke/admin',
-        noindex: true,
-      });
-    } else if (cleanPath.startsWith('/companion')) {
-      updatePageSeo({
-        title: 'MyReset | Digital Personal Development Environment | The Reset',
-        description: 'Personal growth workspace, reflection, planning, and accountability.',
-        canonicalUrl: 'https://thereset.co.ke/companion',
         noindex: true,
       });
     } else if (cleanPath === '/membership') {
@@ -243,7 +233,7 @@ export default function App() {
       updatePageSeo({
         title: 'Frequently Asked Questions | The Reset',
         description:
-          'Answers on Free Community Access, voluntary Annual Membership (KES 1,000/yr), The 30-Day Reset, MyReset, Conversations, and organisational services.',
+          'Answers on Free Community Access, voluntary Annual Membership (KES 1,000/yr), The 30-Day Reset, EdenFlow, Conversations, and organisational services.',
         canonicalUrl: 'https://thereset.co.ke/faq',
         noindex: false,
       });
@@ -251,7 +241,7 @@ export default function App() {
       updatePageSeo({
         title: 'The Reset | A Space for Becoming — Your growth, in motion',
         description:
-          'Your growth, in motion. Join The Reset free to experience community pillars, open conversations, MyReset & optional Annual Membership.',
+          'Your growth, in motion. Join The Reset free to experience community pillars, open conversations, EdenFlow & optional Annual Membership.',
         canonicalUrl: 'https://thereset.co.ke/',
         noindex: false,
       });
@@ -260,7 +250,7 @@ export default function App() {
 
   // Record public page views (skip headless snapshot captures)
   useEffect(() => {
-    if (!isSnapshotMode && !cleanPath.startsWith('/admin') && !cleanPath.startsWith('/companion')) {
+    if (!isSnapshotMode && !cleanPath.startsWith('/admin')) {
       const sessionKey = 'thereset_view_recorded';
       if (!sessionStorage.getItem(sessionKey)) {
         sessionStorage.setItem(sessionKey, 'true');
@@ -284,6 +274,11 @@ export default function App() {
 
   // Navigation helpers
   const navigateTo = (path: string, scroll = true) => {
+    // MyReset has been retired; its old address now opens EdenFlow.
+    if (path.startsWith('/companion')) {
+      openEdenFlow();
+      return;
+    }
     const [rawPath, hashPart] = path.split('#');
     const normalizedPath = ((rawPath.split('?')[0] || '/').replace(/\/$/, '')) || '/';
     window.history.pushState({}, '', path);
@@ -339,7 +334,7 @@ export default function App() {
       <Header
         currentPath={cleanPath}
         onScrollToRegister={handleScrollToRegister}
-        onNavigateCompanion={() => navigateTo('/companion')}
+        onNavigateCompanion={openEdenFlow}
         onNavigatePage={(p) => navigateTo(p)}
       />
       <main className="flex-1">{content}</main>
@@ -351,9 +346,10 @@ export default function App() {
     </div>
   );
 
-  // ROUTE: MYRESET WORKSPACE (/companion)
+  // ROUTE: OLD MYRESET ADDRESS (/companion) -> EdenFlow
   if (cleanPath.startsWith('/companion')) {
-    return <CompanionApp onBackToPublic={() => navigateTo('/')} />;
+    if (typeof window !== 'undefined') window.location.replace(EDENFLOW_URL);
+    return null;
   }
 
   // ROUTE: ADMIN DASHBOARD (/admin)
@@ -383,7 +379,6 @@ export default function App() {
           } as unknown as User)
         }
         onNavigateHome={() => navigateTo('/')}
-        onNavigateCompanion={() => navigateTo('/companion')}
         onAuthSuccess={(user) => setCurrentUser(user)}
         onAuthLogout={() => setCurrentUser(null)}
       />
@@ -505,7 +500,7 @@ export default function App() {
       <ProgrammePage
         onNavigateHome={() => navigateTo('/')}
         onNavigateRegister={handleScrollToRegister}
-        onNavigateCompanion={() => navigateTo('/companion')}
+        onNavigateCompanion={openEdenFlow}
         onNavigatePage={(p) => navigateTo(p)}
       />
     );
@@ -516,7 +511,7 @@ export default function App() {
     return wrapPublicPage(
       <CommunityPage
         onNavigateHome={() => navigateTo('/')}
-        onNavigateCompanion={() => navigateTo('/companion')}
+        onNavigateCompanion={openEdenFlow}
         onNavigateRegister={handleScrollToRegister}
         onNavigatePage={(p) => navigateTo(p)}
       />
@@ -562,7 +557,7 @@ export default function App() {
       <Hero
         onReserveClick={handleScrollToRegister}
         onDiscoverClick={() => navigateTo('/about')}
-        onNavigateCompanion={() => navigateTo('/companion')}
+        onNavigateCompanion={openEdenFlow}
         onNavigatePage={(p) => navigateTo(p)}
       />
       <FourPillarsSection onNavigatePage={(p) => navigateTo(p)} />
@@ -574,10 +569,6 @@ export default function App() {
       <FlagshipProgrammeSection
         onReserveClick={handleScrollToRegister}
         onNavigatePage={(p) => navigateTo(p)}
-      />
-      <MyResetSection
-        onOpenMyReset={() => navigateTo('/companion')}
-        onBecomeMember={handleScrollToRegister}
       />
       <ConversationsSection
         onExploreConversations={() => navigateTo('/conversations')}
