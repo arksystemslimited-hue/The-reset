@@ -3,10 +3,12 @@ import "@fontsource-variable/lora";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
+import SiteHeader from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/JoinAndFooter";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://thereset.co.ke"),
-  title: "The Reset | A Space for Becoming",
+  title: { default: "The Reset | A Space for Becoming", template: "%s | The Reset" },
   description:
     "Your growth, in motion. A personal growth and development community built on four pillars: grow, discover, connect and move. Join free.",
   openGraph: {
@@ -26,7 +28,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en-KE">
       <body className="grain antialiased">
         <SmoothScroll />
+        <SiteHeader />
         {children}
+        <SiteFooter />
       </body>
     </html>
   );

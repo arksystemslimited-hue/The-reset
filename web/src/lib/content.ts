@@ -53,7 +53,7 @@ export const pillars: Pillar[] = [
     tryThis: "Write down one value you hold, and one habit this week that did not reflect it.",
     links: [
       { label: "About The Reset", href: "/about" },
-      { label: "The four pillars", href: "/discover" },
+      { label: "Reflection reads", href: "/insights" },
     ],
   },
   {
@@ -78,7 +78,7 @@ export const pillars: Pillar[] = [
     invitation: "Turn what you have noticed into commitments you can keep.",
     tryThis: "Choose one priority and give it 30 uninterrupted minutes today.",
     links: [
-      { label: "The 30-Day Reset", href: "/programmes" },
+      { label: "The 30-Day Reset", href: "/30-day-reset" },
       { label: "Membership", href: "/membership" },
     ],
   },
@@ -134,3 +134,206 @@ export const organisations = {
     "Multi-session series",
   ],
 };
+
+/** Six beliefs behind The Reset (Knowledge Base 1.2). */
+export const philosophy = [
+  { title: "Growth is intentional", text: "Development requires attention, reflection and deliberate choices." },
+  { title: "Awareness precedes change", text: "We recognise patterns, assumptions and gaps before we can work on them." },
+  { title: "Reflection must lead to action", text: "Insight matters when it informs decisions, habits and practical steps." },
+  { title: "Renewal is cyclical", text: "People and organisations benefit from recurring moments of review, rest, release and realignment." },
+  { title: "Growth is relational", text: "Community, conversation and accountability strengthen individual progress." },
+  { title: "Development is integrated", text: "Identity, habits, relationships, well-being, work, leadership and purpose influence one another." },
+];
+
+/** The Attention Reset: the first Detox Series sequence (Knowledge Base 4.2). */
+export const detoxEditions = [
+  { no: "01", title: "The Attention Economy", subtitle: "Who is programming your mind?" },
+  { no: "02", title: "The Fragmented Mind", subtitle: "Learning to be present again" },
+  { no: "03", title: "The Culture of Consumption", subtitle: "Are you consuming more than you are creating?" },
+  { no: "04", title: "Reclaiming Your Attention", subtitle: "Building boundaries in a distracted world" },
+  { no: "05", title: "From Consumer to Builder", subtitle: "Turning attention into intention and action" },
+];
+
+export const readingArc = ["Understand", "Recognise", "Reflect", "Act", "Review"];
+
+export type PillarSection = { heading: string; body: string; href?: string; cta?: string };
+
+/** What each pillar page offers. Only existing or established offerings. */
+export const pillarSections: Record<PillarId, PillarSection[]> = {
+  grow: [
+    {
+      heading: "The Detox Series",
+      body: "A guided learning strand on attention, digital habits, consumption and personal agency. Each edition is a 5 to 7-minute read with a practical 24-hour challenge.",
+      href: "/insights",
+      cta: "Read the series",
+    },
+    {
+      heading: "Reset Nuggets",
+      body: "Short teachings and insights drawn from our sessions, for the moments between programmes.",
+      href: "/insights",
+      cta: "Browse the library",
+    },
+    {
+      heading: "Practical guides",
+      body: "Structured readings that connect ideas to action, from honest life review to sustainable habits and financial well-being.",
+      href: "/insights",
+      cta: "Open The Commons Library",
+    },
+  ],
+  discover: [
+    {
+      heading: "About The Reset",
+      body: "Who we are, why we exist, and what we are not: not therapy, counselling or a substitute for pastoral care.",
+      href: "/about",
+      cta: "Read our story",
+    },
+    {
+      heading: "Reflection reads",
+      body: "Writing on identity, transitions, values and patterns, and thoughtful engagement with scripture, wisdom and philosophy.",
+      href: "/insights",
+      cta: "Explore reflection reads",
+    },
+  ],
+  connect: [
+    {
+      heading: "Open conversations",
+      body: "Live, speaker-led sessions and community dialogue. Many are open to anyone who has registered for free.",
+      href: "/conversations",
+      cta: "See upcoming conversations",
+    },
+    {
+      heading: "Community and circles",
+      body: "Gatherings, peer learning and accountability with people working on similar things.",
+      href: "/community",
+      cta: "Visit the community",
+    },
+    {
+      heading: "Member spotlights",
+      body: "Real milestones from members, always shared with their consent.",
+    },
+  ],
+  move: [
+    {
+      heading: "The 30-Day Reset",
+      body: "Our quarterly flagship: 30 days and four stages that end in an integrated personal 90-day continuity plan.",
+      href: "/30-day-reset",
+      cta: "About the 30-Day Reset",
+    },
+    {
+      heading: "Annual membership",
+      body: "Free to join. Annual membership (KES 1,000/year) adds official member status and one place in the 30-Day Reset each membership year.",
+      href: "/membership",
+      cta: "Compare free and annual",
+    },
+    {
+      heading: "MyReset",
+      body: "Your digital companion for the work you do between sessions. Sign in with your Reset account.",
+      href: "/companion",
+      cta: "Open MyReset",
+    },
+  ],
+};
+
+/** Stage design for the 30-Day Reset (Knowledge Base 3.3). */
+export const stageDetails = [
+  {
+    name: "REFLECT",
+    focus: "Experiences, patterns, lessons and self-awareness.",
+    questions: ["What is happening?", "What have I learned?", "What needs attention?"],
+    practices: [
+      "Personal inventory and life-area review",
+      "Pattern recognition and reflective writing",
+      "Identity, values, assumptions and lessons from experience",
+      "What to retain, release or examine further",
+    ],
+  },
+  {
+    name: "REBUILD",
+    focus: "Strengthening practical foundations and capabilities. This cycle focuses on financial well-being.",
+    questions: ["What needs to be rebuilt?", "What skills, structures or habits are missing?"],
+    practices: [
+      "Review income, spending and obligations",
+      "Create or improve a workable budget",
+      "Emergency savings and debt-management priorities",
+      "Realistic financial goals and immediate actions",
+    ],
+  },
+  {
+    name: "RESTORE",
+    focus: "Health, routines, rest, sustainable habits and personal well-being.",
+    questions: ["What needs recovery?", "What would make my life more sustainable?"],
+    practices: [
+      "Review daily routines, sleep, rest and energy",
+      "Identify unsustainable habits and avoidable strain",
+      "Choose realistic health and well-being practices",
+      "Build routines that last beyond the programme",
+    ],
+  },
+  {
+    name: "REALIGN",
+    focus: "Integrating insights, clarifying direction, priorities and intentional decisions.",
+    questions: ["What matters now?", "What will I prioritise?", "What is my next step?"],
+    practices: [
+      "Revisit personal values and priorities",
+      "Name gaps between intentions and behaviour",
+      "Choose commitments and practical milestones",
+      "Prepare your integrated 90-day continuity plan",
+    ],
+  },
+];
+
+export const flagshipOutputs = [
+  "A completed reflection and self-assessment record",
+  "Practical financial, well-being and personal-development actions",
+  "A clearer set of priorities and commitments",
+  "An integrated 90-day continuity plan",
+  "A way to review your progress after the 30 days",
+];
+
+/** Free vs annual (Knowledge Base 6.3). */
+export const membershipTiers = {
+  free: [
+    "Create your account and receive a welcome experience",
+    "Community introduction and orientation",
+    "Selected open conversations and introductory learning",
+    "Access to clearly marked free content and experiences",
+  ],
+  annual: [
+    "Official annual member status",
+    "One place in the 30-Day Reset each membership year",
+    "MyReset membership benefits, where available",
+    "Selected member learning experiences and eligible discounts",
+  ],
+};
+
+export const upgradeSteps = [
+  { title: "Join free first", text: "Register and take part in the community before deciding anything." },
+  { title: "Choose to upgrade", text: "When you are ready, choose annual membership from your account. You see the fee and benefits before paying." },
+  { title: "Pay by M-Pesa", text: "Pay KES 1,000 and submit your M-Pesa confirmation code." },
+  { title: "We verify, you're in", text: "Our team verifies the payment and confirms your membership by email. Membership runs for one year." },
+];
+
+export const membershipPromises = [
+  "No automatic renewal without your explicit consent.",
+  "A failed or abandoned payment never removes your free access.",
+  "If your membership ends, your account and history stay.",
+];
+
+/** Institutional client journey (Knowledge Base 8.6). */
+export const engagementJourney = [
+  "Initial conversation",
+  "Needs discovery",
+  "Programme proposal",
+  "Agreement",
+  "Design and preparation",
+  "Facilitation",
+  "Evaluation and follow-up",
+  "Review and next steps",
+];
+
+export const engagementGoals = [
+  { id: "team", label: "Build a stronger team", workshop: "Building Effective Teams" },
+  { id: "lead", label: "Develop leaders", workshop: "Leading Yourself, Leading Others" },
+  { id: "change", label: "Navigate change", workshop: "Navigating Change & Personal Growth" },
+  { id: "purpose", label: "Clarify purpose and alignment", workshop: "Purpose, Alignment & Personal Development" },
+] as const;
