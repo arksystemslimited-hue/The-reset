@@ -56,7 +56,7 @@ export default function SiteHeader() {
             EdenFlow
           </a>
           <Link
-            href="/membership"
+            href="/join"
             className="rounded-full bg-clay px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_-12px_rgba(201,107,75,0.8)] transition-transform duration-300 hover:-translate-y-0.5 hover:bg-clay-deep"
           >
             Join free
@@ -100,7 +100,7 @@ export default function SiteHeader() {
             <a href={brand.edenflowUrl} target="_blank" rel="noopener noreferrer" className="py-2 text-charcoal-soft">
               EdenFlow
             </a>
-            <Link href="/membership" className="mt-2 rounded-full bg-clay px-5 py-3 text-center font-semibold text-white">
+            <Link href="/join" className="mt-2 rounded-full bg-clay px-5 py-3 text-center font-semibold text-white">
               Join free
             </Link>
           </div>

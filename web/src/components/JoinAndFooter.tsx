@@ -28,7 +28,7 @@ export function JoinBand() {
             </div>
           </div>
           <Link
-            href="/membership"
+            href="/join"
             className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-clay px-7 py-4 text-[15px] font-semibold text-white transition-transform hover:-translate-y-0.5 hover:bg-clay-deep sm:w-auto"
           >
             Join the community, free

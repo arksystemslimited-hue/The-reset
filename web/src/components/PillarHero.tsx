@@ -55,7 +55,7 @@ export default function PillarHero() {
 
           <motion.div {...rise(0.6)} className="mt-10 flex flex-wrap items-center gap-4">
             <Link
-              href="/membership"
+              href="/join"
               className="rounded-full bg-clay px-7 py-3.5 text-[15px] font-semibold text-white shadow-[0_14px_32px_-16px_rgba(201,107,75,0.9)] transition-transform duration-300 hover:-translate-y-0.5 hover:bg-clay-deep"
             >
               Join the community, free

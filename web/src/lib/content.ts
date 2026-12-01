@@ -16,6 +16,8 @@ export const brand = {
   membershipFee: "KES 1,000",
   // EdenFlow replaces MyReset.
   edenflowUrl: "https://edenflow-ten.vercel.app",
+  paybill: "542542",
+  paybillAccount: "02407742106150",
 };
 
 export type PillarId = "grow" | "discover" | "connect" | "move";
@@ -309,8 +311,8 @@ export const membershipTiers = {
 
 export const upgradeSteps = [
   { title: "Join free first", text: "Register and take part in the community before deciding anything." },
-  { title: "Choose to upgrade", text: "When you are ready, choose annual membership from your account. You see the fee and benefits before paying." },
-  { title: "Pay by M-Pesa", text: "Pay KES 1,000 and submit your M-Pesa confirmation code." },
+  { title: "Choose to upgrade", text: "When you are ready, upgrade below. You see the fee and benefits before paying." },
+  { title: "Pay by M-Pesa", text: "Pay KES 1,000 to the Paybill and send us your M-Pesa confirmation code." },
   { title: "We verify, you're in", text: "Our team verifies the payment and confirms your membership by email. Membership runs for one year." },
 ];
 
