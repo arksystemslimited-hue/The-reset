@@ -14,8 +14,8 @@ export const brand = {
   whatsappDisplay: "+254 708 649 608",
   whatsappLink: "https://wa.me/254708649608",
   membershipFee: "KES 1,000",
-  // EdenFlow replaces MyReset. TODO(SWS): confirm this link.
-  edenflowUrl: "https://edenflow.app",
+  // EdenFlow replaces MyReset.
+  edenflowUrl: "https://edenflow-ten.vercel.app",
 };
 
 export type PillarId = "grow" | "discover" | "connect" | "move";
@@ -230,7 +230,7 @@ export const pillarSections: Record<PillarId, PillarSection[]> = {
     {
       heading: "EdenFlow",
       body: "Where you keep your growth work moving between sessions: where you stopped, and the one small next step.",
-      href: "https://edenflow.app",
+      href: "https://edenflow-ten.vercel.app",
       cta: "Open EdenFlow",
     },
   ],
