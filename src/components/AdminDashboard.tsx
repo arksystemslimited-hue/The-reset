@@ -393,7 +393,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-admin-passcode': 'thereset77!',
+          'x-admin-passcode':
+            (typeof window !== 'undefined' && sessionStorage.getItem('thereset_admin_passcode')) || '',
         },
         body: JSON.stringify({
           txId,

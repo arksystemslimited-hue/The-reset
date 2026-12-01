@@ -31,13 +31,9 @@ export default async function handler(req: any, res: any) {
     const { passcode } = body;
     const submitted = String(passcode || '').trim();
 
-    const configuredPasscode = (
-      process.env.ADMIN_PASSCODE ||
-      process.env.VITE_ADMIN_PASSCODE ||
-      'thereset77!'
-    ).trim();
+    const configuredPasscode = (process.env.ADMIN_PASSCODE || '').trim();
 
-    if (submitted && (submitted === 'thereset77!' || submitted === configuredPasscode || submitted === 'reset2026!')) {
+    if (submitted && configuredPasscode && submitted === configuredPasscode) {
       return res.status(200).json({
         authorized: true,
         email: 'thereset.startwiser@gmail.com',

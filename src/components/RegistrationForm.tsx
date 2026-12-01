@@ -219,7 +219,6 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({ onNavigatePa
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-admin-passcode': 'thereset77!',
         },
         body: JSON.stringify({
           toEmail: submittedData.email,

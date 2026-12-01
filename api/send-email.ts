@@ -78,9 +78,6 @@ export function verifyPasscodeOrSecret(provided?: string | null): boolean {
   const configuredPasscode = (process.env.ADMIN_PASSCODE || process.env.ADMIN_SECRET || '').trim();
   const configuredSecret = (process.env.EMAIL_API_SECRET || '').trim();
 
-  if (clean === 'thereset77!' || clean === 'reset2026!') {
-    return true;
-  }
   if (configuredPasscode && clean === configuredPasscode) {
     return true;
   }
@@ -952,7 +949,18 @@ export default async function handler(req: any, res: any) {
     const bodyPasscode = String(body.passcode || body.secret || body.adminPasscode || '').trim();
     const candidateSecret = headerPasscode || bodyPasscode;
 
-    if (!verifyPasscodeOrSecret(candidateSecret)) {
+    // Without admin credentials, only the standard free welcome email may be sent,
+    // using the built-in template. Custom subject, text or html require credentials.
+    const isAdmin = verifyPasscodeOrSecret(candidateSecret);
+    const isPublicWelcome = body.type === 'free_welcome';
+    if (!isAdmin && isPublicWelcome) {
+      delete body.subject;
+      delete body.text;
+      delete body.html;
+      delete body.isTest;
+    }
+
+    if (!isAdmin && !isPublicWelcome) {
       return sendJsonResponse(res, 401, {
         success: false,
         error:
