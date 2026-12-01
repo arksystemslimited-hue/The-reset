@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { brand, pillars, type PillarId } from "@/lib/content";
@@ -53,12 +54,12 @@ export default function PillarHero() {
           </motion.p>
 
           <motion.div {...rise(0.6)} className="mt-10 flex flex-wrap items-center gap-4">
-            <a
+            <Link
               href="/membership"
               className="rounded-full bg-clay px-7 py-3.5 text-[15px] font-semibold text-white shadow-[0_14px_32px_-16px_rgba(201,107,75,0.9)] transition-transform duration-300 hover:-translate-y-0.5 hover:bg-clay-deep"
             >
               Join the community, free
-            </a>
+            </Link>
             <a
               href="#grow"
               className="group inline-flex items-center gap-2 rounded-full px-3 py-3.5 text-[15px] font-semibold text-merlot"
@@ -84,7 +85,7 @@ export default function PillarHero() {
               return (
                 <motion.a
                   key={p.id}
-                  href={`#${p.id}`}
+                  href={`/${p.id}`}
                   onMouseEnter={() => setActive(p.id)}
                   onFocus={() => setActive(p.id)}
                   initial={reduce ? false : { opacity: 0, y: 40, scale: 0.96 }}

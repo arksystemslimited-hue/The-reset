@@ -2,11 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { pillars } from "@/lib/content";
 
 export default function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  // Transparent only over the ivory homepage hero; solid elsewhere so it reads over coloured heroes.
+  const solid = scrolled || pathname !== "/";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -18,7 +22,7 @@ export default function SiteHeader() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-[var(--ease-breath)] ${
-        scrolled ? "bg-ivory/85 backdrop-blur-md border-b border-ivory-line" : "bg-transparent"
+        solid ? "bg-ivory/90 backdrop-blur-md border-b border-ivory-line" : "bg-transparent"
       }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:h-20 lg:px-10">
@@ -29,9 +33,9 @@ export default function SiteHeader() {
 
         <nav aria-label="Primary" className="hidden items-center gap-8 lg:flex">
           {pillars.map((p) => (
-            <a
+            <Link
               key={p.id}
-              href={`#${p.id}`}
+              href={`/${p.id}`}
               className="group relative text-[13px] font-semibold tracking-[0.2em] text-charcoal-soft transition-colors hover:text-merlot"
             >
               {p.name}
@@ -39,12 +43,12 @@ export default function SiteHeader() {
                 className="absolute -bottom-1.5 left-0 h-[2px] w-0 transition-all duration-500 group-hover:w-full"
                 style={{ background: p.colorVar }}
               />
-            </a>
+            </Link>
           ))}
           <span className="h-5 w-px bg-ivory-line" aria-hidden />
-          <a href="#organisations" className="text-sm font-medium text-charcoal-soft hover:text-merlot">
+          <Link href="/organisations" className="text-sm font-medium text-charcoal-soft hover:text-merlot">
             For organisations
-          </a>
+          </Link>
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
@@ -78,21 +82,21 @@ export default function SiteHeader() {
           <ul className="grid grid-cols-2 gap-3">
             {pillars.map((p) => (
               <li key={p.id}>
-                <a
-                  href={`#${p.id}`}
+                <Link
+                  href={`/${p.id}`}
                   onClick={() => setOpen(false)}
                   className="flex items-center gap-2 rounded-2xl border border-ivory-line px-4 py-3 text-sm font-semibold tracking-[0.16em] text-merlot"
                 >
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: p.colorVar }} />
                   {p.name}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
           <div className="mt-4 flex flex-col gap-2 text-sm">
-            <a href="#organisations" onClick={() => setOpen(false)} className="py-2 text-charcoal-soft">
+            <Link href="/organisations" onClick={() => setOpen(false)} className="py-2 text-charcoal-soft">
               For organisations
-            </a>
+            </Link>
             <Link href="/companion" className="py-2 text-charcoal-soft">
               MyReset
             </Link>

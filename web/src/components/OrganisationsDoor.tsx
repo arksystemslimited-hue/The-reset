@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { brand, organisations } from "@/lib/content";
 
 export default function OrganisationsDoor() {
@@ -15,12 +16,12 @@ export default function OrganisationsDoor() {
               designed around your context and the outcomes you need.
             </p>
             <div className="mt-10 flex flex-wrap gap-3">
-              <a
-                href="/institutional"
+              <Link
+                href="/organisations#plan"
                 className="rounded-full bg-clay px-6 py-3 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5"
               >
                 Start a conversation
-              </a>
+              </Link>
               <a
                 href={brand.whatsappLink}
                 className="rounded-full border border-ivory/30 px-6 py-3 text-sm font-semibold hover:bg-ivory/10"

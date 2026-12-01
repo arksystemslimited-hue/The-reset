@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { flagship } from "@/lib/content";
@@ -27,12 +28,12 @@ export default function FlagshipCycle() {
             {flagship.output.charAt(0).toLowerCase() + flagship.output.slice(1)} Included once a year with annual
             membership.
           </p>
-          <a
-            href="/programmes"
+          <Link
+            href="/30-day-reset"
             className="mt-8 inline-flex items-center gap-2 rounded-full bg-merlot px-6 py-3 text-sm font-semibold text-ivory transition-transform hover:-translate-y-0.5"
           >
             About the 30-Day Reset <span aria-hidden>→</span>
-          </a>
+          </Link>
         </div>
 
         <div className="rounded-[2rem] border border-ivory-line bg-white/50 p-6 sm:p-10">

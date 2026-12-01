@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { brand } from "@/lib/content";
 
 export function JoinBand() {
@@ -26,12 +27,12 @@ export function JoinBand() {
               </p>
             </div>
           </div>
-          <a
+          <Link
             href="/membership"
             className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-clay px-7 py-4 text-[15px] font-semibold text-white transition-transform hover:-translate-y-0.5 hover:bg-clay-deep sm:w-auto"
           >
             Join the community, free
-          </a>
+          </Link>
         </div>
       </div>
     </section>
@@ -61,9 +62,9 @@ export function SiteFooter() {
               </a>
             </li>
             <li>
-              <a href="/contact" className="hover:text-merlot">
+              <Link href="/contact" className="hover:text-merlot">
                 Contact form
-              </a>
+              </Link>
             </li>
           </ul>
         </div>

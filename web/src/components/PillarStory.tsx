@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import Link from "next/link";
+import TryThisCard from "./TryThisCard";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { pillars, type Pillar } from "@/lib/content";
@@ -64,7 +66,6 @@ export default function PillarStory() {
 }
 
 function PillarPanel({ pillar: p, index }: { pillar: Pillar; index: number }) {
-  const [done, setDone] = useState(false);
   const dark = p.id === "move";
 
   return (
@@ -94,6 +95,16 @@ function PillarPanel({ pillar: p, index }: { pillar: Pillar; index: number }) {
               <p className="mt-4 max-w-lg text-[15px] leading-relaxed opacity-80">{p.meaning}</p>
             </div>
             <ul className="flex flex-wrap gap-3">
+              <li>
+                <Link
+                  href={`/${p.id}`}
+                  className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${
+                    dark ? "bg-ivory text-merlot" : "bg-merlot-deep text-ivory"
+                  }`}
+                >
+                  Explore {p.name.charAt(0) + p.name.slice(1).toLowerCase()} <span aria-hidden>→</span>
+                </Link>
+              </li>
               {p.links.map((l) => (
                 <li key={l.label}>
                   <a
@@ -110,30 +121,7 @@ function PillarPanel({ pillar: p, index }: { pillar: Pillar; index: number }) {
           </div>
 
           <div className="relative flex items-end">
-            <div
-              className={`w-full rounded-3xl p-6 sm:p-8 ${dark ? "bg-ivory text-charcoal" : "bg-ivory/90 text-charcoal"}`}
-            >
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-clay">Try this today</p>
-              <p className="mt-4 font-serif text-xl leading-snug text-merlot sm:text-2xl">{p.tryThis}</p>
-              <button
-                type="button"
-                onClick={() => setDone((v) => !v)}
-                aria-pressed={done}
-                className="mt-6 inline-flex items-center gap-3 text-sm font-semibold text-merlot"
-              >
-                <span
-                  className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-all duration-500 ${
-                    done ? "border-clay bg-clay text-white" : "border-merlot/30"
-                  }`}
-                  aria-hidden
-                >
-                  <svg viewBox="0 0 16 16" className={`h-3.5 w-3.5 transition-all duration-500 ${done ? "scale-100" : "scale-0"}`}>
-                    <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
-                {done ? "Done. That is growth in motion." : "Mark as done"}
-              </button>
-            </div>
+            <TryThisCard text={p.tryThis} className="w-full" />
           </div>
         </article>
       </div>
