@@ -305,8 +305,8 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
 
   if (cleanPath.startsWith('/companion')) {
     return {
-      title: 'MyReset | Digital Personal Development Environment | The Reset',
-      description: 'Personal growth workspace, reflection, planning, and accountability.',
+      title: 'EdenFlow | The Reset',
+      description: 'Keep your growth work moving between sessions in EdenFlow.',
       canonicalUrl: `${origin}/companion`,
       ogType: 'website',
       ogImage: homeSnapshotUrl,
@@ -332,7 +332,7 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
         '@type': 'Product',
         name: 'The Reset Annual Membership',
         description:
-          'Voluntary annual membership upgrade from Free Community Access: official status, full MyReset member benefits, selected member conversations, and one annual participation in The 30-Day Reset.',
+          'Voluntary annual membership upgrade from Free Community Access: official status, selected member conversations, and one annual participation in The 30-Day Reset.',
         brand: {
           '@type': 'Organization',
           name: 'The Reset',
@@ -348,7 +348,7 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
       },
       semanticContentSnippet: `
         <h1>Free Community Access &amp; The Reset Annual Membership — KES 1,000 / Year</h1>
-        <p>Join The Reset for free to experience our community, four pillars, open conversations, and introductory MyReset workspace. Voluntarily upgrade to Annual Membership (KES 1,000/year) for official member status, workshop discounts, and one annual participation in the flagship 30-Day Reset.</p>
+        <p>Join The Reset for free to experience our community, four pillars, open conversations, and EdenFlow. Voluntarily upgrade to Annual Membership (KES 1,000/year) for official member status, workshop discounts, and one annual participation in the flagship 30-Day Reset.</p>
       `,
     };
   }
@@ -468,7 +468,7 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
       noindex: false,
       semanticContentSnippet: `
         <h1>About The Reset — A Space for Becoming</h1>
-        <p>Personal development is an ongoing practice supported by community, structured learning, MyReset digital tools, and intentional action.</p>
+        <p>Personal development is an ongoing practice supported by community, structured learning, EdenFlow, and intentional action.</p>
       `,
     };
   }
@@ -539,7 +539,7 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
     return {
       title: 'Frequently Asked Questions | The Reset',
       description:
-        'Find clear answers about Free Community Access, voluntary Annual Membership (KES 1,000/year), The 30-Day Reset, MyReset, Conversations, M-Pesa verification, and institutional services.',
+        'Find clear answers about Free Community Access, voluntary Annual Membership (KES 1,000/year), The 30-Day Reset, EdenFlow, Conversations, M-Pesa verification, and institutional services.',
       canonicalUrl: `${origin}/faq`,
       ogType: 'website',
       ogImage: snapshotImageFor(origin, '/faq'),
@@ -560,7 +560,7 @@ function getStaticRouteSeo(cleanPath: string, origin: string): RouteSeoInfo {
   return {
     title: 'The Reset | A Space for Becoming — Your growth, in motion',
     description:
-      'Your growth, in motion. Join The Reset free to experience community pillars, open conversations, MyReset & optional Annual Membership.',
+      'Your growth, in motion. Join The Reset free to experience community pillars, open conversations, EdenFlow & optional Annual Membership.',
     canonicalUrl: `${origin}/`,
     ogType: 'website',
     ogImage: homeSnapshotUrl,

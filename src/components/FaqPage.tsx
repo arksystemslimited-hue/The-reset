@@ -16,7 +16,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({
     updatePageSeo({
       title: 'Frequently Asked Questions | The Reset',
       description:
-        'Answers about The Reset annual membership (KES 1,000/year), the flagship 30-Day Reset programme, MyReset, Conversations, and organisational services.',
+        'Answers about The Reset annual membership (KES 1,000/year), the flagship 30-Day Reset programme, EdenFlow, Conversations, and organisational services.',
       canonicalUrl: 'https://thereset.co.ke/faq',
       breadcrumbs: [
         { name: 'Home', url: 'https://thereset.co.ke/' },
@@ -32,11 +32,11 @@ export const FaqPage: React.FC<FaqPageProps> = ({
     },
     {
       q: 'Do I have to pay to join The Reset?',
-      a: 'No. Anyone can join The Reset through Free Community Access at zero cost. Registration requires no payment and unlocks your welcome and orientation journey, introduction to the four pillars (GROW, DISCOVER, CONNECT, MOVE), selected open conversations, The Commons, and introductory access to MyReset.',
+      a: 'No. Anyone can join The Reset through Free Community Access at zero cost. Registration requires no payment and unlocks your welcome and orientation journey, introduction to the four pillars (GROW, DISCOVER, CONNECT, MOVE), selected open conversations, The Commons, and EdenFlow.',
     },
     {
       q: 'How is Free Community Access different from Annual Membership (KES 1,000/year)?',
-      a: 'Free Community Access lets you discover our philosophy, explore introductory experiences, and get oriented without financial commitment. Annual Membership (KES 1,000 per year) is a voluntary upgrade that grants official annual member status, one annual participation entitlement in the flagship 30-Day Reset programme, full MyReset annual member benefits, selected member learning experiences, and eligible discounts on specialist workshops.',
+      a: 'Free Community Access lets you discover our philosophy, explore introductory experiences, and get oriented without financial commitment. Annual Membership (KES 1,000 per year) is a voluntary upgrade that grants official annual member status, one annual participation entitlement in the flagship 30-Day Reset programme, selected member learning experiences, and eligible discounts on specialist workshops.',
     },
     {
       q: 'Do I pay separately for the 30-Day Reset programme?',
@@ -48,7 +48,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({
     },
     {
       q: 'How does voluntary Annual Membership payment and verification work?',
-      a: 'When you choose to upgrade from Free Community Access on the Membership page (/membership#upgrade) or inside your MyReset Account, you send KES 1,000 via M-Pesa Paybill (Business Number: 542542, Account: 02407742106150) and submit your M-Pesa confirmation code. Your payment is verified by our team before activating Annual Member status—and your free community access remains active throughout.',
+      a: 'When you choose to upgrade from Free Community Access on the Membership page (/membership#upgrade)  you send KES 1,000 via M-Pesa Paybill (Business Number: 542542, Account: 02407742106150) and submit your M-Pesa confirmation code. Your payment is verified by our team before activating Annual Member status—and your free community access remains active throughout.',
     },
     {
       q: 'How do organisations or churches inquire about institutional services?',

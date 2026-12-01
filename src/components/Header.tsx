@@ -75,10 +75,10 @@ export const Header: React.FC<HeaderProps> = ({
     {
       id: 'membership',
       label: 'Membership',
-      matchPaths: ['/membership', '/companion', '/community'],
+      matchPaths: ['/membership', '/community'],
       items: [
         { label: 'Community & Annual Membership', path: '/membership', sub: 'Free entry · Optional KES 1,000/yr' },
-        { label: 'MyReset Workspace', path: '/companion', sub: 'Digital environment' },
+        { label: 'EdenFlow', path: '/companion', sub: 'Keep your next step moving' },
         { label: 'Community & Circles', path: '/community', sub: 'Gatherings & accountability' },
       ],
     },
@@ -228,14 +228,14 @@ export const Header: React.FC<HeaderProps> = ({
           </a>
         </nav>
 
-        {/* Zone 3: MyReset & Join The Reset CTA */}
+        {/* Zone 3: EdenFlow & Join The Reset CTA */}
         <div className="flex items-center gap-3 shrink-0">
           <button
             onClick={onNavigateCompanion}
             type="button"
             className="hidden sm:inline-flex px-3.5 py-2 text-xs font-semibold text-white/95 hover:text-white hover:bg-white/10 rounded-xl transition-all whitespace-nowrap cursor-pointer"
           >
-            MyReset
+            EdenFlow
           </button>
 
           <button
@@ -319,7 +319,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => handleNav('/companion')}
                 className="text-left px-3 py-2.5 rounded-xl text-white font-semibold hover:bg-black/10 flex items-center justify-between cursor-pointer"
               >
-                <span>Open MyReset Workspace</span>
+                <span>Open EdenFlow</span>
                 <Compass className="w-4 h-4 text-[#F7F2EA]" />
               </button>
             </div>

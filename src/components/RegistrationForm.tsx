@@ -280,7 +280,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({ onNavigatePa
                 Join The Reset
               </h2>
               <p className="text-[#54504B] text-sm mt-2 leading-relaxed max-w-md mx-auto">
-                Begin with free community access—experience our four pillars, open conversations, and MyReset before deciding whether annual membership is right for you.
+                Begin with free community access—experience our four pillars, open conversations, and EdenFlow before deciding whether annual membership is right for you.
               </p>
             </div>
 
@@ -330,7 +330,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({ onNavigatePa
                   className="w-full px-4 py-3 rounded-xl border border-[#E2D9C8] bg-white focus:outline-none focus:border-[#C96B4B] focus:ring-2 focus:ring-[#C96B4B]/15 text-[#292725] placeholder-[#A8A39C] text-sm transition-colors duration-150 min-h-[46px]"
                 />
                 <p className="text-[11px] text-[#54504B] mt-1.5">
-                  Used for your welcome orientation, open conversation invites, and connecting to MyReset.
+                  Used for your welcome orientation, open conversation invites, and connecting to EdenFlow.
                 </p>
               </div>
 
@@ -558,10 +558,10 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({ onNavigatePa
               {/* Stage 03: Experience */}
               <div className="p-5 rounded-2xl bg-[#F7F2EA] border border-[#E2D9C8] space-y-3">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#C96B4B] block">
-                  03 · Experience MyReset &amp; The Commons
+                  03 · Experience EdenFlow &amp; The Commons
                 </span>
                 <p className="text-xs sm:text-sm text-[#54504B] leading-relaxed">
-                  Step directly into our introductory MyReset workspace, read practical guides in The Commons, or browse Community Circles.
+                  Open EdenFlow to keep your next step moving, read practical guides in The Commons, or browse Community Circles.
                 </p>
                 <div className="flex flex-wrap gap-2.5">
                   <button
@@ -570,7 +570,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({ onNavigatePa
                     className="px-4 py-2.5 rounded-xl bg-[#542F3A] hover:bg-[#3E212A] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Compass className="w-3.5 h-3.5 text-[#E9BBA7]" aria-hidden="true" />
-                    <span>Enter MyReset Workspace</span>
+                    <span>Enter EdenFlow</span>
                   </button>
                   <button
                     type="button"

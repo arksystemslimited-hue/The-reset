@@ -83,7 +83,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             &ldquo;Don&apos;t start over. Start wiser. Personal development is an ongoing journey supported by community, learning and intentional experiences.&rdquo;
           </blockquote>
           <p>
-            Through annual membership, our flagship 30-Day Reset programme, ongoing series such as The Reset Conversations (The Ship of Theseus on Identity), the MyReset digital environment, and institutional services for workplaces and churches, we serve both individuals and organisations seeking meaningful, enduring development.
+            Through annual membership, our flagship 30-Day Reset programme, ongoing series such as The Reset Conversations (The Ship of Theseus on Identity), EdenFlow, and institutional services for workplaces and churches, we serve both individuals and organisations seeking meaningful, enduring development.
           </p>
         </div>
       </div>
@@ -179,7 +179,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
           Experience The Reset for free.
         </h3>
         <p className="text-[#E9BBA7]/90 text-sm max-w-xl mx-auto mb-6">
-          Start with Free Community Access—explore our four pillars, open conversations, and MyReset before deciding on Annual Membership (KES 1,000/year).
+          Start with Free Community Access—explore our four pillars, open conversations, and EdenFlow before deciding on Annual Membership (KES 1,000/year).
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <button

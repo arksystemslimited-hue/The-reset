@@ -66,7 +66,7 @@ export async function sendWelcomeEmail(params: SendWelcomeEmailParams): Promise<
     `------------------------------------------------------------`,
     `01. WELCOME — Four Pillars: GROW, DISCOVER, CONNECT, MOVE`,
     `02. DISCOVER — Conversations (IDENTITY: The Ship of Theseus): https://thereset.co.ke/conversations`,
-    `03. EXPERIENCE — MyReset Workspace (https://thereset.co.ke/companion), The Commons (https://thereset.co.ke/insights), WhatsApp Channel (https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B)`,
+    `03. EXPERIENCE — EdenFlow (https://thereset.co.ke/companion), The Commons (https://thereset.co.ke/insights), WhatsApp Channel (https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B)`,
     `04. OPTIONAL ANNUAL MEMBERSHIP (KES 1,000 / YEAR) — Voluntary upgrade when you're ready for full member status & 1 annual 30-Day Reset seat: https://thereset.co.ke/membership`,
     ``,
     `With warmth,`,

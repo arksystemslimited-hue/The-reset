@@ -125,7 +125,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                 onClick={onNavigateCompanion}
                 className="px-6 py-3 bg-[#C96B4B] hover:bg-[#B05537] text-white font-semibold text-xs uppercase tracking-wider rounded-xl transition-all shadow-sm active:scale-[0.98] cursor-pointer"
               >
-                Open My Reset Community Hub
+                Open EdenFlow
               </button>
             </div>
           </div>
@@ -215,7 +215,7 @@ export const CommunityPage: React.FC<CommunityPageProps> = ({
                   onClick={() => onNavigateCompanion()}
                   className="text-xs text-[#54504B] hover:text-[#542F3A] font-semibold"
                 >
-                  View Details in My Reset
+                  Continue in EdenFlow
                 </button>
 
                 <button

@@ -8,7 +8,6 @@ export interface SendEmailPayload {
     | 'free_welcome'
     | 'welcome'
     | 'test'
-    | 'companion_reminder'
     | 'organizer_registration_alert'
     | 'organizer_payment_alert'
     | 'annual_membership_confirmed'
@@ -156,12 +155,12 @@ export function buildWelcomeEmailContent(name: string, isTest = false) {
     `• Flagship Programme Overview (The 30-Day Reset): https://thereset.co.ke/programmes`,
     ``,
     `03. EXPERIENCE — Step directly into open community spaces:`,
-    `• MyReset Digital Environment (Introductory Access): https://thereset.co.ke/companion`,
+    `• EdenFlow, to keep your next step moving: https://thereset.co.ke/companion`,
     `• The Commons Reading & Guide Library: https://thereset.co.ke/insights`,
     `• Official WhatsApp Channel: https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B`,
     ``,
     `04. OPTIONAL ANNUAL MEMBERSHIP (KES 1,000 / YEAR)`,
-    `When you feel ready, you can voluntarily choose Annual Membership (KES 1,000/year) for official member status, one annual entitlement to The 30-Day Reset cohort, full MyReset benefits, and eligible workshop discounts.`,
+    `When you feel ready, you can voluntarily choose Annual Membership (KES 1,000/year) for official member status, one annual entitlement to The 30-Day Reset cohort, and eligible workshop discounts.`,
     `Explore Membership Anytime: https://thereset.co.ke/membership`,
     ``,
     `With warmth and intention,`,
@@ -222,7 +221,7 @@ export function buildWelcomeEmailContent(name: string, isTest = false) {
         </div>
         <div style="background-color: #ffffff; border: 1px solid #E2D9C8; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;">
           <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 700; color: #542F3A;">03. EXPERIENCE · Begin Exploring Free</p>
-          <p style="margin: 0; font-size: 12.5px; color: #54504B; line-height: 1.5;">Step into <a href="https://thereset.co.ke/companion" style="color: #C96B4B; font-weight: 700;">MyReset</a>, read practical guides in <a href="https://thereset.co.ke/insights" style="color: #C96B4B; font-weight: 700;">The Commons</a>, and join community circles.</p>
+          <p style="margin: 0; font-size: 12.5px; color: #54504B; line-height: 1.5;">Step into <a href="https://thereset.co.ke/companion" style="color: #C96B4B; font-weight: 700;">EdenFlow</a>, read practical guides in <a href="https://thereset.co.ke/insights" style="color: #C96B4B; font-weight: 700;">The Commons</a>, and join community circles.</p>
         </div>
         <div style="background-color: #ffffff; border: 1px solid #E2D9C8; border-radius: 10px; padding: 12px 14px;">
           <p style="margin: 0 0 4px 0; font-size: 13px; font-weight: 700; color: #542F3A;">04. MEMBERSHIP INVITATION (Optional Upgrade)</p>
@@ -233,7 +232,7 @@ export function buildWelcomeEmailContent(name: string, isTest = false) {
       <!-- Direct Action Links -->
       <div style="text-align: center; margin-bottom: 24px;">
         <a href="https://thereset.co.ke/companion" target="_blank" style="display: inline-block; background-color: #C96B4B; color: #ffffff; text-decoration: none; padding: 13px 26px; border-radius: 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.3px; margin: 4px;">
-          Enter MyReset Workspace
+          Open EdenFlow
         </a>
         <a href="https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B" target="_blank" style="display: inline-block; background-color: #542F3A; color: #ffffff; text-decoration: none; padding: 13px 26px; border-radius: 12px; font-size: 14px; font-weight: 700; letter-spacing: 0.3px; margin: 4px;">
           Join WhatsApp Channel
@@ -297,10 +296,9 @@ export function buildAnnualMembershipConfirmedEmail(params: {
     `• Valid Until: ${expiryStr}`,
     params.mpesaReference ? `• Verified M-Pesa Reference: ${params.mpesaReference}` : null,
     `• Annual Programme Entitlement: 1 Seat in The 30-Day Reset Flagship Programme`,
-    `• MyReset Workspace Tier: Annual Member`,
     `• Specialist Workshops: Eligible Member Discounts Active`,
     ``,
-    `Open MyReset: https://thereset.co.ke/companion`,
+    `Open EdenFlow: https://thereset.co.ke/companion`,
     `Explore Programmes: https://thereset.co.ke/programmes`,
     ``,
     `With warmth,`,
@@ -330,137 +328,12 @@ export function buildAnnualMembershipConfirmedEmail(params: {
         <tr><td style="padding: 10px 14px; color: #54504B; font-weight: 600;">30-Day Reset Entitlement</td><td style="padding: 10px 14px; font-weight: 700; color: #C96B4B;">1 Annual Cohort Seat Included</td></tr>
       </table>
       <div style="text-align: center; margin-top: 22px;">
-        <a href="https://thereset.co.ke/companion" style="display: inline-block; background-color: #C96B4B; color: #ffffff; text-decoration: none; padding: 13px 26px; border-radius: 12px; font-size: 14px; font-weight: 700;">Open MyReset Membership Hub</a>
+        <a href="https://thereset.co.ke/companion" style="display: inline-block; background-color: #C96B4B; color: #ffffff; text-decoration: none; padding: 13px 26px; border-radius: 12px; font-size: 14px; font-weight: 700;">Open EdenFlow</a>
       </div>
     </div>
   </div>
 </body>
 </html>`;
-  return { subject, plainText, html };
-}
-
-export function buildCompanionReminderEmail(params: {
-  toName: string;
-  actionTitle?: string;
-  dueDate?: string;
-  goalTitle?: string;
-  category?: string;
-  isTest?: boolean;
-}) {
-  const firstName = params.toName ? params.toName.split(' ')[0] : 'there';
-  const actionTitle = params.actionTitle || 'Review 90-day focus priorities';
-  const dueDate = params.dueDate || 'Today';
-  const goalTitle = params.goalTitle || 'Personal Growth & Alignment';
-  const category = params.category || 'Focus Priority';
-  const isTest = Boolean(params.isTest);
-
-  const subject = isTest
-    ? `Test Reminder: Your Next Step on MyReset (${actionTitle})`
-    : `Next Step: "${actionTitle}" — MyReset`;
-
-  const plainText = [
-    `Dear ${params.toName || 'Participant'},`,
-    ``,
-    isTest
-      ? `This is a test notification confirming your email reminder preferences are active on MyReset.`
-      : `Here is your chosen next action to keep your momentum going on MyReset.`,
-    ``,
-    `------------------------------------------------------------`,
-    `YOUR NEXT STEP`,
-    `------------------------------------------------------------`,
-    `Action: ${actionTitle}`,
-    `Target Due: ${dueDate}`,
-    `Supporting Goal: ${goalTitle} (${category})`,
-    ``,
-    `"A space for becoming. Your growth, in motion."`,
-    ``,
-    `------------------------------------------------------------`,
-    `Open your personal MyReset workspace to mark this step complete, reschedule, or break it into an easier micro-step:`,
-    `https://thereset.co.ke/companion`,
-    ``,
-    `Warm regards,`,
-    `The Reset Team`,
-    `thereset.startwiser@gmail.com`,
-  ].join('\r\n');
-
-  const html = `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${subject}</title>
-</head>
-<body style="margin: 0; padding: 28px 12px; background-color: #F7F2EA; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #292725; line-height: 1.65; -webkit-font-smoothing: antialiased;">
-  <div style="max-width: 580px; margin: 0 auto; background-color: #ffffff; border-radius: 20px; border: 1px solid #E2D9C8; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(84, 47, 58, 0.08);">
-    
-    <!-- Top Brand Header -->
-    <div style="background-color: #542F3A; background: linear-gradient(135deg, #2E171E 0%, #542F3A 60%, #3E212A 100%); padding: 32px 24px; text-align: center; color: #ffffff;">
-      <span style="display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: #D8B985; margin-bottom: 6px;">MyReset Digital Environment</span>
-      <h1 style="margin: 0 0 6px 0; font-size: 22px; font-weight: 700; font-family: Georgia, 'Times New Roman', serif; line-height: 1.3; color: #ffffff;">Your Daily Step &amp; Progress</h1>
-      <p style="margin: 0; font-size: 13px; color: #E9BBA7; font-style: italic;">&ldquo;A space for becoming. Your growth, in motion.&rdquo;</p>
-    </div>
-
-    <!-- Body Container -->
-    <div style="padding: 28px 24px;">
-      
-      <p style="font-size: 16px; margin: 0 0 12px 0; font-weight: 700; color: #542F3A;">
-        Hello ${firstName},
-      </p>
-      <p style="font-size: 14px; color: #54504B; margin: 0 0 20px 0;">
-        ${
-          isTest
-            ? '<strong>Your reminder is active.</strong> This is a test notification confirming that your email reminder preferences are connected.'
-            : 'Here is your chosen next action to help you maintain intentional momentum today:'
-        }
-      </p>
-
-      <!-- Prominent Next Step Card -->
-      <div style="background-color: #F7F2EA; border: 2px solid #542F3A; border-radius: 16px; padding: 22px 20px; margin-bottom: 24px;">
-        <div style="margin-bottom: 10px;">
-          <span style="display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; background-color: #542F3A; color: #ffffff; padding: 3px 8px; border-radius: 999px;">
-            My Next Step
-          </span>
-          <span style="display: inline-block; font-size: 11px; font-weight: 600; color: #54504B; margin-left: 8px;">
-            Target: <strong>${dueDate}</strong>
-          </span>
-        </div>
-
-        <h2 style="margin: 0 0 12px 0; font-size: 20px; font-weight: 700; font-family: Georgia, serif; color: #292725; line-height: 1.35;">
-          ${actionTitle}
-        </h2>
-
-        <div style="font-size: 13px; color: #54504B; padding-top: 10px; border-top: 1px solid #E2D9C8;">
-          <span style="color: #7A756F;">Supports Goal:</span>
-          <strong style="color: #542F3A;"> ${goalTitle}</strong>
-          <span style="font-size: 11px; color: #7A756F;"> (${category})</span>
-        </div>
-      </div>
-
-      <!-- Action Button -->
-      <div style="text-align: center; margin-bottom: 24px;">
-        <a href="https://thereset.co.ke/companion" style="display: inline-block; background-color: #C96B4B; color: #ffffff; text-decoration: none; padding: 13px 28px; border-radius: 12px; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
-          Open MyReset Workspace &rarr;
-        </a>
-      </div>
-
-      <!-- Gentle Guidance -->
-      <div style="background-color: #FAEDE7; border-radius: 12px; padding: 14px 16px; margin-bottom: 24px; font-size: 12.5px; color: #54504B; line-height: 1.55;">
-        <strong style="color: #542F3A;">Need to adjust?</strong>
-        Open MyReset to move the step to another day, make it smaller, or invite accountability support.
-      </div>
-
-      <div style="border-top: 1px solid #E2D9C8; padding-top: 18px; font-size: 12px; color: #7A756F; line-height: 1.5;">
-        You received this notification because email reminders are enabled on your MyReset profile.
-        Adjust your preferences anytime under <a href="https://thereset.co.ke/companion#account" style="color: #542F3A; text-decoration: underline;">Account &amp; Privacy settings</a>.
-      </div>
-    </div>
-
-  </div>
-</body>
-</html>
-`;
-
   return { subject, plainText, html };
 }
 
@@ -702,18 +575,6 @@ export async function sendTransactionalEmail(
       membershipStartDate: payload.membershipStartDate,
       membershipExpiryDate: payload.membershipExpiryDate,
       mpesaReference: payload.mpesaReference,
-    });
-    subject = subject || generated.subject;
-    text = text || generated.plainText;
-    html = html || generated.html;
-  } else if (type === 'companion_reminder') {
-    const generated = buildCompanionReminderEmail({
-      toName,
-      actionTitle: payload.actionTitle,
-      dueDate: payload.dueDate,
-      goalTitle: payload.goalTitle,
-      category: payload.category,
-      isTest: isTest || Boolean(payload.isTest),
     });
     subject = subject || generated.subject;
     text = text || generated.plainText;

@@ -24,7 +24,7 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
     'Welcome & 4-stage orientation journey',
     'Introduction to GROW, DISCOVER, CONNECT & MOVE',
     'Selected open conversations & The Commons guides',
-    'Introductory MyReset workspace & WhatsApp Channel',
+    'EdenFlow & WhatsApp Channel',
   ];
 
   const annualBenefits = [
@@ -39,8 +39,8 @@ export const MembershipSection: React.FC<MembershipSectionProps> = ({
       icon: Calendar,
     },
     {
-      title: 'Defined MyReset Member Benefits',
-      detail: 'Full continuity features inside the MyReset workspace for 90-day goal clarity, weekly reviews, and accountability.',
+      title: 'Continue in EdenFlow',
+      detail: 'Keep your growth work moving between sessions, with a clear next step each time you return.',
       icon: Compass,
     },
     {

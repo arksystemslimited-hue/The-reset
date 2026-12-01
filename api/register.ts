@@ -125,7 +125,7 @@ function buildFreeWelcomeEmailContent(name: string) {
     `------------------------------------------------------------`,
     `01. WELCOME — Four Community Pillars: GROW, DISCOVER, CONNECT, MOVE.`,
     `02. DISCOVER — Explore Conversations (IDENTITY: The Ship of Theseus): https://thereset.co.ke/conversations`,
-    `03. EXPERIENCE — Open MyReset (https://thereset.co.ke/companion), The Commons (https://thereset.co.ke/insights), and our WhatsApp Channel (https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B).`,
+    `03. EXPERIENCE — Open EdenFlow (https://thereset.co.ke/companion), The Commons (https://thereset.co.ke/insights), and our WhatsApp Channel (https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B).`,
     `04. OPTIONAL ANNUAL MEMBERSHIP (KES 1,000/YEAR) — Whenever you are ready to unlock official membership & 1 annual 30-Day Reset seat: https://thereset.co.ke/membership`,
     ``,
     `With warmth and intention,`,
@@ -154,7 +154,7 @@ function buildFreeWelcomeEmailContent(name: string) {
       <p style="font-size: 15px; color: #292725; margin: 0 0 12px 0;">You&apos;ve just taken the first step into a community built around <strong>growth</strong>, <strong>discovery</strong>, <strong>connection</strong> and <strong>intentional action</strong>.</p>
       <p style="font-size: 14px; color: #54504B; margin: 0 0 24px 0;">Take your time to explore. <strong>There&apos;s no payment required to begin experiencing The Reset.</strong></p>
       <div style="text-align: center; margin-bottom: 24px;">
-        <a href="https://thereset.co.ke/companion" target="_blank" style="display: inline-block; background-color: #C96B4B; color: #ffffff; text-decoration: none; padding: 13px 26px; border-radius: 12px; font-size: 14px; font-weight: 700; margin: 4px;">Enter MyReset Workspace</a>
+        <a href="https://thereset.co.ke/companion" target="_blank" style="display: inline-block; background-color: #C96B4B; color: #ffffff; text-decoration: none; padding: 13px 26px; border-radius: 12px; font-size: 14px; font-weight: 700; margin: 4px;">Open EdenFlow</a>
         <a href="https://whatsapp.com/channel/0029VbDunrGCxoAzFdjQs63B" target="_blank" style="display: inline-block; background-color: #542F3A; color: #ffffff; text-decoration: none; padding: 13px 26px; border-radius: 12px; font-size: 14px; font-weight: 700; margin: 4px;">Join WhatsApp Channel</a>
       </div>
       <div style="background-color: #F7F2EA; border-radius: 14px; padding: 16px; text-align: center; border: 1px solid #E2D9C8; margin-bottom: 20px;">

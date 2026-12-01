@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { pillars } from "@/lib/content";
+import { brand, pillars } from "@/lib/content";
 
 export default function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
@@ -52,9 +52,9 @@ export default function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Link href="/companion" className="rounded-full px-4 py-2 text-sm font-medium text-merlot hover:bg-ivory-deep">
-            MyReset
-          </Link>
+          <a href={brand.edenflowUrl} target="_blank" rel="noopener noreferrer" className="rounded-full px-4 py-2 text-sm font-medium text-merlot hover:bg-ivory-deep">
+            EdenFlow
+          </a>
           <Link
             href="/membership"
             className="rounded-full bg-clay px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_-12px_rgba(201,107,75,0.8)] transition-transform duration-300 hover:-translate-y-0.5 hover:bg-clay-deep"
@@ -97,9 +97,9 @@ export default function SiteHeader() {
             <Link href="/organisations" onClick={() => setOpen(false)} className="py-2 text-charcoal-soft">
               For organisations
             </Link>
-            <Link href="/companion" className="py-2 text-charcoal-soft">
-              MyReset
-            </Link>
+            <a href={brand.edenflowUrl} target="_blank" rel="noopener noreferrer" className="py-2 text-charcoal-soft">
+              EdenFlow
+            </a>
             <Link href="/membership" className="mt-2 rounded-full bg-clay px-5 py-3 text-center font-semibold text-white">
               Join free
             </Link>

@@ -79,7 +79,7 @@ export const FourPillarsSection: React.FC<FourPillarsSectionProps> = ({ onNaviga
         'Reflection matters when it shapes how we live. Turn insight into practical 90-day continuity plans, steady habits, and deliberate execution across seasons.',
       focusAreas: [
         'Structured 90-day continuity roadmaps',
-        'MyReset personal workspace for clear next steps',
+        'EdenFlow for clear next steps',
         'Weekly review rhythms for steady course correction',
         'Sustainable consistency over short-lived intensity',
       ],

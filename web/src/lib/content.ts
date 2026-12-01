@@ -1,6 +1,6 @@
 /**
  * Site content drawn from The Reset Knowledge Base (Nov 2026).
- * Keep claims here in line with the knowledge base: no unverified MyReset
+ * Keep claims here in line with the knowledge base: no unverified EdenFlow
  * features, no institutional prices, no unconfirmed Foundation entities.
  */
 
@@ -14,6 +14,8 @@ export const brand = {
   whatsappDisplay: "+254 708 649 608",
   whatsappLink: "https://wa.me/254708649608",
   membershipFee: "KES 1,000",
+  // EdenFlow replaces MyReset.
+  edenflowUrl: "https://edenflow-ten.vercel.app",
 };
 
 export type PillarId = "grow" | "discover" | "connect" | "move";
@@ -226,10 +228,10 @@ export const pillarSections: Record<PillarId, PillarSection[]> = {
       cta: "Compare free and annual",
     },
     {
-      heading: "MyReset",
-      body: "Your digital companion for the work you do between sessions. Sign in with your Reset account.",
-      href: "/companion",
-      cta: "Open MyReset",
+      heading: "EdenFlow",
+      body: "Where you keep your growth work moving between sessions: where you stopped, and the one small next step.",
+      href: "https://edenflow-ten.vercel.app",
+      cta: "Open EdenFlow",
     },
   ],
 };
@@ -301,7 +303,6 @@ export const membershipTiers = {
   annual: [
     "Official annual member status",
     "One place in the 30-Day Reset each membership year",
-    "MyReset membership benefits, where available",
     "Selected member learning experiences and eligible discounts",
   ],
 };
