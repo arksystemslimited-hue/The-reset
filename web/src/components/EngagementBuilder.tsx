@@ -22,7 +22,7 @@ export default function EngagementBuilder() {
     : "";
 
   return (
-    <div className="rounded-[2rem] border border-ivory-line bg-white/50 p-6 sm:p-10">
+    <div className="rounded-[1.75rem] bg-white/60 ring-1 ring-ivory-line p-6 sm:p-10">
       <Step n={1} title="Who is it for?">
         {audiences.map((a) => (
           <Choice key={a} active={audience === a} onClick={() => setAudience(a)}>
@@ -55,7 +55,7 @@ export default function EngagementBuilder() {
             className="mt-8 rounded-3xl bg-merlot p-6 text-ivory sm:p-8"
             aria-live="polite"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-peach">A good place to start</p>
+            <p className="text-[15px] font-semibold text-peach">A good place to start</p>
             <p className="mt-3 font-serif text-3xl">{goal.workshop}</p>
             <p className="mt-2 text-[15px] text-ivory/75">
               Format: {format}. Shaped for your {audience === "Church" ? "church or ministry team" : "organisation"} in a

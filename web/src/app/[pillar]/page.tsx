@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import TryThisCard from "@/components/TryThisCard";
-import Reveal from "@/components/Reveal";
+import PillarQuarter from "@/components/PillarQuarter";
 import { JoinBand } from "@/components/JoinAndFooter";
+import { Container, SectionTitle, TextLink } from "@/components/ui";
 import {
   detoxEditions,
   philosophy,
   pillarSections,
   pillars,
   readingArc,
+  sentence,
   type PillarId,
 } from "@/lib/content";
 
@@ -28,7 +30,7 @@ function findPillar(id: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = findPillar((await params).pillar);
   if (!p) return {};
-  return { title: p.name.charAt(0) + p.name.slice(1).toLowerCase(), description: p.meaning };
+  return { title: sentence(p.name), description: p.meaning };
 }
 
 export default async function PillarPage({ params }: Props) {
@@ -37,130 +39,128 @@ export default async function PillarPage({ params }: Props) {
   const index = pillars.indexOf(p);
   const next = pillars[(index + 1) % pillars.length];
   const sections = pillarSections[p.id as PillarId];
-  const dark = p.id === "move";
 
   return (
     <main>
-      {/* Pillar hero */}
-      <section className="relative overflow-hidden pt-28 sm:pt-32" style={{ background: p.colorVar, color: p.inkOnColor }}>
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -right-8 bottom-0 translate-y-1/4 select-none font-serif text-[clamp(9rem,26vw,24rem)] font-semibold leading-none opacity-[0.08]"
-        >
-          {p.name}
-        </span>
-        <div className="relative mx-auto grid max-w-7xl gap-12 px-4 pb-20 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:px-10 lg:pb-28">
+      <section className="overflow-hidden pt-32 pb-20 sm:pt-40 lg:pb-28">
+        <Container className="relative grid gap-14 lg:grid-cols-[1.25fr_1fr] lg:items-center">
           <div>
-            <p className="text-xs font-semibold tracking-[0.3em] opacity-70">PILLAR 0{index + 1} OF 04</p>
-            <h1 className="mt-4 font-serif text-6xl font-semibold tracking-[0.06em] sm:text-8xl">{p.name}</h1>
-            <p className="mt-6 max-w-xl text-2xl leading-relaxed">{p.invitation}</p>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed opacity-80">{p.meaning}</p>
+            <p className="flex items-center gap-2.5 text-[15px] text-charcoal-soft">
+              <span className="h-2.5 w-2.5 rounded-full" style={{ background: p.colorVar }} aria-hidden />
+              One of four pillars
+            </p>
+            <h1 className="mt-4 font-serif text-[clamp(4rem,12vw,9rem)] font-[400] leading-[0.9] tracking-[-0.04em] text-merlot">
+              {sentence(p.name)}
+            </h1>
+            <p className="mt-8 max-w-[30rem] font-serif text-[1.75rem] leading-snug text-merlot">{p.invitation}</p>
+            <p className="mt-4 max-w-[30rem] text-lg leading-relaxed text-charcoal-soft">{p.meaning}</p>
           </div>
-          <TryThisCard text={p.tryThis} />
-        </div>
+          <div className="relative">
+            <PillarQuarter id={p.id} className="mx-auto hidden w-full max-w-[24rem] lg:block" />
+          </div>
+        </Container>
+        <Container className="mt-16 lg:mt-8">
+          <TryThisCard text={p.tryThis} className="max-w-[40rem]" />
+        </Container>
       </section>
 
-      {/* What you'll find here */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
-        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-clay">In this pillar</p>
-        <div className={`mt-8 grid gap-5 ${sections.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
-          {sections.map((s, i) => (
-            <Reveal key={s.heading} delay={i * 0.08}>
-              <article className="flex h-full flex-col rounded-3xl border border-ivory-line bg-white/40 p-7 sm:p-8">
-                <span className="block h-1.5 w-10 rounded-full" style={{ background: p.colorVar }} aria-hidden />
-                <h2 className="mt-6 font-serif text-2xl text-merlot">{s.heading}</h2>
-                <p className="mt-3 flex-1 text-[15px] leading-relaxed text-charcoal-soft">{s.body}</p>
-                {s.href && (
-                  <a href={s.href} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-merlot hover:text-clay">
-                    {s.cta} <span aria-hidden>→</span>
-                  </a>
-                )}
-              </article>
-            </Reveal>
-          ))}
-        </div>
+      <section className="border-t border-ivory-line py-20 lg:py-28">
+        <Container>
+          <SectionTitle>What you will find here</SectionTitle>
+          <ul className="mt-12">
+            {sections.map((s) => (
+              <li key={s.heading} className="grid gap-4 border-t border-ivory-line py-8 md:grid-cols-[1fr_1.4fr] md:gap-12">
+                <h3 className="font-serif text-[1.75rem] leading-tight text-merlot">{s.heading}</h3>
+                <div>
+                  <p className="max-w-[36rem] text-[17px] leading-relaxed text-charcoal-soft">{s.body}</p>
+                  {s.href && s.cta && (
+                    <p className="mt-4">
+                      <TextLink href={s.href}>{s.cta}</TextLink>
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Container>
       </section>
 
       {p.id === "grow" && <GrowFeature />}
       {p.id === "discover" && <DiscoverFeature />}
 
-      {/* Next pillar */}
-      <section className="border-t border-ivory-line">
-        <Link
-          href={`/${next.id}`}
-          className="group mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-14 sm:px-6 lg:px-10"
-        >
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-charcoal-soft">Next pillar</p>
-            <p className="mt-2 font-serif text-4xl font-semibold tracking-[0.06em] text-merlot sm:text-6xl">{next.name}</p>
-          </div>
-          <span
-            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-2xl transition-transform duration-500 group-hover:translate-x-2"
-            style={{ background: next.colorVar, color: next.inkOnColor }}
-            aria-hidden
-          >
-            →
-          </span>
+      <section className="bg-merlot-deep text-ivory">
+        <Link href={`/${next.id}`} className="group block">
+          <Container className="flex items-center justify-between gap-8 py-16 lg:py-20">
+            <div>
+              <p className="text-[15px] text-ivory/60">Next pillar</p>
+              <p className="mt-2 font-serif text-[clamp(3rem,8vw,6rem)] leading-none tracking-[-0.03em] transition-colors group-hover:text-peach">
+                {sentence(next.name)}
+              </p>
+              <p className="mt-4 max-w-md text-[17px] text-ivory/75">{next.invitation}</p>
+            </div>
+            <span
+              className="h-20 w-20 shrink-0 rounded-full transition-transform duration-500 group-hover:scale-110 sm:h-28 sm:w-28"
+              style={{ background: next.id === "move" ? "var(--color-ivory)" : next.colorVar }}
+              aria-hidden
+            />
+          </Container>
         </Link>
       </section>
 
-      {!dark && <JoinBand />}
+      <JoinBand />
     </main>
   );
 }
 
 function GrowFeature() {
   return (
-    <section className="bg-ivory-deep">
-      <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-clay">The Detox Series</p>
-            <h2 className="mt-4 font-serif text-4xl leading-tight text-merlot">The Attention Reset</h2>
-            <p className="mt-5 text-[15px] leading-relaxed text-charcoal-soft">
-              Five guided readings on how digital environments shape attention, and how to direct it towards what
-              matters. Each one follows the same arc:
-            </p>
-            <ol className="mt-6 flex flex-wrap gap-2">
-              {readingArc.map((step, i) => (
-                <li key={step} className="rounded-full border border-ivory-line bg-ivory px-4 py-1.5 text-sm text-merlot">
-                  {i + 1}. {step}
-                </li>
-              ))}
-            </ol>
-          </div>
-          <ol className="divide-y divide-ivory-line border-y border-ivory-line">
-            {detoxEditions.map((e) => (
-              <li key={e.no} className="flex items-baseline gap-6 py-5">
-                <span className="font-serif text-3xl text-clay">{e.no}</span>
-                <div>
-                  <p className="font-serif text-xl text-merlot">{e.title}</p>
-                  <p className="text-sm text-charcoal-soft">{e.subtitle}</p>
-                </div>
+    <section className="bg-ivory-deep py-20 lg:py-28">
+      <Container className="grid gap-14 lg:grid-cols-[1fr_1.3fr]">
+        <div>
+          <SectionTitle>The Attention Reset</SectionTitle>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-charcoal-soft">
+            The first Detox Series sequence: five guided readings on how digital environments shape attention, and how
+            to direct it towards what matters. Each reading moves through the same five steps.
+          </p>
+          <ol className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px] text-merlot">
+            {readingArc.map((step, i) => (
+              <li key={step} className="flex items-center gap-3">
+                {step}
+                {i < readingArc.length - 1 && <span className="h-px w-5 bg-merlot/30" aria-hidden />}
               </li>
             ))}
           </ol>
         </div>
-      </div>
+        <ol>
+          {detoxEditions.map((e) => (
+            <li key={e.no} className="grid grid-cols-[3.5rem_1fr] items-baseline border-t border-merlot/15 py-5 last:border-b">
+              <span className="font-serif text-2xl text-clay-deep">{Number(e.no)}</span>
+              <div>
+                <p className="font-serif text-2xl text-merlot">{e.title}</p>
+                <p className="mt-1 text-[15px] text-charcoal-soft">{e.subtitle}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Container>
     </section>
   );
 }
 
 function DiscoverFeature() {
   return (
-    <section className="bg-ivory-deep">
-      <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
-        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-clay">What we believe</p>
-        <h2 className="mt-4 max-w-2xl font-serif text-4xl leading-tight text-merlot">Six ideas behind everything we do</h2>
-        <div className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {philosophy.map((b, i) => (
-            <Reveal key={b.title} delay={i * 0.05}>
-              <p className="font-serif text-xl text-merlot">{b.title}</p>
-              <p className="mt-2 text-[15px] leading-relaxed text-charcoal-soft">{b.text}</p>
-            </Reveal>
+    <section className="bg-ivory-deep py-20 lg:py-28">
+      <Container>
+        <SectionTitle>Six ideas behind everything we do</SectionTitle>
+        <dl className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {philosophy.map((b) => (
+            <div key={b.title}>
+              <dt className="font-serif text-2xl text-merlot">{b.title}</dt>
+              <dd className="mt-2 text-[16px] leading-relaxed text-charcoal-soft">{b.text}</dd>
+            </div>
           ))}
-        </div>
-      </div>
+        </dl>
+      </Container>
     </section>
   );
 }

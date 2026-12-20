@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/lora";
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
+import "@fontsource-variable/hanken-grotesk";
 import "./globals.css";
-import SmoothScroll from "@/components/SmoothScroll";
 import SiteHeader from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/JoinAndFooter";
 
@@ -26,10 +26,12 @@ export const viewport = { themeColor: "#542F3A" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-KE">
-      <body className="grain antialiased">
-        <SmoothScroll />
+      <body className="antialiased">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-merlot focus:px-5 focus:py-3 focus:text-ivory">
+          Skip to content
+        </a>
         <SiteHeader />
-        {children}
+        <div id="main">{children}</div>
         <SiteFooter />
       </body>
     </html>

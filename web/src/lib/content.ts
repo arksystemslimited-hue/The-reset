@@ -340,3 +340,12 @@ export const engagementGoals = [
   { id: "change", label: "Navigate change", workshop: "Navigating Change & Personal Growth" },
   { id: "purpose", label: "Clarify purpose and alignment", workshop: "Purpose, Alignment & Personal Development" },
 ] as const;
+
+/** "GROW" -> "Grow". Pillar and stage names read in sentence case on the site. */
+export function sentence(name: string): string {
+  return name.charAt(0) + name.slice(1).toLowerCase();
+}
+
+export function formatStageDays(days: readonly [number, number]): string {
+  return `Days ${days[0]} to ${days[1]}`;
+}
