@@ -3,107 +3,125 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { brand, pillars } from "@/lib/content";
+import { brand, pillars, sentence } from "@/lib/content";
+import { Container, buttonClass } from "./ui";
+
+const secondary = [
+  { label: "30-Day Reset", href: "/30-day-reset" },
+  { label: "For organisations", href: "/organisations" },
+];
 
 export default function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  // Transparent only over the ivory homepage hero; solid elsewhere so it reads over coloured heroes.
-  const solid = scrolled || pathname !== "/";
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => setOpen(false), [pathname]);
+
+  const isCurrent = (href: string) => pathname === href;
+
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-[var(--ease-breath)] ${
-        solid ? "bg-ivory/90 backdrop-blur-md border-b border-ivory-line" : "bg-transparent"
+      className={`fixed inset-x-0 top-0 z-50 bg-ivory/95 backdrop-blur transition-shadow duration-300 ${
+        scrolled || open ? "shadow-[0_1px_0_var(--color-ivory-line)]" : ""
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:h-20 lg:px-10">
-        <Link href="/" aria-label="The Reset home" className="flex items-center gap-3 text-merlot">
+      <Container className="flex h-16 items-center justify-between gap-6 lg:h-20">
+        <Link href="/" aria-label="The Reset home" className="flex items-center gap-2.5 text-merlot">
           <span className="brand-mark block h-9 w-8" aria-hidden />
-          <span className="font-serif text-lg font-semibold tracking-[0.18em]">THE RESET</span>
+          <span className="font-serif text-[1.35rem] font-medium tracking-[-0.01em]">The Reset</span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-8 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
           {pillars.map((p) => (
             <Link
               key={p.id}
               href={`/${p.id}`}
-              className="group relative text-[13px] font-semibold tracking-[0.2em] text-charcoal-soft transition-colors hover:text-merlot"
+              aria-current={isCurrent(`/${p.id}`) ? "page" : undefined}
+              className="flex items-center gap-2 text-[15px] font-medium text-charcoal-soft transition-colors hover:text-merlot aria-[current=page]:text-merlot"
             >
-              {p.name}
-              <span
-                className="absolute -bottom-1.5 left-0 h-[2px] w-0 transition-all duration-500 group-hover:w-full"
-                style={{ background: p.colorVar }}
-              />
+              <span className="h-2 w-2 rounded-full" style={{ background: p.colorVar }} aria-hidden />
+              {sentence(p.name)}
             </Link>
           ))}
-          <span className="h-5 w-px bg-ivory-line" aria-hidden />
-          <Link href="/organisations" className="text-sm font-medium text-charcoal-soft hover:text-merlot">
-            For organisations
-          </Link>
+          <span className="h-4 w-px bg-ivory-line" aria-hidden />
+          {secondary.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              aria-current={isCurrent(l.href) ? "page" : undefined}
+              className="text-[15px] font-medium text-charcoal-soft transition-colors hover:text-merlot aria-[current=page]:text-merlot"
+            >
+              {l.label}
+            </Link>
+          ))}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
-          <a href={brand.edenflowUrl} target="_blank" rel="noopener noreferrer" className="rounded-full px-4 py-2 text-sm font-medium text-merlot hover:bg-ivory-deep">
+        <div className="hidden items-center gap-5 lg:flex">
+          <a
+            href={brand.edenflowUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[15px] font-medium text-merlot hover:text-clay"
+          >
             EdenFlow
           </a>
-          <Link
-            href="/membership"
-            className="rounded-full bg-clay px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_-12px_rgba(201,107,75,0.8)] transition-transform duration-300 hover:-translate-y-0.5 hover:bg-clay-deep"
-          >
+          <Link href="/join" className={`${buttonClass("clay")} min-h-11 px-5`}>
             Join free
           </Link>
         </div>
 
         <button
           type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-full text-merlot lg:hidden"
-          aria-label={open ? "Close menu" : "Open menu"}
+          className="flex h-11 items-center gap-2 rounded-full px-3 text-[15px] font-semibold text-merlot lg:hidden"
           aria-expanded={open}
+          aria-controls="mobile-menu"
           onClick={() => setOpen((v) => !v)}
         >
-          <span className="relative block h-3 w-5">
-            <span className={`absolute left-0 top-0 h-0.5 w-5 bg-current transition-transform ${open ? "translate-y-[5px] rotate-45" : ""}`} />
-            <span className={`absolute bottom-0 left-0 h-0.5 w-5 bg-current transition-transform ${open ? "-translate-y-[5px] -rotate-45" : ""}`} />
-          </span>
+          {open ? "Close" : "Menu"}
         </button>
-      </div>
+      </Container>
 
       {open && (
-        <div className="border-t border-ivory-line bg-ivory px-4 pb-8 pt-4 lg:hidden">
-          <ul className="grid grid-cols-2 gap-3">
-            {pillars.map((p) => (
-              <li key={p.id}>
-                <Link
-                  href={`/${p.id}`}
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 rounded-2xl border border-ivory-line px-4 py-3 text-sm font-semibold tracking-[0.16em] text-merlot"
-                >
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: p.colorVar }} />
-                  {p.name}
-                </Link>
+        <div id="mobile-menu" className="h-[calc(100svh-4rem)] overflow-y-auto bg-ivory lg:hidden">
+          <Container className="pb-10 pt-4">
+            <ul>
+              {pillars.map((p) => (
+                <li key={p.id}>
+                  <Link href={`/${p.id}`} className="flex items-center gap-4 py-3 font-serif text-3xl text-merlot">
+                    <span className="h-3 w-3 rounded-full" style={{ background: p.colorVar }} aria-hidden />
+                    {sentence(p.name)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <ul className="mt-6 space-y-1 border-t border-ivory-line pt-6 text-lg">
+              {[...secondary, { label: "Membership", href: "/membership" }, { label: "About", href: "/about" }, { label: "Contact", href: "/contact" }].map(
+                (l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="block py-2 text-charcoal">
+                      {l.label}
+                    </Link>
+                  </li>
+                ),
+              )}
+              <li>
+                <a href={brand.edenflowUrl} target="_blank" rel="noopener noreferrer" className="block py-2 text-charcoal">
+                  EdenFlow
+                </a>
               </li>
-            ))}
-          </ul>
-          <div className="mt-4 flex flex-col gap-2 text-sm">
-            <Link href="/organisations" onClick={() => setOpen(false)} className="py-2 text-charcoal-soft">
-              For organisations
-            </Link>
-            <a href={brand.edenflowUrl} target="_blank" rel="noopener noreferrer" className="py-2 text-charcoal-soft">
-              EdenFlow
-            </a>
-            <Link href="/membership" className="mt-2 rounded-full bg-clay px-5 py-3 text-center font-semibold text-white">
+            </ul>
+            <Link href="/join" className={`${buttonClass("clay")} mt-8 w-full`}>
               Join free
             </Link>
-          </div>
+          </Container>
         </div>
       )}
     </header>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import Reveal from "@/components/Reveal";
+import UpgradeForm from "@/components/UpgradeForm";
+import { ButtonLink, Container, PageIntro, SectionTitle } from "@/components/ui";
 import { brand, membershipPromises, membershipTiers, upgradeSteps } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -11,83 +11,70 @@ export const metadata: Metadata = {
 export default function MembershipPage() {
   return (
     <main>
-      <section className="pt-32 pb-16 sm:pt-40">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-clay">Membership</p>
-          <h1 className="mt-5 max-w-4xl font-serif text-5xl leading-[1.02] text-merlot sm:text-7xl">
-            Experience it first. Decide later.
-          </h1>
-          <p className="mt-6 max-w-2xl text-xl leading-relaxed text-charcoal-soft">
-            Joining The Reset is free. When you understand what the community offers, you can choose annual membership.
-            There is no pressure and no catch.
-          </p>
-        </div>
-      </section>
+      <PageIntro
+        title="Experience it first. Decide later."
+        lede="Joining The Reset is free. Once you know what the community offers, you can choose annual membership. There is no pressure and no catch."
+      />
 
-      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-10">
-        <div className="grid gap-5 lg:grid-cols-2">
-          <Reveal>
-            <div className="flex h-full flex-col rounded-[2rem] border border-ivory-line bg-white/50 p-8 sm:p-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-clay">Free registration</p>
-              <p className="mt-4 font-serif text-5xl text-merlot">KES 0</p>
-              <ul className="mt-8 flex-1 space-y-4">
-                {membershipTiers.free.map((f) => (
-                  <li key={f} className="flex gap-3 text-[15px] text-charcoal-soft">
-                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-peach" aria-hidden />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <a href={brand.edenflowUrl} target="_blank" rel="noopener noreferrer" className="mt-10 rounded-full bg-clay px-7 py-3.5 text-center text-[15px] font-semibold text-white hover:bg-clay-deep">
-                Join free
-              </a>
-            </div>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <div className="flex h-full flex-col rounded-[2rem] bg-merlot p-8 text-ivory sm:p-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-peach">Annual membership</p>
-              <p className="mt-4 font-serif text-5xl">
-                {brand.membershipFee}
-                <span className="ml-2 font-sans text-base text-ivory/70">per year</span>
-              </p>
-              <ul className="mt-8 flex-1 space-y-4">
-                {membershipTiers.annual.map((f) => (
-                  <li key={f} className="flex gap-3 text-[15px] text-ivory/85">
-                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-clay" aria-hidden />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <a href="#upgrade" className="mt-10 rounded-full bg-ivory px-7 py-3.5 text-center text-[15px] font-semibold text-merlot">
-                How to upgrade
-              </a>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section id="upgrade" className="scroll-mt-20 bg-ivory-deep">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
-          <h2 className="font-serif text-4xl text-merlot">How upgrading works</h2>
-          <ol className="mt-10 grid gap-5 md:grid-cols-4">
-            {upgradeSteps.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.06}>
-                <li className="h-full rounded-3xl bg-ivory p-6">
-                  <span className="font-serif text-3xl text-clay">{i + 1}</span>
-                  <p className="mt-3 font-serif text-xl text-merlot">{s.title}</p>
-                  <p className="mt-2 text-[15px] leading-relaxed text-charcoal-soft">{s.text}</p>
+      <section className="pb-20 lg:pb-28">
+        <Container className="grid gap-6 lg:grid-cols-2">
+          <div className="flex flex-col rounded-[1.75rem] border border-merlot/20 p-8 sm:p-12">
+            <h2 className="font-serif text-3xl text-merlot">Free registration</h2>
+            <p className="mt-2 font-serif text-6xl tracking-[-0.03em] text-merlot">KES 0</p>
+            <ul className="mt-10 flex-1 space-y-4 text-[17px] text-charcoal-soft">
+              {membershipTiers.free.map((f) => (
+                <li key={f} className="border-t border-ivory-line pt-4">
+                  {f}
                 </li>
-              </Reveal>
+              ))}
+            </ul>
+            <ButtonLink href="/join" className="mt-10 self-start">
+              Join free
+            </ButtonLink>
+          </div>
+          <div className="flex flex-col rounded-[1.75rem] bg-merlot p-8 text-ivory sm:p-12">
+            <h2 className="font-serif text-3xl">Annual membership</h2>
+            <p className="mt-2 font-serif text-6xl tracking-[-0.03em]">
+              {brand.membershipFee}
+              <span className="ml-3 font-sans text-lg tracking-normal text-ivory/65">a year</span>
+            </p>
+            <ul className="mt-10 flex-1 space-y-4 text-[17px] text-ivory/85">
+              {membershipTiers.annual.map((f) => (
+                <li key={f} className="border-t border-ivory/15 pt-4">
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <ButtonLink href="#pay" tone="ivory" className="mt-10 self-start">
+              Upgrade by M-Pesa
+            </ButtonLink>
+          </div>
+        </Container>
+      </section>
+
+      <section id="upgrade" className="scroll-mt-20 bg-ivory-deep py-20 lg:py-28">
+        <Container>
+          <SectionTitle>How upgrading works</SectionTitle>
+          <ol className="mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+            {upgradeSteps.map((s, i) => (
+              <li key={s.title} className="border-t-2 border-merlot pt-5">
+                <p className="font-serif text-lg text-clay-deep">Step {i + 1}</p>
+                <p className="mt-1 font-serif text-2xl text-merlot">{s.title}</p>
+                <p className="mt-3 text-[16px] leading-relaxed text-charcoal-soft">{s.text}</p>
+              </li>
             ))}
           </ol>
-          <ul className="mt-12 grid gap-3 md:grid-cols-3">
+          <ul className="mt-14 grid gap-4 text-[16px] text-merlot md:grid-cols-3">
             {membershipPromises.map((p) => (
-              <li key={p} className="rounded-2xl border border-ivory-line px-5 py-4 text-sm text-charcoal">
+              <li key={p} className="font-serif text-xl italic leading-snug">
                 {p}
               </li>
             ))}
           </ul>
-        </div>
+          <div id="pay" className="mt-20 scroll-mt-24">
+            <UpgradeForm />
+          </div>
+        </Container>
       </section>
     </main>
   );
