@@ -6,7 +6,7 @@ import { brand } from "@/lib/content";
 import { interestOptions, registerFree } from "@/lib/members";
 
 const field =
-  "mt-2 w-full rounded-2xl border border-ivory-line bg-ivory px-4 py-3 text-[15px] text-charcoal outline-none transition focus:border-clay focus:ring-2 focus:ring-clay/20";
+  "mt-2 w-full rounded-xl border border-ivory-line bg-ivory px-4 py-3 text-[15px] text-charcoal outline-none transition focus:border-clay focus:ring-2 focus:ring-clay/20";
 
 export default function JoinForm() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", interestArea: "" });
@@ -38,11 +38,11 @@ export default function JoinForm() {
 
   if (done) {
     return (
-      <div className="rounded-[2rem] bg-merlot p-8 text-ivory sm:p-12" role="status">
-        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-peach">
+      <div className="rounded-[1.75rem] bg-merlot p-8 text-ivory sm:p-12" role="status">
+        <p className="text-[15px] font-semibold text-peach">
           {done.again ? "Welcome back" : "You're in"}
         </p>
-        <h2 className="mt-4 font-serif text-4xl">
+        <h2 className="mt-4 font-serif text-[2.5rem] leading-tight">
           {done.again ? `Good to see you again, ${done.name}.` : `Welcome to The Reset, ${done.name}.`}
         </h2>
         <p className="mt-5 max-w-lg text-lg leading-relaxed text-ivory/85">
@@ -56,7 +56,7 @@ export default function JoinForm() {
           <a href={brand.whatsappLink} className="rounded-full bg-clay px-6 py-3 text-sm font-semibold text-white">
             Say hello on WhatsApp
           </a>
-          <Link href="/#grow" className="rounded-full border border-ivory/30 px-6 py-3 text-sm font-semibold">
+          <Link href="/" className="rounded-full border border-ivory/30 px-6 py-3 text-sm font-semibold">
             Explore the four pillars
           </Link>
           <Link href="/membership#upgrade" className="rounded-full border border-ivory/30 px-6 py-3 text-sm font-semibold">
@@ -68,7 +68,7 @@ export default function JoinForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="rounded-[2rem] border border-ivory-line bg-white/50 p-6 sm:p-10">
+    <form onSubmit={onSubmit} noValidate className="rounded-[1.75rem] bg-white/60 ring-1 ring-ivory-line p-6 sm:p-10">
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="text-sm font-semibold text-merlot sm:col-span-2">
           Full name

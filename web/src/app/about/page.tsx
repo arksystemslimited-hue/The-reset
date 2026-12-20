@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Reveal from "@/components/Reveal";
-import { brand, philosophy, pillars } from "@/lib/content";
+import { Container, PageIntro, SectionTitle } from "@/components/ui";
+import { brand, philosophy, pillars, sentence } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "About",
@@ -19,68 +19,68 @@ const notThis = [
 export default function AboutPage() {
   return (
     <main>
-      <section className="pt-32 pb-20 sm:pt-40">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1.3fr_1fr] lg:items-end lg:px-10">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-clay">About The Reset</p>
-            <h1 className="mt-5 font-serif text-5xl leading-[1.02] text-merlot sm:text-7xl">{brand.signature}</h1>
-            <p className="mt-6 max-w-2xl text-xl leading-relaxed text-charcoal-soft">{brand.positioning}</p>
-          </div>
-          <span className="brand-logo mx-auto block h-56 w-56 text-merlot lg:h-72 lg:w-72" role="img" aria-label="The Reset logo" />
-        </div>
-      </section>
+      <PageIntro
+        title={brand.signature}
+        lede={brand.positioning}
+        aside={<span className="brand-logo mx-auto block h-56 w-56 text-merlot lg:h-72 lg:w-72" role="img" aria-label="The Reset logo" />}
+      />
 
-      <section className="bg-ivory-deep">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
-          <h2 className="max-w-2xl font-serif text-4xl leading-tight text-merlot">
+      <section className="bg-merlot-deep py-20 text-ivory lg:py-28">
+        <Container>
+          <p className="max-w-[26ch] font-serif text-[clamp(2rem,4.4vw,3.4rem)] font-[380] leading-[1.1] tracking-[-0.02em]">
             We exist to create space for people to become more intentional about who they are, how they live and where
             they are going.
-          </h2>
-          <div className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-            {philosophy.map((b, i) => (
-              <Reveal key={b.title} delay={i * 0.05}>
-                <p className="font-serif text-xl text-merlot">{b.title}</p>
-                <p className="mt-2 text-[15px] leading-relaxed text-charcoal-soft">{b.text}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
+          </p>
+        </Container>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
-        <div className="grid gap-12 lg:grid-cols-2">
+      <section className="py-20 lg:py-28">
+        <Container>
+          <SectionTitle>What we believe</SectionTitle>
+          <dl className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {philosophy.map((b) => (
+              <div key={b.title} className="border-t border-ivory-line pt-5">
+                <dt className="font-serif text-2xl text-merlot">{b.title}</dt>
+                <dd className="mt-2 text-[16px] leading-relaxed text-charcoal-soft">{b.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </Container>
+      </section>
+
+      <section className="bg-ivory-deep py-20 lg:py-28">
+        <Container className="grid gap-16 lg:grid-cols-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-clay">Four pillars</p>
-            <ul className="mt-6 grid grid-cols-2 gap-3">
+            <SectionTitle>Four pillars</SectionTitle>
+            <ul className="mt-10">
               {pillars.map((p) => (
-                <li key={p.id}>
-                  <Link
-                    href={`/${p.id}`}
-                    className="block rounded-3xl p-6 transition-transform duration-500 hover:-translate-y-1"
-                    style={{ background: p.colorVar, color: p.inkOnColor }}
-                  >
-                    <span className="font-serif text-2xl font-semibold tracking-[0.06em]">{p.name}</span>
-                    <span className="mt-2 block text-sm opacity-85">{p.meaning}</span>
+                <li key={p.id} className="border-t border-merlot/15 last:border-b">
+                  <Link href={`/${p.id}`} className="group flex items-start gap-5 py-5">
+                    <span className="mt-2.5 h-3 w-3 shrink-0 rounded-full" style={{ background: p.colorVar }} aria-hidden />
+                    <span>
+                      <span className="block font-serif text-2xl text-merlot group-hover:text-clay-deep">{sentence(p.name)}</span>
+                      <span className="mt-1 block text-[16px] text-charcoal-soft">{p.meaning}</span>
+                    </span>
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-clay">What we are not</p>
-            <ul className="mt-6 divide-y divide-ivory-line border-y border-ivory-line">
+            <SectionTitle>What we are not</SectionTitle>
+            <ul className="mt-10">
               {notThis.map((n) => (
-                <li key={n} className="py-4 font-serif text-xl text-merlot">
+                <li key={n} className="border-t border-merlot/15 py-4 font-serif text-2xl italic text-merlot last:border-b">
                   {n}
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-[15px] leading-relaxed text-charcoal-soft">
+            <p className="mt-8 max-w-md text-[17px] leading-relaxed text-charcoal-soft">
               Our work is personal development, practical learning, facilitated group experiences, community and
               organisational development. We are faith-aware where it is relevant, and open to everyone.
             </p>
           </div>
-        </div>
+        </Container>
       </section>
     </main>
   );

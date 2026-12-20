@@ -5,14 +5,14 @@ import { brand } from "@/lib/content";
 import { submitUpgrade } from "@/lib/members";
 
 const field =
-  "mt-2 w-full rounded-2xl border border-ivory-line bg-ivory px-4 py-3 text-[15px] text-charcoal outline-none transition focus:border-clay focus:ring-2 focus:ring-clay/20";
+  "mt-2 w-full rounded-xl border border-ivory-line bg-ivory px-4 py-3 text-[15px] text-charcoal outline-none transition focus:border-clay focus:ring-2 focus:ring-clay/20";
 
 function CopyRow({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex items-center justify-between gap-4 rounded-2xl bg-ivory px-4 py-3">
       <div>
-        <p className="text-xs uppercase tracking-[0.18em] text-charcoal-soft">{label}</p>
+        <p className="text-[13px] text-charcoal-soft">{label}</p>
         <p className="font-serif text-xl text-merlot">{value}</p>
       </div>
       <button
@@ -53,8 +53,8 @@ export default function UpgradeForm() {
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
-      <div className="rounded-[2rem] bg-merlot p-8 text-ivory sm:p-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-peach">1 · Pay by M-Pesa</p>
+      <div className="rounded-[1.75rem] bg-merlot p-8 text-ivory sm:p-10">
+        <p className="text-[15px] font-semibold text-peach">First, pay by M-Pesa</p>
         <p className="mt-4 text-[15px] leading-relaxed text-ivory/80">
           Go to M-Pesa, then Lipa na M-Pesa, then Pay Bill, and use these details.
         </p>
@@ -66,8 +66,8 @@ export default function UpgradeForm() {
       </div>
 
       {done ? (
-        <div className="rounded-[2rem] border border-ivory-line bg-white/50 p-8 sm:p-10" role="status">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-clay">Received</p>
+        <div className="rounded-[1.75rem] bg-white/60 ring-1 ring-ivory-line p-8 sm:p-10" role="status">
+          <p className="text-[15px] font-semibold text-clay-deep">Received</p>
           <h3 className="mt-4 font-serif text-3xl text-merlot">Thank you. We&apos;re verifying your payment.</h3>
           <p className="mt-4 text-[15px] leading-relaxed text-charcoal-soft">
             Our team checks each payment by hand. You&apos;ll get an email as soon as your annual membership is confirmed.
@@ -75,8 +75,8 @@ export default function UpgradeForm() {
           </p>
         </div>
       ) : (
-        <form onSubmit={onSubmit} noValidate className="rounded-[2rem] border border-ivory-line bg-white/50 p-8 sm:p-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-clay">2 · Send us your code</p>
+        <form onSubmit={onSubmit} noValidate className="rounded-[1.75rem] bg-white/60 ring-1 ring-ivory-line p-8 sm:p-10">
+          <p className="text-[15px] font-semibold text-clay-deep">Then send us your confirmation code</p>
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             <label className="text-sm font-semibold text-merlot sm:col-span-2">
               Email you registered with

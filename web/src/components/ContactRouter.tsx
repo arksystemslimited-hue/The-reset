@@ -21,7 +21,7 @@ export default function ContactRouter() {
   const text = `Hello The Reset team${name ? `, this is ${name}` : ""}. ${reason.subject}: ${message}`.trim();
 
   return (
-    <form className="rounded-[2rem] border border-ivory-line bg-white/50 p-6 sm:p-10" onSubmit={(e) => e.preventDefault()}>
+    <form className="rounded-[1.75rem] bg-white/60 ring-1 ring-ivory-line p-6 sm:p-10" onSubmit={(e) => e.preventDefault()}>
       <fieldset>
         <legend className="text-sm font-semibold text-merlot">What is it about?</legend>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -45,7 +45,7 @@ export default function ContactRouter() {
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="mt-2 block w-full rounded-2xl border border-ivory-line bg-ivory px-4 py-3 font-normal text-charcoal outline-none focus:border-merlot"
+          className="mt-2 block w-full rounded-xl border border-ivory-line bg-ivory px-4 py-3 font-normal text-charcoal outline-none focus:border-merlot"
         />
       </label>
       <label className="mt-6 block text-sm font-semibold text-merlot">
@@ -54,7 +54,7 @@ export default function ContactRouter() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           rows={5}
-          className="mt-2 block w-full rounded-2xl border border-ivory-line bg-ivory px-4 py-3 font-normal text-charcoal outline-none focus:border-merlot"
+          className="mt-2 block w-full rounded-xl border border-ivory-line bg-ivory px-4 py-3 font-normal text-charcoal outline-none focus:border-merlot"
         />
       </label>
       <div className="mt-8 flex flex-wrap gap-3">
