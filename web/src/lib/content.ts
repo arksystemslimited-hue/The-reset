@@ -349,3 +349,33 @@ export function sentence(name: string): string {
 export function formatStageDays(days: readonly [number, number]): string {
   return `Days ${days[0]} to ${days[1]}`;
 }
+
+/** Recent community conversations, from the session posters. Real facilitators only. */
+export const recentConversations = [
+  {
+    title: "Identity: The Journey Continues",
+    question: "Who are you becoming?",
+    person: "Yishai Sr.",
+    role: "Founder, The Reset",
+    when: "Community session, 14 December 2026",
+    image: "/images/yishai-sr.webp",
+    tone: "var(--color-peach)",
+  },
+  {
+    title: "Generational Stewardship",
+    question: "Becoming intentional about your future.",
+    person: "Lionel Tinega",
+    role: "Founder, Digital Africa Foundation",
+    when: "30-Day Reset, week 4, 9 December 2026",
+    image: "/images/lionel-tinega.webp",
+    tone: "var(--color-clay)",
+  },
+];
+
+/** Warm-graded photographs used across the site (merlot to peach duotone, so no green). */
+export const pillarImages: Record<PillarId, string | null> = {
+  grow: "/images/reader.jpg",
+  discover: "/images/view.jpg",
+  connect: "/images/circle.jpg",
+  move: null,
+};
