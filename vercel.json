@@ -1,4 +1,16 @@
 {
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/maintenance",
+      "permanent": false
+    },
+    {
+      "source": "/index.html",
+      "destination": "/maintenance",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/og/article",
@@ -10,7 +22,18 @@
     },
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/maintenance.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ]
 }
